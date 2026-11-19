@@ -25,7 +25,7 @@ public class Prerequisito {
 
     /** Devuelve el registro en formato CSV, usado en la fase Load. */
     public String toCsv() {
-        return origen + "," + dependiente;
+        return Csv.campo(origen) + "," + Csv.campo(dependiente);
     }
 
     @Override

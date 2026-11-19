@@ -33,9 +33,10 @@ public class ETLIntegrationTest {
                 StandardCharsets.UTF_8).size() == 8, "errores exportados");
         comprobar(Files.exists(Path.of("output/asignaturas_limpias.csv"))
                 && Files.exists(Path.of("output/matriculas_limpias.csv"))
-                && Files.exists(Path.of("output/prerrequisitos_limpios.csv")), "salidas completas");
+                && Files.exists(Path.of("output/prerrequisitos_limpios.csv"))
+                && Files.exists(Path.of("output/reporte_etl.txt")), "salidas completas");
 
-        System.out.println("OK: Pila, 12 estudiantes, 8 errores y 5 archivos de salida");
+        System.out.println("OK: Pila, 12 estudiantes, 8 errores y 6 archivos de salida");
     }
 
     private static void comprobar(boolean condicion, String caso) {

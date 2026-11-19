@@ -34,7 +34,7 @@ public class Matricula {
 
     /** Devuelve el registro en formato CSV, usado en la fase Load. */
     public String toCsv() {
-        return estudiante + "," + asignatura + "," + periodo + "," + estado;
+        return Csv.campo(estudiante) + "," + Csv.campo(asignatura) + "," + Csv.campo(periodo) + "," + Csv.campo(estado);
     }
 
     @Override
