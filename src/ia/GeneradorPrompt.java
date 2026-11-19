@@ -1,6 +1,7 @@
 package ia;
 
 import estructuras.ArbolBST;
+import estructuras.Cola;
 import estructuras.Grafo;
 import estructuras.ListaEnlazada;
 import estructuras.Nodo;
@@ -12,40 +13,66 @@ import model.ConteoError;
 /**
  * Construye los prompts que se envian a la IA con el ESTADO REAL de cada estructura.
  *
- * Privacidad: solo se envian claves (IDs ficticios, codigos de asignatura) y
- * conteos agregados. Nunca se envian nombres, edades ni promedios.
+ * Privacidad: los IDs se reemplazan por alias y solo se envian codigos de asignatura
+ * y conteos agregados. Nunca se envian IDs, nombres, edades ni promedios.
  */
 public class GeneradorPrompt {
 
     private static final String ROL = "Eres un docente de Estructuras de Datos. Responde en espanol, "
             + "en un maximo de 12 lineas, refiriendote a los datos concretos que te doy y no a definiciones genericas.\n\n";
 
-    /** Describe el BST nodo por nodo: clave, hijo izquierdo y derecho. */
+    /** Maximo de nodos que se describen en el prompt, para no enviar textos enormes. */
+    private static final int MAX_NODOS_PROMPT = 60;
+
+    /**
+     * Describe el BST nodo por nodo: clave, hijo izquierdo y derecho.
+     * Las claves (IDs) se reemplazan por alias E01, E02... segun su orden InOrden, asi
+     * la IA ve la forma real del arbol pero no recibe ningun identificador.
+     */
     public static <K extends Comparable<K>, V> String explicarArbol(ArbolBST<K, V> arbol) {
+        ListaEnlazada<K> ordenadas = arbol.clavesInOrden();
         StringBuilder p = new StringBuilder(ROL);
-        p.append("Explica este arbol binario de busqueda indexado por ID de estudiante.\n");
+        p.append("Explica este arbol binario de busqueda que indexa estudiantes por ID. ")
+                .append("Los IDs se anonimizaron como E01, E02, ... respetando su orden.\n");
         p.append("Nodos: ").append(arbol.contarNodos())
                 .append(" | altura: ").append(arbol.altura())
                 .append(" | altura minima posible: ").append(arbol.alturaMinimaPosible())
                 .append(" | hojas: ").append(arbol.contarHojas()).append('\n');
-        p.append("Raiz: ").append(arbol.estaVacio() ? "ninguna" : arbol.getRaiz().getClave()).append('\n');
-        p.append("Estructura (clave -> izquierdo, derecho):\n");
-        describirNodo(arbol.getRaiz(), p);
+        p.append("Raiz: ").append(arbol.estaVacio() ? "ninguna" : alias(ordenadas, arbol.getRaiz().getClave())).append('\n');
+        p.append("Estructura por niveles (nodo -> izquierdo, derecho):\n");
+
+        if (!arbol.estaVacio()) {
+            Cola<NodoArbol<K, V>> cola = new Cola<>();
+            cola.encolar(arbol.getRaiz());
+            int descritos = 0;
+            while (!cola.estaVacia() && descritos < MAX_NODOS_PROMPT) {
+                NodoArbol<K, V> nodo = cola.desencolar();
+                p.append("- ").append(alias(ordenadas, nodo.getClave())).append(" -> ")
+                        .append(nodo.getIzquierdo() == null ? "null" : alias(ordenadas, nodo.getIzquierdo().getClave()))
+                        .append(", ")
+                        .append(nodo.getDerecho() == null ? "null" : alias(ordenadas, nodo.getDerecho().getClave()))
+                        .append('\n');
+                if (nodo.getIzquierdo() != null) {
+                    cola.encolar(nodo.getIzquierdo());
+                }
+                if (nodo.getDerecho() != null) {
+                    cola.encolar(nodo.getDerecho());
+                }
+                descritos++;
+            }
+            if (arbol.contarNodos() > MAX_NODOS_PROMPT) {
+                p.append("(se omiten ").append(arbol.contarNodos() - MAX_NODOS_PROMPT).append(" nodos)\n");
+            }
+        }
         p.append("\nIndica si esta balanceado o degenerado comparando la altura real con la minima, ")
                 .append("cuantas comparaciones costaria en el peor caso buscar un ID y que pasaria si los IDs ")
                 .append("se insertaran ya ordenados.");
         return p.toString();
     }
 
-    private static <K extends Comparable<K>, V> void describirNodo(NodoArbol<K, V> nodo, StringBuilder p) {
-        if (nodo == null) {
-            return;
-        }
-        p.append("- ").append(nodo.getClave()).append(" -> ")
-                .append(nodo.getIzquierdo() == null ? "null" : nodo.getIzquierdo().getClave()).append(", ")
-                .append(nodo.getDerecho() == null ? "null" : nodo.getDerecho().getClave()).append('\n');
-        describirNodo(nodo.getIzquierdo(), p);
-        describirNodo(nodo.getDerecho(), p);
+    /** Alias E01, E02... segun la posicion de la clave en el recorrido InOrden. */
+    private static <K> String alias(ListaEnlazada<K> ordenadas, K clave) {
+        return String.format("E%02d", ordenadas.posicionDe(clave) + 1);
     }
 
     /** Describe el grafo con su lista de adyacencia y el resultado de la busqueda de ciclos. */

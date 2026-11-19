@@ -36,7 +36,8 @@ public class IATest {
                 "BST resalta el camino");
 
         String promptArbol = GeneradorPrompt.explicarArbol(arbol);
-        comprobar(promptArbol.contains("0000000001") && !promptArbol.contains("Alumno"), "prompt sin nombres");
+        comprobar(promptArbol.contains("E01") && !promptArbol.contains("0000000001")
+                && !promptArbol.contains("Alumno"), "prompt sin IDs ni nombres");
         comprobar(GeneradorPrompt.analizarErrores(t).contains("DUPLICADO: 1"), "prompt de errores agregado");
 
         comprobar(AnalizadorIA.explicarGrafo(grafo, null).texto.contains("ED201"), "explicacion menciona el grafo real");
