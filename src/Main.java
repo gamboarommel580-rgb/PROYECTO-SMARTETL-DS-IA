@@ -78,12 +78,13 @@ public class Main {
 
     private static void ejecutar(int opcion) throws IOException {
         if (opcion == 34) {
-            System.out.println("Abriendo la interfaz grafica (el menu de consola sigue disponible)...");
-            gui.VentanaPrincipal.abrir();
+            if (gui.VentanaPrincipal.abrir(sistema)) {
+                System.out.println("Interfaz grafica abierta con los mismos datos (el menu de consola sigue disponible).");
+            }
             return;
         }
-        // Las opciones desde la 4 necesitan los datos transformados
-        if (opcion >= 4 && !sistema.etlListo()) {
+        // Las opciones de la 4 a la 33 necesitan los datos transformados
+        if (opcion >= 4 && opcion <= 33 && !sistema.etlListo()) {
             System.out.println(sistema.mensajeSinEtl());
             return;
         }
@@ -205,8 +206,13 @@ public class Main {
                 String id = leerTexto("ID para resaltar su camino (Enter para omitir): ");
                 yield GeneradorFlujograma.bst(arbol, id.isBlank() ? null : id);
             }
-            default -> GeneradorFlujograma.grafo(sistema.getGrafo(), sistema.detectarCiclo());
+            case 5 -> GeneradorFlujograma.grafo(sistema.getGrafo(), sistema.detectarCiclo());
+            default -> null;
         };
+        if (diagrama == null) {
+            System.out.println("Opcion no valida: elija de 1 a 5.");
+            return;
+        }
         guardar(diagrama);
     }
 

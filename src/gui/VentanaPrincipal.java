@@ -55,7 +55,7 @@ import java.nio.file.Path;
 @SuppressWarnings({"serial", "this-escape"})
 public class VentanaPrincipal extends JFrame {
 
-    private final SistemaSmartETL sistema = new SistemaSmartETL();
+    private final SistemaSmartETL sistema;
 
     // Pestana ETL
     private final JLabel lblProcesados = new JLabel("-");
@@ -82,8 +82,10 @@ public class VentanaPrincipal extends JFrame {
     // Pestana IA
     private final JTextArea txtIA = Tema.areaTexto();
 
-    public VentanaPrincipal() {
+    /** Recibe el sistema para compartir los datos con el menu de consola. */
+    public VentanaPrincipal(SistemaSmartETL sistema) {
         super("SmartETL-DS + IA  |  Estructuras de Datos - UTA");
+        this.sistema = sistema;
         setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
         setSize(1180, 760);
         setLocationRelativeTo(null);
@@ -111,6 +113,12 @@ public class VentanaPrincipal extends JFrame {
         getContentPane().setBackground(Tema.FONDO);
         add(encabezado, BorderLayout.NORTH);
         add(pestanas, BorderLayout.CENTER);
+
+        // Si el ETL ya se ejecuto desde la consola, se muestran esos mismos datos
+        if (sistema.etlListo()) {
+            txtResumen.setText(sistema.getTransformacion().resumen());
+            refrescarVistas();
+        }
     }
 
     // ------------------------------------------------------------------
@@ -151,6 +159,11 @@ public class VentanaPrincipal extends JFrame {
 
     private void ejecutarEtl() {
         txtResumen.setText(sistema.ejecutarEtlCompleto());
+        refrescarVistas();
+    }
+
+    /** Actualiza tarjetas, tablas, arbol y grafo con el estado actual del sistema. */
+    private void refrescarVistas() {
         Transform t = sistema.getTransformacion();
         lblProcesados.setText(String.valueOf(t.getProcesados()));
         lblValidos.setText(String.valueOf(t.getValidos()));
@@ -577,8 +590,21 @@ public class VentanaPrincipal extends JFrame {
         return panel;
     }
 
-    /** Abre la ventana. Se puede ejecutar con: java -cp bin gui.VentanaPrincipal */
+    /** Abre la ventana con un sistema nuevo. */
     public static void abrir() {
+        abrir(new SistemaSmartETL());
+    }
+
+    /**
+     * Abre la ventana compartiendo el sistema indicado.
+     *
+     * @return false si el equipo no tiene pantalla (por ejemplo, un servidor sin entorno grafico)
+     */
+    public static boolean abrir(SistemaSmartETL sistema) {
+        if (java.awt.GraphicsEnvironment.isHeadless()) {
+            System.out.println("Este equipo no tiene entorno grafico; use el menu de consola.");
+            return false;
+        }
         SwingUtilities.invokeLater(() -> {
             try {
                 for (UIManager.LookAndFeelInfo info : UIManager.getInstalledLookAndFeels()) {
@@ -589,8 +615,9 @@ public class VentanaPrincipal extends JFrame {
             } catch (Exception ignorada) {
                 // Si Nimbus no esta disponible se usa el aspecto por defecto
             }
-            new VentanaPrincipal().setVisible(true);
+            new VentanaPrincipal(sistema).setVisible(true);
         });
+        return true;
     }
 
     public static void main(String[] args) {

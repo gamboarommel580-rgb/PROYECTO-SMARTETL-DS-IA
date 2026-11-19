@@ -18,7 +18,10 @@ import estructuras.Nodo;
 import etl.Extract;
 import etl.Load;
 import etl.Transform;
+import ia.GeneradorFlujograma;
 import model.Estudiante;
+
+import java.io.IOException;
 
 import java.util.Comparator;
 
@@ -60,6 +63,8 @@ public class SistemaSmartETL {
         transformacion = null;
         arbol = null;
         grafo = null;
+        ultimoBfs = null;
+        ultimoDfs = null;
         return "Registros encolados:\n"
                 + "  estudiantes.csv:    " + colaEstudiantes.tamanio() + "\n"
                 + "  asignaturas.csv:    " + colaAsignaturas.tamanio() + "\n"
@@ -104,6 +109,8 @@ public class SistemaSmartETL {
         transformacion.prerequisitos(colaPrerrequisitos);
         arbol = null;
         grafo = null;
+        ultimoBfs = null;
+        ultimoDfs = null;
         return transformacion.resumen();
     }
 
@@ -120,10 +127,23 @@ public class SistemaSmartETL {
         if (!etlListo()) {
             return mensajeSinEtl();
         }
-        return Load.cargarTodo(transformacion)
-                ? "Archivos generados en output/: estudiantes_limpios.csv, asignaturas_limpias.csv,\n"
-                + "matriculas_limpias.csv, prerrequisitos_limpios.csv, errores_etl.txt y reporte_etl.txt\n"
-                : "No se pudieron escribir los archivos de salida.\n";
+        if (!Load.cargarTodo(transformacion)) {
+            return "No se pudieron escribir los archivos de salida.\n";
+        }
+        // La guia pide que la carga deje tambien los diagramas principales en output/diagramas
+        try {
+            Grafo<String> g = getGrafo();
+            String inicio = g.estaVacio() ? "" : g.getVertices().getCabeza().dato.getDato();
+            GeneradorFlujograma.etl(transformacion).guardar();
+            GeneradorFlujograma.bst(getArbol(), null).guardar();
+            GeneradorFlujograma.bfs(BFS.recorrer(g, inicio)).guardar();
+            GeneradorFlujograma.dfs(DFS.recorrer(g, inicio)).guardar();
+        } catch (IOException e) {
+            return "Se guardaron los datos, pero no los diagramas: " + e.getMessage() + "\n";
+        }
+        return "Archivos generados en output/: estudiantes_limpios.csv, asignaturas_limpias.csv,\n"
+                + "matriculas_limpias.csv, prerrequisitos_limpios.csv, errores_etl.txt, reporte_etl.txt\n"
+                + "y diagramas/etl.md, bst.md, bfs.md y dfs.md\n";
     }
 
     public boolean etlListo() {
@@ -173,7 +193,8 @@ public class SistemaSmartETL {
         texto.append("  Secuencial en la lista enlazada: ").append(secuencial.getComparaciones()).append('\n');
         texto.append("  Binaria en la lista ordenada:    ").append(binaria.getComparaciones()).append('\n');
         texto.append("  En el arbol BST:                 ").append(indice.getUltimasComparaciones())
-                .append(enArbol != null ? "  (camino: " + unir(indice.caminoDeBusqueda(id), " -> ") + ")" : "")
+                .append(enArbol != null ? "  (camino: " + unir(indice.caminoDeBusqueda(id), " -> ") + ")"
+                        : "  (no encontrado)")
                 .append('\n');
         return texto.toString();
     }
@@ -182,6 +203,9 @@ public class SistemaSmartETL {
     public String ordenar(int algoritmo, int criterio) {
         if (!etlListo()) {
             return mensajeSinEtl();
+        }
+        if (algoritmo < 1 || algoritmo > 3 || criterio < 1 || criterio > 3) {
+            return "Opcion no valida: el algoritmo y el criterio van de 1 a 3.\n";
         }
         ListaSecuencial<Estudiante> copia = transformacion.estudiantes.aListaSecuencial();
         Comparator<Estudiante> comparador = CriteriosOrden.segunOpcion(criterio);
@@ -240,10 +264,10 @@ public class SistemaSmartETL {
         cola.encolar(campos);
         validador.estudiantes(cola);
         if (validador.estudiantes.estaVacia()) {
-            return "Rechazado: " + validador.errores.cima() + "\n";
+            return "Rechazado: " + validador.errores.cima().getMotivo() + " (" + validador.errores.cima().getDetalle() + ")\n";
         }
         Estudiante nuevo = validador.estudiantes.obtener(0);
-        transformacion.estudiantes.insertarFinal(nuevo);
+        transformacion.agregarEstudianteValidado(nuevo);
         getArbol().insertar(nuevo.getId(), nuevo);
         return "Insertado en la lista y en el BST: " + nuevo + "\nCamino en el arbol: "
                 + unir(arbol.caminoDeBusqueda(nuevo.getId()), " -> ") + "\n";
@@ -263,9 +287,13 @@ public class SistemaSmartETL {
         if (getArbol() == null) {
             return mensajeSinEtl();
         }
-        return arbol.eliminar(id)
-                ? "Eliminado " + id + " del indice BST. Nodos restantes: " + arbol.contarNodos() + "\n"
-                : "No existe el ID " + id + " en el arbol\n";
+        Estudiante estudiante = arbol.buscar(id);
+        if (estudiante == null || !arbol.eliminar(id)) {
+            return "No existe el ID " + id + " en el arbol\n";
+        }
+        transformacion.quitarEstudiante(estudiante);
+        return "Eliminado " + id + " del arbol BST y de la lista de estudiantes. Nodos restantes: "
+                + arbol.contarNodos() + "\n";
     }
 
     public String recorrido(int tipo) {
