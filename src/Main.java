@@ -1,149 +1,264 @@
+import algoritmos.ResultadoRecorrido;
+import app.ReporteTecnico;
+import app.SistemaSmartETL;
+import estructuras.ArbolBST;
 import estructuras.Cola;
+import estructuras.Grafo;
 import estructuras.ListaEnlazada;
-import etl.Extract;
-import etl.Transform;
+import estructuras.Nodo;
+import etl.Load;
+import ia.AnalizadorIA;
+import ia.Diagrama;
+import ia.GeneradorDocumentacion;
+import ia.GeneradorFlujograma;
 import model.Estudiante;
- 
+
+import java.io.IOException;
+import java.nio.file.Path;
 import java.util.Scanner;
- 
+
 /**
- * Punto de entrada de SmartETL-DS + IA.
- *
- * Versión del Hito 1 (25 %): implementa el flujo mínimo
- * CSV -> EXTRACT (Cola) -> TRANSFORM -> LISTA -> mostrar / consultar.
- * En los siguientes hitos se agregarán Load, ordenamiento, BST, grafos e IA.
+ * Menú de consola de SmartETL-DS + IA (opciones de la sección 15 de la guía).
+ * Toda la lógica está en SistemaSmartETL; aquí solo se leen datos y se muestran resultados.
  */
 public class Main {
- 
-    /** Rutas de los archivos de entrada (relativas a la raíz del proyecto). */
-    private static final String RUTA_ESTUDIANTES = "data/estudiantes.csv";
-    private static final String RUTA_ASIGNATURAS = "data/asignaturas.csv";
-    private static final String RUTA_MATRICULAS = "data/matriculas.csv";
-    private static final String RUTA_PRERREQUISITOS = "data/prerrequisitos.csv";
- 
-    /** Resultado del proceso ETL; es null hasta ejecutar la opción 1. */
-    private static Transform transformacion;
- 
+
+    private static final SistemaSmartETL sistema = new SistemaSmartETL();
+    private static final Scanner lector = new Scanner(System.in);
+
     public static void main(String[] args) {
-        Scanner lector = new Scanner(System.in);
         int opcion;
- 
         do {
             mostrarMenu();
-            opcion = leerOpcion(lector);
- 
-            switch (opcion) {
-                case 1 -> ejecutarEtl();
-                case 2 -> mostrarEstudiantesValidos();
-                case 3 -> mostrarErrores();
-                case 4 -> buscarEstudiantePorId(lector);
-                case 5 -> mostrarResumen();
-                case 0 -> System.out.println("Saliendo del sistema...");
-                default -> System.out.println("Opcion no valida. Intente de nuevo.");
+            opcion = leerEntero("Seleccione una opcion: ");
+            try {
+                ejecutar(opcion);
+            } catch (IOException e) {
+                System.out.println("Error de archivo: " + e.getMessage());
             }
         } while (opcion != 0);
- 
-        lector.close();
+        System.out.println("Saliendo del sistema...");
     }
- 
-    /** Imprime el menú del Hito 1. */
+
     private static void mostrarMenu() {
         System.out.println();
-        System.out.println("==============================================");
-        System.out.println("     SMARTETL-DS + IA  |  Hito 1");
-        System.out.println("==============================================");
-        System.out.println(" 1. Ejecutar ETL (Extract + Transform)");
-        System.out.println(" 2. Mostrar estudiantes validos (lista)");
-        System.out.println(" 3. Mostrar pila de errores");
-        System.out.println(" 4. Buscar estudiante por ID");
-        System.out.println(" 5. Resumen del proceso");
+        System.out.println("====================================================");
+        System.out.println("      SMARTETL-DS + IA - ESTRUCTURAS DE DATOS");
+        System.out.println("====================================================");
+        System.out.println("ETL                          ARBOLES");
+        System.out.println(" 1. Extraer datos            10. Construir BST");
+        System.out.println(" 2. Mostrar cola extraccion  11. Insertar");
+        System.out.println(" 3. Transformar datos        12. Buscar");
+        System.out.println(" 4. Mostrar registros valid. 13. Eliminar");
+        System.out.println(" 5. Mostrar pila de errores  14. InOrden");
+        System.out.println(" 6. Cargar datos             15. PreOrden");
+        System.out.println("ESTRUCTURAS Y ALGORITMOS     16. PostOrden");
+        System.out.println(" 7. Mostrar lista enlazada   17. Altura y numero de nodos");
+        System.out.println(" 8. Buscar registro");
+        System.out.println(" 9. Ordenar registros");
+        System.out.println("GRAFOS                       INTELIGENCIA ARTIFICIAL");
+        System.out.println("18. Construir grafo          24. Flujograma ETL");
+        System.out.println("19. Mostrar conexiones       25. Flujograma de una estructura");
+        System.out.println("20. BFS                      26. Flujograma BFS");
+        System.out.println("21. DFS                      27. Flujograma DFS");
+        System.out.println("22. Buscar ruta              28. Explicar arbol");
+        System.out.println("23. Detectar ciclos          29. Explicar grafo");
+        System.out.println("                             30. Analizar errores ETL");
+        System.out.println("REPORTES                     31. Generar documentacion");
+        System.out.println("32. Generar reporte tecnico");
+        System.out.println("33. Exportar resultados");
         System.out.println(" 0. Salir");
-        System.out.print("Seleccione una opcion: ");
+        System.out.println("Modo IA: " + (AnalizadorIA.apiConfigurada() ? "API (" + AnalizadorIA.modelo() + ")" : "local"));
     }
- 
-    /** Lee una opción numérica; devuelve -1 si el usuario escribe algo no numérico. */
-    private static int leerOpcion(Scanner lector) {
+
+    private static void ejecutar(int opcion) throws IOException {
+        // Las opciones desde la 4 necesitan los datos transformados
+        if (opcion >= 4 && !sistema.etlListo()) {
+            System.out.println(sistema.mensajeSinEtl());
+            return;
+        }
+        switch (opcion) {
+            case 0 -> { }
+            case 1 -> System.out.print(sistema.extraer());
+            case 2 -> System.out.print(sistema.colaDeExtraccion());
+            case 3 -> System.out.print(sistema.transformar());
+            case 4 -> mostrarValidos();
+            case 5 -> {
+                System.out.println("Pila de errores (cima primero):");
+                sistema.getTransformacion().errores.mostrar();
+            }
+            case 6 -> System.out.print(sistema.cargar());
+            case 7 -> System.out.print(sistema.listaEnlazada());
+            case 8 -> System.out.print(sistema.buscar(leerTexto("ID a buscar: ")));
+            case 9 -> ordenar();
+            case 10 -> System.out.print(sistema.construirBST());
+            case 11 -> insertar();
+            case 12 -> System.out.print(sistema.buscarEnArbol(leerTexto("ID a buscar en el BST: ")));
+            case 13 -> System.out.print(sistema.eliminarDelArbol(leerTexto("ID a eliminar del BST: ")));
+            case 14, 15, 16 -> System.out.print(sistema.recorrido(opcion - 13));
+            case 17 -> System.out.print(sistema.alturaYNodos());
+            case 18 -> System.out.print(sistema.construirGrafo());
+            case 19 -> System.out.print(sistema.conexiones(leerTexto("Codigo de asignatura (Enter para omitir): ")));
+            case 20 -> mostrarRecorrido(sistema.bfs(leerTexto("Asignatura inicial (ej. IS101): ")));
+            case 21 -> mostrarRecorrido(sistema.dfs(leerTexto("Asignatura inicial (ej. IS101): ")));
+            case 22 -> System.out.print(sistema.ruta(leerTexto("Origen: "), leerTexto("Destino: ")));
+            case 23 -> detectarCiclos();
+            case 24 -> guardar(GeneradorFlujograma.etl(sistema.getTransformacion()));
+            case 25 -> flujogramaEstructura();
+            case 26 -> flujogramaRecorrido(true);
+            case 27 -> flujogramaRecorrido(false);
+            case 28 -> mostrarRespuesta(AnalizadorIA.explicarArbol(sistema.getArbol()));
+            case 29 -> mostrarRespuesta(AnalizadorIA.explicarGrafo(sistema.getGrafo(), sistema.detectarCiclo()));
+            case 30 -> mostrarRespuesta(AnalizadorIA.analizarErrores(sistema.getTransformacion()));
+            case 31 -> System.out.println("Documentacion generada: " + GeneradorDocumentacion.generar(
+                    sistema.getTransformacion(), sistema.getArbol(), sistema.getGrafo(), "IS101"));
+            case 32 -> System.out.println("Reporte generado: " + ReporteTecnico.generar(sistema));
+            case 33 -> exportarTodo();
+            default -> System.out.println("Opcion no valida. Intente de nuevo.");
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Opciones que necesitan más de una línea
+    // ------------------------------------------------------------------
+
+    private static void mostrarValidos() {
+        var t = sistema.getTransformacion();
+        System.out.println("--- Estudiantes (" + t.estudiantes.tamanio() + ") ---");
+        t.estudiantes.mostrar();
+        System.out.println("--- Asignaturas (" + t.asignaturas.tamanio() + ") ---");
+        t.asignaturas.mostrar();
+        System.out.println("--- Matriculas (" + t.matriculas.tamanio() + ") ---");
+        t.matriculas.mostrar();
+        System.out.println("--- Prerrequisitos (" + t.prerequisitos.tamanio() + ") ---");
+        t.prerequisitos.mostrar();
+    }
+
+    private static void ordenar() {
+        System.out.println("Algoritmo: 1) Bubble Sort  2) Insertion Sort  3) Selection Sort  4) Comparar con 100/1000/5000");
+        int algoritmo = leerEntero("Opcion: ");
+        if (algoritmo == 4) {
+            System.out.print(sistema.compararAlgoritmos());
+            return;
+        }
+        int criterio = leerEntero("Criterio: 1) ID  2) Apellido  3) Promedio: ");
+        System.out.print(sistema.ordenar(algoritmo, criterio));
+    }
+
+    private static void insertar() {
+        System.out.println("Datos del nuevo estudiante (se validan igual que en Transform):");
+        String[] campos = {
+                leerTexto("ID (10 digitos): "), leerTexto("Nombres: "), leerTexto("Apellidos: "),
+                leerTexto("Edad: "), leerTexto("Carrera: "), leerTexto("Semestre: "), leerTexto("Promedio: ")
+        };
+        System.out.print(sistema.insertarEstudiante(campos));
+    }
+
+    private static void mostrarRecorrido(ResultadoRecorrido<String> resultado) {
+        System.out.println(resultado.getAlgoritmo() + " desde " + resultado.getOrigen() + ":");
+        for (Nodo<String> n = resultado.getTraza().getCabeza(); n != null; n = n.siguiente) {
+            System.out.println("  " + n.dato);
+        }
+        System.out.println("Orden de visita: " + resultado.ordenComoTexto());
+    }
+
+    private static void detectarCiclos() {
+        ListaEnlazada<String> ciclo = sistema.detectarCiclo();
+        if (!ciclo.estaVacia()) {
+            System.out.println("Dependencia circular: " + SistemaSmartETL.unir(ciclo, " -> "));
+            return;
+        }
+        System.out.println("No hay ciclos en el grafo de prerrequisitos.");
+        if (leerTexto("Probar con " + SistemaSmartETL.RUTA_CICLO + "? (s/n): ").equalsIgnoreCase("s")) {
+            Grafo<String> prueba = sistema.grafoDePruebaConCiclo();
+            ListaEnlazada<String> cicloPrueba = algoritmos.DFS.detectarCiclo(prueba);
+            System.out.println("Ciclo encontrado: " + SistemaSmartETL.unir(cicloPrueba, " -> "));
+            guardar(GeneradorFlujograma.grafo(prueba, cicloPrueba, "grafo_con_ciclo"));
+        }
+    }
+
+    private static void flujogramaEstructura() {
+        int tipo = leerEntero("Estructura: 1) Cola  2) Pila  3) Lista enlazada  4) BST  5) Grafo: ");
+        Diagrama diagrama = switch (tipo) {
+            case 1 -> {
+                Cola<String> ejemplo = new Cola<>();
+                for (Nodo<Estudiante> n = sistema.getTransformacion().estudiantes.getCabeza();
+                     n != null && ejemplo.tamanio() < 3; n = n.siguiente) {
+                    ejemplo.encolar(n.dato.getId());
+                }
+                yield GeneradorFlujograma.cola(ejemplo);
+            }
+            case 2 -> GeneradorFlujograma.pila();
+            case 3 -> GeneradorFlujograma.lista();
+            case 4 -> {
+                ArbolBST<String, Estudiante> arbol = sistema.getArbol();
+                String id = leerTexto("ID para resaltar su camino (Enter para omitir): ");
+                yield GeneradorFlujograma.bst(arbol, id.isBlank() ? null : id);
+            }
+            default -> GeneradorFlujograma.grafo(sistema.getGrafo(), sistema.detectarCiclo());
+        };
+        guardar(diagrama);
+    }
+
+    private static void flujogramaRecorrido(boolean esBfs) {
+        ResultadoRecorrido<String> resultado = esBfs ? sistema.getUltimoBfs() : sistema.getUltimoDfs();
+        if (resultado == null) {
+            String origen = leerTexto("Asignatura inicial (ej. IS101): ");
+            resultado = esBfs ? sistema.bfs(origen) : sistema.dfs(origen);
+        }
+        Diagrama programa = esBfs ? GeneradorFlujograma.bfs(resultado) : GeneradorFlujograma.dfs(resultado);
+        guardar(programa);
+        if (AnalizadorIA.apiConfigurada()) {
+            Diagrama propuesto = AnalizadorIA.flujogramaConIA(programa.getNombreArchivo(),
+                    resultado.getAlgoritmo(), resultado.getTraza(), programa);
+            if (propuesto != programa) {
+                guardar(propuesto);
+            }
+        }
+    }
+
+    private static void exportarTodo() throws IOException {
+        Load.cargarTodo(sistema.getTransformacion());
+        Path doc = GeneradorDocumentacion.generar(sistema.getTransformacion(), sistema.getArbol(),
+                sistema.getGrafo(), "IS101");
+        Path reporte = ReporteTecnico.generar(sistema);
+        System.out.println("Exportado en output/: archivos limpios, errores, diagramas/, ia/,");
+        System.out.println("  " + doc.getFileName() + " y " + reporte.getFileName());
+    }
+
+    private static void guardar(Diagrama diagrama) {
         try {
-            return Integer.parseInt(lector.nextLine().trim());
+            System.out.println(diagrama.getMermaid());
+            System.out.println("Guardado en " + diagrama.guardar()
+                    + " (abralo en VS Code con Ctrl+Shift+V o en GitHub para verlo dibujado)");
+        } catch (IOException e) {
+            System.out.println("No se pudo guardar el diagrama: " + e.getMessage());
+        }
+    }
+
+    private static void mostrarRespuesta(AnalizadorIA.Respuesta respuesta) {
+        System.out.println(respuesta.texto);
+        System.out.println("[" + respuesta.origen + " | evidencia en " + AnalizadorIA.CARPETA_EVIDENCIAS + "/]");
+    }
+
+    // ------------------------------------------------------------------
+    // Lectura de datos
+    // ------------------------------------------------------------------
+
+    private static String leerTexto(String mensaje) {
+        System.out.print(mensaje);
+        return lector.hasNextLine() ? lector.nextLine().trim() : "";
+    }
+
+    private static int leerEntero(String mensaje) {
+        String texto = leerTexto(mensaje);
+        if (texto.isEmpty() && !lector.hasNextLine()) {
+            return 0; // fin de la entrada: salir
+        }
+        try {
+            return Integer.parseInt(texto);
         } catch (NumberFormatException e) {
             return -1;
         }
-    }
- 
-    /**
-     * EXTRACT: cada archivo se lee y sus registros se encolan (FIFO).
-     * TRANSFORM: se desencola cada registro, se valida y se envía
-     * a la lista de válidos o a la pila de errores.
-     */
-    private static void ejecutarEtl() {
-        transformacion = new Transform();
- 
-        Cola<String[]> colaEstudiantes = Extract.leerCSV(RUTA_ESTUDIANTES);
-        System.out.println("Registros encolados de estudiantes: " + colaEstudiantes.tamanio());
-        transformacion.estudiantes(colaEstudiantes);
- 
-        // Asignaturas antes que matrículas y prerrequisitos,
-        // porque estos se validan contra los códigos existentes.
-        transformacion.asignaturas(Extract.leerCSV(RUTA_ASIGNATURAS));
-        transformacion.matriculas(Extract.leerCSV(RUTA_MATRICULAS));
-        transformacion.prerequisitos(Extract.leerCSV(RUTA_PRERREQUISITOS));
- 
-        System.out.println("ETL ejecutado correctamente.");
-        mostrarResumen();
-    }
- 
-    /** Recorre la lista enlazada de estudiantes válidos. */
-    private static void mostrarEstudiantesValidos() {
-        if (!etlEjecutado()) {
-            return;
-        }
-        System.out.println("--- Estudiantes validos (" + transformacion.estudiantes.tamanio() + ") ---");
-        transformacion.estudiantes.mostrar();
-    }
- 
-    /** Muestra la pila de errores desde la cima (el último error detectado aparece primero). */
-    private static void mostrarErrores() {
-        if (!etlEjecutado()) {
-            return;
-        }
-        System.out.println("--- Pila de errores (" + transformacion.errores.tamanio() + ") ---");
-        transformacion.errores.mostrar();
-    }
- 
-    /** Búsqueda secuencial en la lista de estudiantes válidos. */
-    private static void buscarEstudiantePorId(Scanner lector) {
-        if (!etlEjecutado()) {
-            return;
-        }
-        System.out.print("Ingrese el ID del estudiante: ");
-        String idBuscado = lector.nextLine().trim();
- 
-        ListaEnlazada<Estudiante> lista = transformacion.estudiantes;
-        for (int i = 0; i < lista.tamanio(); i++) {
-            Estudiante actual = lista.obtener(i);
-            if (actual.getId().equals(idBuscado)) {
-                System.out.println("Encontrado en la posicion " + i + ": " + actual);
-                return;
-            }
-        }
-        System.out.println("No existe un estudiante valido con ID " + idBuscado + ".");
-    }
- 
-    /** Muestra cantidades de registros válidos y errores por categoría. */
-    private static void mostrarResumen() {
-        if (!etlEjecutado()) {
-            return;
-        }
-        System.out.println("--- Resumen del ETL ---");
-        System.out.print(transformacion.resumen());
-    }
- 
-    /** Evita NullPointerException si el usuario consulta antes de ejecutar el ETL. */
-    private static boolean etlEjecutado() {
-        if (transformacion == null) {
-            System.out.println("Primero ejecute la opcion 1 (Ejecutar ETL).");
-            return false;
-        }
-        return true;
     }
 }
