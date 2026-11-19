@@ -17,12 +17,12 @@ public class ETLCasosBordeTest {
         cola.encolar(new String[]{"0000000010", "Luis", "Paz", "18", "Software", "1", "8.0"});
         Transform transformacion = new Transform();
         transformacion.estudiantes(cola);
-        comprobar(transformacion.estudiantes.tamanio() == 1, "segunda aparicion valida aceptada");
-        comprobar(transformacion.errores.tamanio() == 2, "edad invalida + duplicado real");
+        comprobar(transformacion.getEstudiantes().tamanio() == 1, "segunda aparicion valida aceptada");
+        comprobar(transformacion.getErrores().tamanio() == 2, "edad invalida + duplicado real");
         comprobar(transformacion.getProcesados() == 3, "contador de procesados");
 
         // 3. Nombres normalizados
-        comprobar(transformacion.estudiantes.obtener(0).getNombres().equals("Luis"), "normalizacion");
+        comprobar(transformacion.getEstudiantes().obtener(0).getNombres().equals("Luis"), "normalizacion");
 
         // 4. Lista enlazada: insertar al final, eliminar el ultimo y volver a insertar
         ListaEnlazada<Integer> lista = new ListaEnlazada<>();
@@ -41,9 +41,22 @@ public class ETLCasosBordeTest {
         otra.encolar(new String[]{"0000000021", "Juan, Jose", "Paz", "20", "Software", "2", "8"});
         Transform t2 = new Transform();
         t2.estudiantes(otra);
-        comprobar(t2.estudiantes.tamanio() == 1, "NaN rechazado");
-        String csv = t2.estudiantes.obtener(0).toCsv();
+        comprobar(t2.getEstudiantes().tamanio() == 1, "NaN rechazado");
+        String csv = t2.getEstudiantes().obtener(0).toCsv();
         comprobar(Extract.separarCampos(csv).length == 7 && csv.contains("\"Juan, Jose\""), "CSV de salida legible");
+
+        // 6. Eliminar un estudiante tambien quita sus matriculas
+        etl.Transform t3 = new etl.Transform();
+        t3.estudiantes(etl.Extract.leerCSV("data/estudiantes.csv"));
+        t3.asignaturas(etl.Extract.leerCSV("data/asignaturas.csv"));
+        t3.matriculas(etl.Extract.leerCSV("data/matriculas.csv"));
+        int antes = t3.getMatriculas().tamanio();
+        model.Estudiante e1 = t3.getEstudiantes().obtener(0);
+        int quitadas = t3.quitarEstudiante(e1);
+        comprobar(quitadas >= 0 && t3.getMatriculas().tamanio() == antes - quitadas, "matriculas del eliminado");
+        for (estructuras.Nodo<model.Matricula> n = t3.getMatriculas().getCabeza(); n != null; n = n.siguiente) {
+            comprobar(!n.dato.getEstudiante().equals(e1.getId()), "no quedan matriculas huerfanas");
+        }
 
         System.out.println("OK: casos borde del ETL y de la lista enlazada");
     }

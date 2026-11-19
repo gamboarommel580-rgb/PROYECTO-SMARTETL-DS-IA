@@ -180,14 +180,14 @@ public class SistemaSmartETL {
         }
         StringBuilder texto = new StringBuilder("cabeza -> ");
         int mostrados = 0;
-        for (Nodo<Estudiante> n = transformacion.estudiantes.getCabeza(); n != null; n = n.siguiente) {
+        for (Nodo<Estudiante> n = transformacion.getEstudiantes().getCabeza(); n != null; n = n.siguiente) {
             if (mostrados++ == MAX_FILAS) {
                 texto.append("... -> ");
                 break;
             }
             texto.append("[").append(n.dato.getId()).append("] -> ");
         }
-        return texto.append("null\nTotal de nodos: ").append(transformacion.estudiantes.tamanio()).append('\n').toString();
+        return texto.append("null\nTotal de nodos: ").append(transformacion.getEstudiantes().tamanio()).append('\n').toString();
     }
 
     /** Compara busqueda secuencial, binaria y por BST para el mismo ID. */
@@ -195,7 +195,7 @@ public class SistemaSmartETL {
         if (!etlListo()) {
             return mensajeSinEtl();
         }
-        ListaEnlazada<Estudiante> lista = transformacion.estudiantes;
+        ListaEnlazada<Estudiante> lista = transformacion.getEstudiantes();
         ResultadoBusqueda<Estudiante> secuencial = Busqueda.secuencial(lista, id, Estudiante::getId);
 
         if (ordenadaPorId == null || ordenadaPorId.tamanio() != lista.tamanio()) {
@@ -229,12 +229,12 @@ public class SistemaSmartETL {
         if (algoritmo < 1 || algoritmo > 4 || criterio < 1 || criterio > 3) {
             return "Opcion no valida: el algoritmo va de 1 a 4 y el criterio de 1 a 3.\n";
         }
-        int cantidad = transformacion.estudiantes.tamanio();
+        int cantidad = transformacion.getEstudiantes().tamanio();
         if (algoritmo <= 3 && cantidad > LIMITE_CUADRATICO) {
             return "Hay " + cantidad + " estudiantes. Bubble, Insertion y Selection son O(n^2) y tardarian\n"
                     + "varios minutos; use Merge Sort (opcion 4), que es O(n log n).\n";
         }
-        ListaSecuencial<Estudiante> copia = transformacion.estudiantes.aListaSecuencial();
+        ListaSecuencial<Estudiante> copia = transformacion.getEstudiantes().aListaSecuencial();
         Comparator<Estudiante> comparador = CriteriosOrden.segunOpcion(criterio);
         Ordenamiento.Estadisticas estadisticas = switch (algoritmo) {
             case 2 -> Ordenamiento.insercion(copia, comparador);
@@ -265,7 +265,7 @@ public class SistemaSmartETL {
         if (!etlListo()) {
             return mensajeSinEtl();
         }
-        arbol = ConstructorEstructuras.construirBST(transformacion.estudiantes);
+        arbol = ConstructorEstructuras.construirBST(transformacion.getEstudiantes());
         return "BST construido con " + arbol.contarNodos() + " estudiantes (clave: ID). Altura: "
                 + arbol.altura() + "\n";
     }
@@ -273,7 +273,7 @@ public class SistemaSmartETL {
     /** Devuelve el arbol; si no existe y hay datos, lo construye. */
     public ArbolBST<String, Estudiante> getArbol() {
         if (arbol == null && etlListo()) {
-            arbol = ConstructorEstructuras.construirBST(transformacion.estudiantes);
+            arbol = ConstructorEstructuras.construirBST(transformacion.getEstudiantes());
         }
         return arbol;
     }
@@ -286,7 +286,7 @@ public class SistemaSmartETL {
         if (!etlListo()) {
             return mensajeSinEtl();
         }
-        if (campos.length >= 1 && Busqueda.secuencial(transformacion.estudiantes, campos[0].trim(),
+        if (campos.length >= 1 && Busqueda.secuencial(transformacion.getEstudiantes(), campos[0].trim(),
                 Estudiante::getId).fueEncontrado()) {
             return "Rechazado: ya existe un estudiante con ID " + campos[0].trim() + "\n";
         }
@@ -294,11 +294,12 @@ public class SistemaSmartETL {
         Cola<String[]> cola = new Cola<>();
         cola.encolar(campos);
         validador.estudiantes(cola);
-        if (validador.estudiantes.estaVacia()) {
-            return "Rechazado: " + validador.errores.cima().getMotivo() + " (" + validador.errores.cima().getDetalle() + ")\n";
+        if (validador.getEstudiantes().estaVacia()) {
+            return "Rechazado: " + validador.getErrores().cima().getMotivo() + " (" + validador.getErrores().cima().getDetalle() + ")\n";
         }
-        Estudiante nuevo = validador.estudiantes.obtener(0);
+        Estudiante nuevo = validador.getEstudiantes().obtener(0);
         transformacion.agregarEstudianteValidado(nuevo);
+        ordenadaPorId = null;
         getArbol().insertar(nuevo.getId(), nuevo);
         return "Insertado en la lista y en el BST: " + nuevo + "\nCamino en el arbol: "
                 + unir(arbol.caminoDeBusqueda(nuevo.getId()), " -> ") + "\n";
@@ -322,9 +323,11 @@ public class SistemaSmartETL {
         if (estudiante == null || !arbol.eliminar(id)) {
             return "No existe el ID " + id + " en el arbol\n";
         }
-        transformacion.quitarEstudiante(estudiante);
-        return "Eliminado " + id + " del arbol BST y de la lista de estudiantes. Nodos restantes: "
-                + arbol.contarNodos() + "\n";
+        int matriculas = transformacion.quitarEstudiante(estudiante);
+        ordenadaPorId = null;
+        return "Eliminado " + id + " del arbol BST y de la lista de estudiantes"
+                + (matriculas == 1 ? " (y su matricula)" : matriculas > 1 ? " (y sus " + matriculas + " matriculas)" : "")
+                + ". Nodos restantes: " + arbol.contarNodos() + "\n";
     }
 
     public String recorrido(int tipo) {
@@ -367,7 +370,7 @@ public class SistemaSmartETL {
         if (!etlListo()) {
             return mensajeSinEtl();
         }
-        grafo = ConstructorEstructuras.construirGrafo(transformacion.asignaturas, transformacion.prerequisitos);
+        grafo = ConstructorEstructuras.construirGrafo(transformacion.getAsignaturas(), transformacion.getPrerequisitos());
         return "Grafo construido: " + grafo.cantidadVertices() + " asignaturas y "
                 + grafo.cantidadAristas() + " prerrequisitos\n";
     }
@@ -436,7 +439,7 @@ public class SistemaSmartETL {
         Transform prueba = new Transform();
         prueba.asignaturas(Extract.leerCSV(CARPETA_BASE + "/asignaturas.csv"));
         prueba.prerequisitos(Extract.leerCSV(RUTA_CICLO));
-        return ConstructorEstructuras.construirGrafo(prueba.asignaturas, prueba.prerequisitos);
+        return ConstructorEstructuras.construirGrafo(prueba.getAsignaturas(), prueba.getPrerequisitos());
     }
 
     // ------------------------------------------------------------------
