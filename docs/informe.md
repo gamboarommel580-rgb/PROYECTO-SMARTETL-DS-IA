@@ -44,6 +44,10 @@ El código está separado por paquetes: `model` (datos del dominio), `estructura
 
 **Sin colecciones de Java en el núcleo.** La primera versión usaba `HashSet` para los duplicados y para los visitados de BFS/DFS, y `HashMap` para las estadísticas. Los reemplazamos: los duplicados se buscan en una lista propia, cada `Vertice` guarda su marca de visitado y las estadísticas son una lista de `ConteoError`.
 
+**Árboles BST como índices dentro de Transform.** Para detectar duplicados y validar que una matrícula apunte a un estudiante existente, primero buscábamos en una lista. Funcionaba con el dataset base, pero cuando probamos con 20 000 estudiantes Transform tardaba casi 3 segundos, y como cada registro recorría la lista, el tiempo crecía al cuadrado (con 80 000 serían unos 45 segundos). Lo cambiamos por nuestro propio `ArbolBST`: buscar pasa de O(n) a O(log n) mientras los IDs lleguen desordenados, y 80 000 estudiantes se procesan en menos de un segundo.
+
+**Merge Sort para muchos datos.** Bubble, Insertion y Selection Sort son O(n²). Con 80 000 registros harían miles de millones de comparaciones, así que agregamos Merge Sort, que es O(n log n): ordena los 80 000 en unos 150 ms. El menú no deja usar los tres primeros con más de 20 000 registros y sugiere Merge Sort.
+
 **Clave del BST como texto.** En la primera versión la clave era `Integer.parseInt(id)`. Una cédula de 10 dígitos que empieza con 22, 23 o 24 no cabe en un `int` y el programa fallaba. Ahora la clave es el ID como `String`. Como todos los IDs tienen 10 dígitos, comparar los textos da el mismo orden que comparar los números.
 
 **Bug de duplicados.** Antes el ID se registraba al inicio de la validación. Si la primera aparición de un ID era inválida (por ejemplo, edad 15), la segunda aparición correcta se rechazaba como duplicada. Ahora el ID se registra solo cuando el registro pasó todas las validaciones. Hay una prueba para ese caso en `ETLCasosBordeTest`.
@@ -86,6 +90,8 @@ Resultados con datos aleatorios (semilla 42). Los tiempos son de nuestra máquin
 | 1 000 | 498 597 comparaciones, 25 ms | 242 376 comparaciones, 11 ms | 499 500 comparaciones, 12 ms |
 | 5 000 | 12 492 940 comparaciones, 266 ms | 6 270 464 comparaciones, 50 ms | 12 497 500 comparaciones, 85 ms |
 
+Con más datos solo medimos Merge Sort: unos 20 000 registros se ordenan en decenas de milisegundos y 80 000 en unos 150 ms, con alrededor de 1,2 millones de comparaciones (n·log₂n ≈ 1,3 millones).
+
 Insertion Sort hace la mitad de comparaciones que los otros dos con datos aleatorios. Selection Sort hace casi las mismas comparaciones que Bubble Sort, pero muy pocos intercambios (4 992 frente a más de 6 millones con 5 000 registros), por eso es más rápido.
 
 Promedio de comparaciones para encontrar un ID:
@@ -108,7 +114,24 @@ La IA va después de los algoritmos y no los reemplaza. El programa registra lo 
 
 Los diagramas se validaron con el parser de Mermaid y se pueden ver en GitHub, en VS Code (Ctrl+Shift+V) o en el navegador desde la interfaz.
 
-## 8. Pruebas
+## 8. Prueba con datos masivos
+
+Para ver el sistema con un volumen parecido al de una universidad, `GeneradorDataset` crea 80 000 estudiantes ficticios con cédulas de formato válido y cerca de un 3 % de errores. Resultados de una ejecución:
+
+| Medida | Valor |
+|---|---|
+| Registros procesados | 240 190 |
+| Válidos | 233 462 (77 548 estudiantes y 155 898 matrículas) |
+| Errores | 6 728 (4 060 de referencias a estudiantes rechazados) |
+| Tiempo del ETL completo | unos 2,5 s |
+| Altura del BST | 40 niveles (la mínima posible sería 17) |
+| Búsqueda de un ID | secuencial 77 548 comparaciones, binaria 16, BST como máximo 40 |
+
+El BST con 80 000 IDs al azar queda con altura 40, más del doble de la mínima. No está degenerado (eso daría 77 548), pero muestra que un árbol sin rebalanceo pierde algo de eficiencia; un AVL la mantendría cerca de 17.
+
+No usamos datos de personas reales. Serían datos personales sin consentimiento y la guía pide evitarlos; para medir el rendimiento basta con la cantidad.
+
+## 9. Pruebas
 
 Las pruebas están en `tests/` y no usan librerías externas. `PruebasTodas` las ejecuta juntas y GitHub Actions las corre en cada push y Pull Request.
 
@@ -119,10 +142,12 @@ Las pruebas están en `tests/` y no usan librerías externas. `PruebasTodas` las
 | ArbolBSTTest | Recorridos, los tres casos de eliminación, camino de búsqueda y árboles degenerados de 3 000 y 50 000 nodos |
 | OrdenamientoBusquedaTest | Los tres ordenamientos con los tres criterios, mejor caso de Bubble Sort y búsqueda binaria |
 | GrafoTest | Prerrequisitos directos, orden de BFS y DFS, ruta, sin ruta en sentido contrario y ciclo |
-| IATest | Que los 8 diagramas existan y usen datos reales, que los prompts no tengan nombres y la lectura del JSON de la API |
+| IATest | Que los 8 diagramas existan y usen datos reales, que los prompts no tengan IDs ni nombres y la lectura del JSON de la API |
+| DatosMasivosTest | Dígito verificador de la cédula y un ETL de 50 000 estudiantes ficticios en menos de 15 segundos |
 
-## 9. Conclusiones
+## 10. Conclusiones
 
+- Con pocos datos casi cualquier estructura funciona; los problemas aparecieron recién con decenas de miles de registros, y se resolvieron cambiando la estructura (lista por BST) y el algoritmo (Merge Sort), no el hardware.
 - Elegir bien la estructura cambia el rendimiento más que optimizar el código: el mismo Bubble Sort pasó de 46 segundos a menos de un segundo solo por cambiar la lista enlazada por la secuencial.
 - El BST solo es rápido si está balanceado. Con datos ordenados se comporta como una lista, y lo pudimos medir.
 - Reutilizar la cola y la pila en BFS, DFS, la altura del árbol y el InOrden mostró que las estructuras del inicio del curso sirven para todo lo demás.
