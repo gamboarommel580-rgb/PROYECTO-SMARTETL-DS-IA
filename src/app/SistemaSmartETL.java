@@ -32,11 +32,21 @@ import java.util.Comparator;
  */
 public class SistemaSmartETL {
 
-    public static final String RUTA_ESTUDIANTES = "data/estudiantes.csv";
-    public static final String RUTA_ASIGNATURAS = "data/asignaturas.csv";
-    public static final String RUTA_MATRICULAS = "data/matriculas.csv";
-    public static final String RUTA_PRERREQUISITOS = "data/prerrequisitos.csv";
+    public static final String CARPETA_BASE = "data";
+    public static final String CARPETA_MASIVA = "data/masivo";
     public static final String RUTA_CICLO = "data/pruebas/prerrequisitos_con_ciclo.csv";
+
+    /** Con mas elementos que este limite no se usan los ordenamientos O(n^2). */
+    public static final int LIMITE_CUADRATICO = 20000;
+
+    /** Cantidad maxima de filas que se imprimen en consola. */
+    public static final int MAX_FILAS = 40;
+
+    /** Carpeta de donde se leen los 4 CSV (data o data/masivo). */
+    private String carpetaDatos = CARPETA_BASE;
+
+    /** Copia ordenada por ID para la busqueda binaria; se arma una vez y se reutiliza. */
+    private ListaSecuencial<Estudiante> ordenadaPorId;
 
     // Colas de la fase Extract (se vacian al transformar)
     private Cola<String[]> colaEstudiantes;
@@ -56,16 +66,17 @@ public class SistemaSmartETL {
 
     /** EXTRACT: lee los 4 archivos y deja cada uno en su cola. */
     public String extraer() {
-        colaEstudiantes = Extract.leerCSV(RUTA_ESTUDIANTES);
-        colaAsignaturas = Extract.leerCSV(RUTA_ASIGNATURAS);
-        colaMatriculas = Extract.leerCSV(RUTA_MATRICULAS);
-        colaPrerrequisitos = Extract.leerCSV(RUTA_PRERREQUISITOS);
+        colaEstudiantes = Extract.leerCSV(carpetaDatos + "/estudiantes.csv");
+        colaAsignaturas = Extract.leerCSV(carpetaDatos + "/asignaturas.csv");
+        colaMatriculas = Extract.leerCSV(carpetaDatos + "/matriculas.csv");
+        colaPrerrequisitos = Extract.leerCSV(carpetaDatos + "/prerrequisitos.csv");
+        ordenadaPorId = null;
         transformacion = null;
         arbol = null;
         grafo = null;
         ultimoBfs = null;
         ultimoDfs = null;
-        return "Registros encolados:\n"
+        return "Datos de " + carpetaDatos + "/\nRegistros encolados:\n"
                 + "  estudiantes.csv:    " + colaEstudiantes.tamanio() + "\n"
                 + "  asignaturas.csv:    " + colaAsignaturas.tamanio() + "\n"
                 + "  matriculas.csv:     " + colaMatriculas.tamanio() + "\n"
@@ -90,8 +101,12 @@ public class SistemaSmartETL {
         int total = colaEstudiantes.tamanio();
         for (int i = 0; i < total; i++) {
             String[] registro = colaEstudiantes.desencolar();
-            texto.append(i == 0 ? "  frente -> " : "            ").append(String.join(",", registro))
-                    .append(i == total - 1 ? "  <- final" : "").append('\n');
+            if (i < MAX_FILAS || i == total - 1) {
+                texto.append(i == 0 ? "  frente -> " : "            ").append(String.join(",", registro))
+                        .append(i == total - 1 ? "  <- final" : "").append('\n');
+            } else if (i == MAX_FILAS) {
+                texto.append("            ... (").append(total - MAX_FILAS - 1).append(" registros mas)\n");
+            }
             colaEstudiantes.encolar(registro);
         }
         return texto.toString();
@@ -164,7 +179,12 @@ public class SistemaSmartETL {
             return mensajeSinEtl();
         }
         StringBuilder texto = new StringBuilder("cabeza -> ");
+        int mostrados = 0;
         for (Nodo<Estudiante> n = transformacion.estudiantes.getCabeza(); n != null; n = n.siguiente) {
+            if (mostrados++ == MAX_FILAS) {
+                texto.append("... -> ");
+                break;
+            }
             texto.append("[").append(n.dato.getId()).append("] -> ");
         }
         return texto.append("null\nTotal de nodos: ").append(transformacion.estudiantes.tamanio()).append('\n').toString();
@@ -178,9 +198,11 @@ public class SistemaSmartETL {
         ListaEnlazada<Estudiante> lista = transformacion.estudiantes;
         ResultadoBusqueda<Estudiante> secuencial = Busqueda.secuencial(lista, id, Estudiante::getId);
 
-        ListaSecuencial<Estudiante> ordenada = lista.aListaSecuencial();
-        Ordenamiento.insercion(ordenada, CriteriosOrden.POR_ID);
-        ResultadoBusqueda<Estudiante> binaria = Busqueda.binaria(ordenada, id, Estudiante::getId);
+        if (ordenadaPorId == null || ordenadaPorId.tamanio() != lista.tamanio()) {
+            ordenadaPorId = lista.aListaSecuencial();
+            Ordenamiento.mezcla(ordenadaPorId, CriteriosOrden.POR_ID);
+        }
+        ResultadoBusqueda<Estudiante> binaria = Busqueda.binaria(ordenadaPorId, id, Estudiante::getId);
 
         ArbolBST<String, Estudiante> indice = getArbol();
         Estudiante enArbol = indice.buscar(id);
@@ -204,19 +226,28 @@ public class SistemaSmartETL {
         if (!etlListo()) {
             return mensajeSinEtl();
         }
-        if (algoritmo < 1 || algoritmo > 3 || criterio < 1 || criterio > 3) {
-            return "Opcion no valida: el algoritmo y el criterio van de 1 a 3.\n";
+        if (algoritmo < 1 || algoritmo > 4 || criterio < 1 || criterio > 3) {
+            return "Opcion no valida: el algoritmo va de 1 a 4 y el criterio de 1 a 3.\n";
+        }
+        int cantidad = transformacion.estudiantes.tamanio();
+        if (algoritmo <= 3 && cantidad > LIMITE_CUADRATICO) {
+            return "Hay " + cantidad + " estudiantes. Bubble, Insertion y Selection son O(n^2) y tardarian\n"
+                    + "varios minutos; use Merge Sort (opcion 4), que es O(n log n).\n";
         }
         ListaSecuencial<Estudiante> copia = transformacion.estudiantes.aListaSecuencial();
         Comparator<Estudiante> comparador = CriteriosOrden.segunOpcion(criterio);
         Ordenamiento.Estadisticas estadisticas = switch (algoritmo) {
             case 2 -> Ordenamiento.insercion(copia, comparador);
             case 3 -> Ordenamiento.seleccion(copia, comparador);
+            case 4 -> Ordenamiento.mezcla(copia, comparador);
             default -> Ordenamiento.burbuja(copia, comparador);
         };
         StringBuilder texto = new StringBuilder("Ordenado por " + CriteriosOrden.nombre(criterio) + ":\n");
-        for (int i = 0; i < copia.tamanio(); i++) {
+        for (int i = 0; i < copia.tamanio() && i < MAX_FILAS; i++) {
             texto.append(String.format("%3d. %s%n", i + 1, copia.obtener(i)));
+        }
+        if (copia.tamanio() > MAX_FILAS) {
+            texto.append("     ... (").append(copia.tamanio() - MAX_FILAS).append(" mas)\n");
         }
         return texto.append(estadisticas).append('\n').toString();
     }
@@ -307,9 +338,14 @@ public class SistemaSmartETL {
         };
         String nombre = tipo == 2 ? "PreOrden (raiz, izq, der)" : tipo == 3 ? "PostOrden (izq, der, raiz)"
                 : "InOrden (izq, raiz, der)";
-        StringBuilder texto = new StringBuilder(nombre + ":\n");
-        for (Nodo<Estudiante> n = resultado.getCabeza(); n != null; n = n.siguiente) {
+        StringBuilder texto = new StringBuilder(nombre + " (" + resultado.tamanio() + " nodos):\n");
+        int mostrados = 0;
+        for (Nodo<Estudiante> n = resultado.getCabeza(); n != null && mostrados < MAX_FILAS; n = n.siguiente) {
             texto.append("  ").append(n.dato).append('\n');
+            mostrados++;
+        }
+        if (resultado.tamanio() > MAX_FILAS) {
+            texto.append("  ... (").append(resultado.tamanio() - MAX_FILAS).append(" mas)\n");
         }
         return texto.toString();
     }
@@ -398,9 +434,47 @@ public class SistemaSmartETL {
     /** Arma un grafo de prueba con el archivo que contiene una dependencia circular. */
     public Grafo<String> grafoDePruebaConCiclo() {
         Transform prueba = new Transform();
-        prueba.asignaturas(Extract.leerCSV(RUTA_ASIGNATURAS));
+        prueba.asignaturas(Extract.leerCSV(CARPETA_BASE + "/asignaturas.csv"));
         prueba.prerequisitos(Extract.leerCSV(RUTA_CICLO));
         return ConstructorEstructuras.construirGrafo(prueba.asignaturas, prueba.prerequisitos);
+    }
+
+    // ------------------------------------------------------------------
+    // Seleccion del dataset
+    // ------------------------------------------------------------------
+
+    /** Cambia la carpeta de datos; si es la masiva y no existe, la genera. */
+    public String usarDataset(boolean masivo, int cantidad) {
+        if (masivo) {
+            try {
+                if (!java.nio.file.Files.exists(java.nio.file.Path.of(CARPETA_MASIVA, "estudiantes.csv"))) {
+                    herramientas.GeneradorDataset.generar(cantidad, CARPETA_MASIVA, 2026);
+                }
+            } catch (IOException e) {
+                return "No se pudo generar el dataset masivo: " + e.getMessage() + "\n";
+            }
+        }
+        carpetaDatos = masivo ? CARPETA_MASIVA : CARPETA_BASE;
+        colaEstudiantes = null;
+        transformacion = null;
+        arbol = null;
+        grafo = null;
+        ordenadaPorId = null;
+        return "Dataset activo: " + carpetaDatos + "/ (ejecute de nuevo el ETL)\n";
+    }
+
+    /** Vuelve a generar el dataset masivo con la cantidad indicada. */
+    public String regenerarMasivo(int cantidad) {
+        try {
+            herramientas.GeneradorDataset.generar(cantidad, CARPETA_MASIVA, 2026);
+        } catch (IOException e) {
+            return "No se pudo generar el dataset masivo: " + e.getMessage() + "\n";
+        }
+        return usarDataset(true, cantidad).replace("Dataset activo", cantidad + " estudiantes generados. Dataset activo");
+    }
+
+    public String getCarpetaDatos() {
+        return carpetaDatos;
     }
 
     public ResultadoRecorrido<String> getUltimoBfs() {

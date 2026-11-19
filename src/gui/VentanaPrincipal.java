@@ -128,6 +128,13 @@ public class VentanaPrincipal extends JFrame {
     private JPanel crearPestanaEtl() {
         JButton btnEjecutar = Tema.boton("Ejecutar ETL completo");
         JButton btnCola = Tema.boton("Ver cola de extraccion");
+        JComboBox<String> cmbDataset = new JComboBox<>(new String[]{
+                "Dataset base (17 estudiantes)", "Dataset masivo (80 000 estudiantes ficticios)"});
+        cmbDataset.addActionListener(e -> {
+            txtResumen.setText(cmbDataset.getSelectedIndex() == 1
+                    ? "Preparando el dataset masivo (la primera vez tarda unos segundos)...\n" : "");
+            txtResumen.append(sistema.usarDataset(cmbDataset.getSelectedIndex() == 1, 80000));
+        });
         btnEjecutar.addActionListener(e -> ejecutarEtl());
         btnCola.addActionListener(e -> {
             txtResumen.setText(sistema.extraer() + "\n" + sistema.colaDeExtraccion()
@@ -142,7 +149,7 @@ public class VentanaPrincipal extends JFrame {
 
         JPanel arriba = new JPanel(new BorderLayout(0, 10));
         arriba.setOpaque(false);
-        arriba.add(fila(btnEjecutar, btnCola), BorderLayout.NORTH);
+        arriba.add(fila(cmbDataset, btnEjecutar, btnCola), BorderLayout.NORTH);
         arriba.add(tarjetas, BorderLayout.CENTER);
 
         JSplitPane tablas = new JSplitPane(JSplitPane.VERTICAL_SPLIT,
@@ -157,9 +164,31 @@ public class VentanaPrincipal extends JFrame {
         return pestana(arriba, centro);
     }
 
+    /**
+     * Ejecuta el ETL en un hilo aparte (SwingWorker) para que la ventana no se congele
+     * cuando el dataset tiene decenas de miles de registros.
+     */
     private void ejecutarEtl() {
-        txtResumen.setText(sistema.ejecutarEtlCompleto());
-        refrescarVistas();
+        txtResumen.setText("Procesando " + sistema.getCarpetaDatos() + "/ ...");
+        setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.WAIT_CURSOR));
+        long inicio = System.nanoTime();
+        new javax.swing.SwingWorker<String, Void>() {
+            @Override
+            protected String doInBackground() {
+                return sistema.ejecutarEtlCompleto();
+            }
+
+            @Override
+            protected void done() {
+                setCursor(java.awt.Cursor.getDefaultCursor());
+                try {
+                    txtResumen.setText(get() + String.format("%nTiempo: %.2f s", (System.nanoTime() - inicio) / 1e9));
+                    refrescarVistas();
+                } catch (Exception ex) {
+                    txtResumen.setText("Error al ejecutar el ETL: " + ex.getMessage());
+                }
+            }
+        }.execute();
     }
 
     /** Actualiza tarjetas, tablas, arbol y grafo con el estado actual del sistema. */
@@ -169,26 +198,33 @@ public class VentanaPrincipal extends JFrame {
         lblValidos.setText(String.valueOf(t.getValidos()));
         lblErrores.setText(String.valueOf(t.errores.tamanio()));
 
-        modeloEstudiantes.setRowCount(0);
+        // Las filas se arman primero en un arreglo y se cargan de una sola vez:
+        // agregar 80 000 filas una por una haria que la tabla se redibuje 80 000 veces
+        Object[][] filasEstudiantes = new Object[t.estudiantes.tamanio()][];
+        int i = 0;
         for (Nodo<Estudiante> n = t.estudiantes.getCabeza(); n != null; n = n.siguiente) {
             Estudiante e = n.dato;
-            modeloEstudiantes.addRow(new Object[]{e.getId(), e.getNombres(), e.getApellidos(),
-                    e.getEdad(), e.getSemestre(), e.getPromedio()});
+            filasEstudiantes[i++] = new Object[]{e.getId(), e.getNombres(), e.getApellidos(),
+                    e.getEdad(), e.getSemestre(), e.getPromedio()};
         }
+        modeloEstudiantes.setDataVector(filasEstudiantes,
+                new Object[]{"ID", "Nombres", "Apellidos", "Edad", "Semestre", "Promedio"});
 
         // Para listar la pila sin perderla: se pasa a una auxiliar y luego se restaura
-        modeloErrores.setRowCount(0);
+        Object[][] filasErrores = new Object[t.errores.tamanio()][];
         Pila<ErrorETL> auxiliar = new Pila<>();
-        int posicion = 1;
+        int posicion = 0;
         while (!t.errores.estaVacia()) {
             ErrorETL error = t.errores.desapilar();
-            modeloErrores.addRow(new Object[]{posicion++, error.getMotivo(), error.getFuente(),
-                    error.getIdentificador(), error.getDetalle()});
+            filasErrores[posicion] = new Object[]{posicion + 1, error.getMotivo(), error.getFuente(),
+                    error.getIdentificador(), error.getDetalle()};
+            posicion++;
             auxiliar.apilar(error);
         }
         while (!auxiliar.estaVacia()) {
             t.errores.apilar(auxiliar.desapilar());
         }
+        modeloErrores.setDataVector(filasErrores, new Object[]{"Cima", "Motivo", "Archivo", "Registro", "Detalle"});
 
         actualizarArbol(null);
         sistema.construirGrafo();
@@ -210,7 +246,7 @@ public class VentanaPrincipal extends JFrame {
             }
         });
 
-        JComboBox<String> cmbAlgoritmo = new JComboBox<>(new String[]{"Bubble Sort", "Insertion Sort", "Selection Sort"});
+        JComboBox<String> cmbAlgoritmo = new JComboBox<>(new String[]{"Bubble Sort", "Insertion Sort", "Selection Sort", "Merge Sort"});
         JComboBox<String> cmbCriterio = new JComboBox<>(new String[]{"ID", "Apellido", "Promedio"});
         JButton btnOrdenar = Tema.boton("Ordenar");
         btnOrdenar.addActionListener(e -> {

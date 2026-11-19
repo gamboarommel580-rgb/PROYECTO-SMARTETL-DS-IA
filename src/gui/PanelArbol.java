@@ -22,9 +22,12 @@ import java.awt.RenderingHints;
 @SuppressWarnings({"serial", "this-escape"})
 public class PanelArbol extends JPanel {
 
-    private static final int RADIO = 26;
+    private int radio = 26;
     private static final int ESPACIO_Y = 78;
     private static final Color CAMINO = new Color(0xFDEBD0);
+
+    /** Con arboles grandes solo se dibujan los primeros niveles. */
+    private static final int MAX_NIVELES = 4;
 
     private ArbolBST<String, Estudiante> arbol;
     private ListaEnlazada<String> camino = new ListaEnlazada<>();
@@ -60,22 +63,37 @@ public class PanelArbol extends JPanel {
             g2.drawString("Ejecute el ETL para construir el BST y verlo aqui.", 30, 40);
             return;
         }
-        // Reparte el ancho disponible entre los nodos (una columna por nodo en InOrden)
-        espacioX = Math.max(2 * RADIO + 6, (getWidth() - 80) / Math.max(1, arbol.contarNodos() - 1));
+        // Reparte el ancho disponible entre los nodos visibles (una columna por nodo en InOrden)
+        int visibles = contarVisibles(arbol.getRaiz(), 0);
+        radio = visibles > 10 ? 21 : 26;
+        espacioX = Math.max(2 * radio + 4, (getWidth() - 80) / Math.max(1, visibles - 1));
         siguienteColumna = 0;
         dibujar(g2, arbol.getRaiz(), 0);
+        if (arbol.altura() > MAX_NIVELES) {
+            g2.setColor(Tema.SUAVE);
+            g2.drawString("Se muestran los primeros " + MAX_NIVELES + " niveles de " + arbol.altura()
+                    + " (" + arbol.contarNodos() + " nodos en total)", 20, getHeight() - 15);
+        }
     }
 
     /**
      * Recorre en InOrden: primero el subarbol izquierdo, luego el nodo (toma la
      * siguiente columna) y luego el derecho. Devuelve la x del nodo dibujado.
      */
+    private int contarVisibles(NodoArbol<String, Estudiante> nodo, int profundidad) {
+        if (nodo == null || profundidad >= MAX_NIVELES) {
+            return 0;
+        }
+        return 1 + contarVisibles(nodo.getIzquierdo(), profundidad + 1) + contarVisibles(nodo.getDerecho(), profundidad + 1);
+    }
+
     private int dibujar(Graphics2D g2, NodoArbol<String, Estudiante> nodo, int profundidad) {
         int y = 50 + profundidad * ESPACIO_Y;
-        int xIzquierdo = nodo.getIzquierdo() == null ? -1 : dibujar(g2, nodo.getIzquierdo(), profundidad + 1);
+        boolean hayMasNiveles = profundidad + 1 < MAX_NIVELES;
+        int xIzquierdo = nodo.getIzquierdo() == null || !hayMasNiveles ? -1 : dibujar(g2, nodo.getIzquierdo(), profundidad + 1);
         int x = 40 + siguienteColumna * espacioX;
         siguienteColumna++;
-        int xDerecho = nodo.getDerecho() == null ? -1 : dibujar(g2, nodo.getDerecho(), profundidad + 1);
+        int xDerecho = nodo.getDerecho() == null || !hayMasNiveles ? -1 : dibujar(g2, nodo.getDerecho(), profundidad + 1);
 
         g2.setStroke(new BasicStroke(2f));
         if (xIzquierdo >= 0) {
@@ -88,9 +106,9 @@ public class PanelArbol extends JPanel {
         boolean enCamino = camino.contiene(nodo.getClave());
         boolean esDestino = nodo.getClave().equals(destino);
         g2.setColor(esDestino ? Tema.ACTUAL : enCamino ? CAMINO : Tema.NODO);
-        g2.fillOval(x - RADIO, y - RADIO, RADIO * 2, RADIO * 2);
+        g2.fillOval(x - radio, y - radio, radio * 2, radio * 2);
         g2.setColor(enCamino ? Tema.ACTUAL : Tema.ACENTO);
-        g2.drawOval(x - RADIO, y - RADIO, RADIO * 2, RADIO * 2);
+        g2.drawOval(x - radio, y - radio, radio * 2, radio * 2);
 
         // Los IDs tienen 10 digitos: se muestran los ultimos 4 para que quepan en el circulo
         String clave = nodo.getClave();
@@ -103,6 +121,6 @@ public class PanelArbol extends JPanel {
     private void arista(Graphics2D g2, String padre, String hijo, int x1, int y1, int x2, int y2) {
         boolean resaltada = camino.contiene(padre) && camino.contiene(hijo);
         g2.setColor(resaltada ? Tema.ACTUAL : Tema.BORDE);
-        g2.drawLine(x1, y1 + RADIO, x2, y2 - RADIO);
+        g2.drawLine(x1, y1 + radio, x2, y2 - radio);
     }
 }

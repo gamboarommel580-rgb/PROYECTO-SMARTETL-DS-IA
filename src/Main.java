@@ -72,11 +72,16 @@ public class Main {
         System.out.println("32. Generar reporte tecnico");
         System.out.println("33. Exportar resultados");
         System.out.println("34. Abrir interfaz grafica");
+        System.out.println("35. Cambiar dataset (base / masivo)   [activo: " + sistema.getCarpetaDatos() + "]");
         System.out.println(" 0. Salir");
         System.out.println("Modo IA: " + (AnalizadorIA.apiConfigurada() ? "API (" + AnalizadorIA.modelo() + ")" : "local"));
     }
 
     private static void ejecutar(int opcion) throws IOException {
+        if (opcion == 35) {
+            cambiarDataset();
+            return;
+        }
         if (opcion == 34) {
             if (gui.VentanaPrincipal.abrir(sistema)) {
                 System.out.println("Interfaz grafica abierta con los mismos datos (el menu de consola sigue disponible).");
@@ -133,10 +138,37 @@ public class Main {
     // Opciones que necesitan mas de una linea
     // ------------------------------------------------------------------
 
+    private static void cambiarDataset() {
+        System.out.println("1) Dataset base (data/, 17 estudiantes con errores a proposito)");
+        System.out.println("2) Dataset masivo (data/masivo/, se genera si no existe)");
+        System.out.println("3) Generar de nuevo el masivo con otra cantidad");
+        switch (leerEntero("Opcion: ")) {
+            case 1 -> System.out.print(sistema.usarDataset(false, 0));
+            case 2 -> System.out.print(sistema.usarDataset(true, 80000));
+            case 3 -> {
+                int cantidad = leerEntero("Cantidad de estudiantes (100 a 200000): ");
+                if (cantidad < 100 || cantidad > 200000) {
+                    System.out.println("Cantidad fuera de rango.");
+                } else {
+                    System.out.print(sistema.regenerarMasivo(cantidad));
+                }
+            }
+            default -> System.out.println("Opcion no valida.");
+        }
+    }
+
     private static void mostrarValidos() {
         var t = sistema.getTransformacion();
         System.out.println("--- Estudiantes (" + t.estudiantes.tamanio() + ") ---");
-        t.estudiantes.mostrar();
+        int mostrados = 0;
+        for (Nodo<Estudiante> n = t.estudiantes.getCabeza(); n != null && mostrados < SistemaSmartETL.MAX_FILAS;
+             n = n.siguiente, mostrados++) {
+            System.out.println(n.dato);
+        }
+        if (t.estudiantes.tamanio() > SistemaSmartETL.MAX_FILAS) {
+            System.out.println("... (" + (t.estudiantes.tamanio() - SistemaSmartETL.MAX_FILAS)
+                    + " mas; la lista completa queda en output/estudiantes_limpios.csv)");
+        }
         System.out.println("--- Asignaturas (" + t.asignaturas.tamanio() + ") ---");
         t.asignaturas.mostrar();
         System.out.println("--- Matriculas (" + t.matriculas.tamanio() + ") ---");
@@ -146,9 +178,9 @@ public class Main {
     }
 
     private static void ordenar() {
-        System.out.println("Algoritmo: 1) Bubble Sort  2) Insertion Sort  3) Selection Sort  4) Comparar con 100/1000/5000");
+        System.out.println("Algoritmo: 1) Bubble  2) Insertion  3) Selection  4) Merge Sort  5) Comparar todos");
         int algoritmo = leerEntero("Opcion: ");
-        if (algoritmo == 4) {
+        if (algoritmo == 5) {
             System.out.print(sistema.compararAlgoritmos());
             return;
         }
@@ -166,6 +198,10 @@ public class Main {
     }
 
     private static void mostrarRecorrido(ResultadoRecorrido<String> resultado) {
+        if (resultado.getOrden().estaVacia()) {
+            System.out.println("No existe la asignatura " + resultado.getOrigen() + ". Use la opcion 19 para ver los codigos.");
+            return;
+        }
         System.out.println(resultado.getAlgoritmo() + " desde " + resultado.getOrigen() + ":");
         for (Nodo<String> n = resultado.getTraza().getCabeza(); n != null; n = n.siguiente) {
             System.out.println("  " + n.dato);
