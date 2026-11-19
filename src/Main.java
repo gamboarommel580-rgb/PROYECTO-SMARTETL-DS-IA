@@ -4,7 +4,6 @@ import etl.Extract;
 import etl.Transform;
 import model.Estudiante;
  
-import java.util.Map;
 import java.util.Scanner;
  
 /**
@@ -136,14 +135,7 @@ public class Main {
             return;
         }
         System.out.println("--- Resumen del ETL ---");
-        System.out.println("Estudiantes validos:  " + transformacion.estudiantes.tamanio());
-        System.out.println("Asignaturas validas:  " + transformacion.asignaturas.tamanio());
-        System.out.println("Matriculas validas:   " + transformacion.matriculas.tamanio());
-        System.out.println("Prerrequisitos:       " + transformacion.prerequisitos.tamanio());
-        System.out.println("Errores detectados:   " + transformacion.errores.tamanio());
-        for (Map.Entry<String, Integer> categoria : transformacion.stats.entrySet()) {
-            System.out.println("  - " + categoria.getKey() + ": " + categoria.getValue());
-        }
+        System.out.print(transformacion.resumen());
     }
  
     /** Evita NullPointerException si el usuario consulta antes de ejecutar el ETL. */

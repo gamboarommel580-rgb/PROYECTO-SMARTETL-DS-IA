@@ -11,24 +11,32 @@ import model.Prerequisito;
 
 import java.io.BufferedWriter;
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.function.Function;
 
-/** Exporta los registros válidos y los errores generados por Transform. */
+/**
+ * Fase LOAD del ETL.
+ *
+ * Persiste en output/ los registros válidos, la pila de errores y un reporte
+ * con las estadísticas del proceso. Los archivos se escriben en UTF-8.
+ */
 public class Load {
-    /** Guarda una lista con su encabezado en un archivo CSV UTF-8. */
-    static <T> void save(String ruta, String encabezado, ListaEnlazada<T> lista,
-                         Function<T, String> convertir) throws IOException {
+
+    public static final String CARPETA_SALIDA = "output";
+
+    /** Guarda una lista con su encabezado en un archivo CSV, recorriéndola nodo por nodo. */
+    static <T> void guardarCSV(String ruta, String encabezado, ListaEnlazada<T> lista,
+                               Function<T, String> convertir) throws IOException {
         Path archivo = Path.of(ruta);
         Files.createDirectories(archivo.getParent());
 
         try (BufferedWriter escritor = Files.newBufferedWriter(archivo, StandardCharsets.UTF_8)) {
             escritor.write(encabezado);
             escritor.newLine();
-
             for (Nodo<T> actual = lista.getCabeza(); actual != null; actual = actual.siguiente) {
                 escritor.write(convertir.apply(actual.dato));
                 escritor.newLine();
@@ -36,31 +44,41 @@ public class Load {
         }
     }
 
-    /** Genera todos los archivos de salida sin consumir la pila de errores. */
-    public static void all(Transform transformacion) {
+    /**
+     * Genera todos los archivos de salida: 4 CSV limpios, errores_etl.txt y reporte_etl.txt.
+     *
+     * @return true si todos los archivos se escribieron correctamente
+     */
+    public static boolean cargarTodo(Transform transformacion) {
         try {
-            save("output/estudiantes_limpios.csv",
+            guardarCSV(CARPETA_SALIDA + "/estudiantes_limpios.csv",
                     "id,nombres,apellidos,edad,carrera,semestre,promedio",
                     transformacion.estudiantes, Estudiante::toCsv);
-            save("output/asignaturas_limpias.csv",
+            guardarCSV(CARPETA_SALIDA + "/asignaturas_limpias.csv",
                     "codigo,nombre,nivel,creditos",
                     transformacion.asignaturas, Asignatura::toCsv);
-            save("output/matriculas_limpias.csv",
+            guardarCSV(CARPETA_SALIDA + "/matriculas_limpias.csv",
                     "estudiante,asignatura,periodo,estado",
                     transformacion.matriculas, Matricula::toCsv);
-            save("output/prerrequisitos_limpios.csv",
+            guardarCSV(CARPETA_SALIDA + "/prerrequisitos_limpios.csv",
                     "origen,dependiente",
                     transformacion.prerequisitos, Prerequisito::toCsv);
-
             guardarErrores(transformacion.errores);
+            guardarReporte(transformacion);
+            return true;
         } catch (IOException excepcion) {
-            throw new UncheckedIOException("No se pudieron exportar los archivos ETL", excepcion);
+            System.out.println("No se pudieron exportar los archivos: " + excepcion.getMessage());
+            return false;
         }
     }
 
-    /** Escribe los errores desde la cima y restaura el orden original de la pila. */
+    /**
+     * Escribe los errores desde la cima. Como una pila solo da acceso a la cima,
+     * cada error se pasa a una pila temporal y al final se regresan todos,
+     * así la pila original queda igual que antes.
+     */
     private static void guardarErrores(Pila<ErrorETL> errores) throws IOException {
-        Path archivo = Path.of("output/errores_etl.txt");
+        Path archivo = Path.of(CARPETA_SALIDA, "errores_etl.txt");
         Files.createDirectories(archivo.getParent());
         Pila<ErrorETL> temporal = new Pila<>();
 
@@ -76,5 +94,15 @@ public class Load {
                 errores.apilar(temporal.desapilar());
             }
         }
+    }
+
+    /** Escribe reporte_etl.txt con la fecha y el resumen de Transform. */
+    private static void guardarReporte(Transform transformacion) throws IOException {
+        Path archivo = Path.of(CARPETA_SALIDA, "reporte_etl.txt");
+        String fecha = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"));
+        String contenido = "REPORTE DEL PROCESO ETL - SmartETL-DS + IA\n"
+                + "Fecha: " + fecha + "\n\n"
+                + transformacion.resumen();
+        Files.writeString(archivo, contenido, StandardCharsets.UTF_8);
     }
 }
