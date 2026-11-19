@@ -20,6 +20,12 @@ public class OrdenamientoBusquedaTest {
         comprobar(Busqueda.estaOrdenada(b, CriteriosOrden.POR_APELLIDO), "insercion por apellido");
         comprobar(Busqueda.estaOrdenada(c, CriteriosOrden.POR_PROMEDIO_DESC), "seleccion por promedio");
         comprobar(a.tamanio() == 300, "no se pierden elementos");
+        ListaSecuencial<Estudiante> d = base.copiar();
+        Ordenamiento.mezcla(d, CriteriosOrden.POR_APELLIDO);
+        comprobar(Busqueda.estaOrdenada(d, CriteriosOrden.POR_APELLIDO), "merge sort por apellido");
+        ListaSecuencial<Estudiante> grande = ComparacionAlgoritmos.generarEstudiantes(50000, 3).aListaSecuencial();
+        Ordenamiento.mezcla(grande, CriteriosOrden.POR_ID);
+        comprobar(Busqueda.estaOrdenada(grande, CriteriosOrden.POR_ID) && grande.tamanio() == 50000, "merge sort 50 000");
 
         // Lista ya ordenada: burbuja termina en una pasada (n-1 comparaciones)
         Ordenamiento.Estadisticas mejorCaso = Ordenamiento.burbuja(a, CriteriosOrden.POR_ID);
@@ -30,7 +36,7 @@ public class OrdenamientoBusquedaTest {
         comprobar(Busqueda.binaria(a, idBuscado, Estudiante::getId).getComparaciones() <= 9, "binaria O(log n)");
         comprobar(!Busqueda.binaria(a, "9999999999X", Estudiante::getId).fueEncontrado(), "binaria no encuentra");
 
-        System.out.println("OK: Bubble, Insertion y Selection ordenan; busqueda binaria correcta");
+        System.out.println("OK: Bubble, Insertion, Selection y Merge ordenan; busqueda binaria correcta");
     }
 
     private static void comprobar(boolean condicion, String caso) {

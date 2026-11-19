@@ -16,6 +16,9 @@ public class ComparacionAlgoritmos {
 
     public static final int[] TAMANIOS = {100, 1000, 5000};
 
+    /** Tamanos grandes donde solo se mide Merge Sort (los O(n^2) tardarian minutos). */
+    public static final int[] TAMANIOS_GRANDES = {20000, 80000};
+
     /** Genera n estudiantes ficticios con IDs y promedios aleatorios. */
     public static ListaEnlazada<Estudiante> generarEstudiantes(int n, long semilla) {
         Random azar = new Random(semilla);
@@ -40,8 +43,15 @@ public class ComparacionAlgoritmos {
             informe.append(Ordenamiento.burbuja(base.copiar(), CriteriosOrden.POR_ID)).append('\n');
             informe.append(Ordenamiento.insercion(base.copiar(), CriteriosOrden.POR_ID)).append('\n');
             informe.append(Ordenamiento.seleccion(base.copiar(), CriteriosOrden.POR_ID)).append('\n');
+            informe.append(Ordenamiento.mezcla(base.copiar(), CriteriosOrden.POR_ID)).append('\n');
             informe.append('\n');
         }
+        informe.append("Con muchos datos solo Merge Sort es practico (O(n log n)):\n");
+        for (int n : TAMANIOS_GRANDES) {
+            ListaSecuencial<Estudiante> base = generarEstudiantes(n, 42).aListaSecuencial();
+            informe.append(Ordenamiento.mezcla(base, CriteriosOrden.POR_ID)).append('\n');
+        }
+        informe.append('\n');
 
         informe.append("BUSQUEDA (promedio de comparaciones al buscar todos los IDs)\n");
         informe.append("BST aleatorio: IDs insertados en el orden en que llegan.\n");
@@ -49,7 +59,7 @@ public class ComparacionAlgoritmos {
         for (int n : TAMANIOS) {
             ListaEnlazada<Estudiante> lista = generarEstudiantes(n, 42);
             ListaSecuencial<Estudiante> ordenada = lista.aListaSecuencial();
-            Ordenamiento.insercion(ordenada, CriteriosOrden.POR_ID);
+            Ordenamiento.mezcla(ordenada, CriteriosOrden.POR_ID);
 
             ArbolBST<String, Estudiante> arbol = new ArbolBST<>();
             for (Nodo<Estudiante> actual = lista.getCabeza(); actual != null; actual = actual.siguiente) {

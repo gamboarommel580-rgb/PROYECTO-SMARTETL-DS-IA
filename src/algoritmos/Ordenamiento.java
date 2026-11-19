@@ -119,4 +119,50 @@ public class Ordenamiento {
         }
         return new Estadisticas("Selection Sort", n, comparaciones, intercambios, System.nanoTime() - inicio);
     }
+
+    /**
+     * Merge Sort: divide la lista en mitades, ordena cada mitad y las mezcla.
+     * Siempre es O(n log n), por eso es el que se usa con miles de registros.
+     * Necesita un arreglo auxiliar del mismo tamano (memoria O(n)). Es estable.
+     * Version iterativa (de abajo hacia arriba): mezcla bloques de 1, luego de 2, 4, 8...
+     */
+    public static <T> Estadisticas mezcla(ListaSecuencial<T> lista, Comparator<T> comparador) {
+        long inicio = System.nanoTime();
+        long comparaciones = 0;
+        long movimientos = 0;
+        int n = lista.tamanio();
+        ListaSecuencial<T> auxiliar = lista.copiar();
+
+        for (int ancho = 1; ancho < n; ancho *= 2) {
+            for (int izquierda = 0; izquierda < n - ancho; izquierda += 2 * ancho) {
+                int medio = izquierda + ancho;
+                int derecha = Math.min(izquierda + 2 * ancho, n);
+
+                // Mezcla [izquierda, medio) con [medio, derecha) en el auxiliar
+                int i = izquierda;
+                int j = medio;
+                int k = izquierda;
+                while (i < medio && j < derecha) {
+                    comparaciones++;
+                    if (comparador.compare(lista.obtener(i), lista.obtener(j)) <= 0) {
+                        auxiliar.asignar(k++, lista.obtener(i++));
+                    } else {
+                        auxiliar.asignar(k++, lista.obtener(j++));
+                    }
+                }
+                while (i < medio) {
+                    auxiliar.asignar(k++, lista.obtener(i++));
+                }
+                while (j < derecha) {
+                    auxiliar.asignar(k++, lista.obtener(j++));
+                }
+                // Copia el bloque mezclado de vuelta a la lista
+                for (k = izquierda; k < derecha; k++) {
+                    lista.asignar(k, auxiliar.obtener(k));
+                    movimientos++;
+                }
+            }
+        }
+        return new Estadisticas("Merge Sort", n, comparaciones, movimientos, System.nanoTime() - inicio);
+    }
 }
