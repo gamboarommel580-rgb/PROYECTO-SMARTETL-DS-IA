@@ -156,7 +156,7 @@ Cuando el usuario elige la opción **1. Ejecutar ETL** del menú, `Main` crea un
 
 Después, el usuario puede ver la lista de estudiantes válidos (opción 2), la pila de errores desde la cima (opción 3), buscar un estudiante por ID con búsqueda secuencial en la lista (opción 4) o volver a ver el resumen (opción 5).
 
-## 7. Estado final (integración de diciembre)
+## 7. Estado final del proyecto
 
 Después del Hito 1 se agregaron los paquetes que estaban planificados:
 
