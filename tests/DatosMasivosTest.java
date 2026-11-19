@@ -24,15 +24,15 @@ public class DatosMasivosTest {
         t.prerequisitos(Extract.leerCSV(carpeta + "/prerrequisitos.csv"));
         double segundos = (System.nanoTime() - inicio) / 1e9;
 
-        int estudiantes = t.estudiantes.tamanio();
+        int estudiantes = t.getEstudiantes().tamanio();
         comprobar(estudiantes > 47000 && estudiantes < 50000, "la mayoria es valida y hay errores");
-        comprobar(t.errores.tamanio() > 500, "se detectan los errores sembrados");
-        comprobar(t.matriculas.tamanio() > 50000, "matriculas validas");
+        comprobar(t.getErrores().tamanio() > 500, "se detectan los errores sembrados");
+        comprobar(t.getMatriculas().tamanio() > 50000, "matriculas validas");
         comprobar(segundos < 15, "ETL de 50 000 estudiantes en menos de 15 s (tardo " + segundos + ")");
 
         Files.walk(Path.of(carpeta)).sorted(java.util.Comparator.reverseOrder()).forEach(p -> p.toFile().delete());
         System.out.printf("OK: 50 000 estudiantes ficticios procesados en %.2f s (%d validos, %d errores)%n",
-                segundos, estudiantes, t.errores.tamanio());
+                segundos, estudiantes, t.getErrores().tamanio());
     }
 
     private static void comprobar(boolean condicion, String caso) {

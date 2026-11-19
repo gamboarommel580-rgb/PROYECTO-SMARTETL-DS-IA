@@ -169,6 +169,29 @@ public class AnalizadorIA {
         }
     }
 
+    /**
+     * Copia las evidencias de output/ia (que no se sube) a docs/evidencias_ia (que si se sube),
+     * para que el docente pueda revisar los prompts y respuestas en GitHub.
+     *
+     * @return cantidad de archivos copiados
+     */
+    public static int copiarEvidencias(Path destino) throws IOException {
+        Path origen = Path.of(CARPETA_EVIDENCIAS);
+        if (!Files.isDirectory(origen)) {
+            return 0;
+        }
+        Files.createDirectories(destino);
+        int copiados = 0;
+        try (java.nio.file.DirectoryStream<Path> archivos = Files.newDirectoryStream(origen, "*.md")) {
+            for (Path archivo : archivos) {
+                Files.copy(archivo, destino.resolve(archivo.getFileName()),
+                        java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                copiados++;
+            }
+        }
+        return copiados;
+    }
+
     /** Lee primero la variable de entorno y luego el archivo .env de la raiz del proyecto. */
     private static String leerConfiguracion(String clave) {
         String valor = System.getenv(clave);
@@ -281,14 +304,14 @@ public class AnalizadorIA {
     }
 
     static String analisisLocalErrores(Transform t) {
-        int errores = t.errores.tamanio();
+        int errores = t.getErrores().tamanio();
         int procesados = t.getProcesados();
         if (procesados == 0) {
             return "Todavia no se ha ejecutado el ETL.";
         }
         double porcentaje = 100.0 * errores / procesados;
         ConteoError mayor = null;
-        for (Nodo<ConteoError> n = t.stats.getCabeza(); n != null; n = n.siguiente) {
+        for (Nodo<ConteoError> n = t.getEstadisticas().getCabeza(); n != null; n = n.siguiente) {
             if (mayor == null || n.dato.getCantidad() > mayor.getCantidad()) {
                 mayor = n.dato;
             }
@@ -299,7 +322,7 @@ public class AnalizadorIA {
         if (mayor != null) {
             texto.append("El motivo mas frecuente fue ").append(mayor.getMotivo()).append(" con ")
                     .append(mayor.getCantidad()).append(" casos.\n");
-            texto.append("Desglose: ").append(unir(t.stats)).append(".\n");
+            texto.append("Desglose: ").append(unir(t.getEstadisticas())).append(".\n");
         }
         texto.append("Los errores de referencia indican matriculas que apuntan a estudiantes o asignaturas que no existen; ")
                 .append("conviene validar esas claves en el sistema de origen antes de exportar.\n");

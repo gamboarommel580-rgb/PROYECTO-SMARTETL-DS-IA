@@ -101,7 +101,7 @@ public class Main {
             case 4 -> mostrarValidos();
             case 5 -> {
                 System.out.println("Pila de errores (cima primero):");
-                sistema.getTransformacion().errores.mostrar();
+                sistema.getTransformacion().getErrores().mostrar();
             }
             case 6 -> System.out.print(sistema.cargar());
             case 7 -> System.out.print(sistema.listaEnlazada());
@@ -159,22 +159,22 @@ public class Main {
 
     private static void mostrarValidos() {
         var t = sistema.getTransformacion();
-        System.out.println("--- Estudiantes (" + t.estudiantes.tamanio() + ") ---");
+        System.out.println("--- Estudiantes (" + t.getEstudiantes().tamanio() + ") ---");
         int mostrados = 0;
-        for (Nodo<Estudiante> n = t.estudiantes.getCabeza(); n != null && mostrados < SistemaSmartETL.MAX_FILAS;
+        for (Nodo<Estudiante> n = t.getEstudiantes().getCabeza(); n != null && mostrados < SistemaSmartETL.MAX_FILAS;
              n = n.siguiente, mostrados++) {
             System.out.println(n.dato);
         }
-        if (t.estudiantes.tamanio() > SistemaSmartETL.MAX_FILAS) {
-            System.out.println("... (" + (t.estudiantes.tamanio() - SistemaSmartETL.MAX_FILAS)
+        if (t.getEstudiantes().tamanio() > SistemaSmartETL.MAX_FILAS) {
+            System.out.println("... (" + (t.getEstudiantes().tamanio() - SistemaSmartETL.MAX_FILAS)
                     + " mas; la lista completa queda en output/estudiantes_limpios.csv)");
         }
-        System.out.println("--- Asignaturas (" + t.asignaturas.tamanio() + ") ---");
-        t.asignaturas.mostrar();
-        System.out.println("--- Matriculas (" + t.matriculas.tamanio() + ") ---");
-        t.matriculas.mostrar();
-        System.out.println("--- Prerrequisitos (" + t.prerequisitos.tamanio() + ") ---");
-        t.prerequisitos.mostrar();
+        System.out.println("--- Asignaturas (" + t.getAsignaturas().tamanio() + ") ---");
+        t.getAsignaturas().mostrar();
+        System.out.println("--- Matriculas (" + t.getMatriculas().tamanio() + ") ---");
+        t.getMatriculas().mostrar();
+        System.out.println("--- Prerrequisitos (" + t.getPrerequisitos().tamanio() + ") ---");
+        t.getPrerequisitos().mostrar();
     }
 
     private static void ordenar() {
@@ -229,7 +229,7 @@ public class Main {
         Diagrama diagrama = switch (tipo) {
             case 1 -> {
                 Cola<String> ejemplo = new Cola<>();
-                for (Nodo<Estudiante> n = sistema.getTransformacion().estudiantes.getCabeza();
+                for (Nodo<Estudiante> n = sistema.getTransformacion().getEstudiantes().getCabeza();
                      n != null && ejemplo.tamanio() < 3; n = n.siguiente) {
                     ejemplo.encolar(n.dato.getId());
                 }
@@ -274,8 +274,10 @@ public class Main {
         Path doc = GeneradorDocumentacion.generar(sistema.getTransformacion(), sistema.getArbol(),
                 sistema.getGrafo(), "IS101");
         Path reporte = ReporteTecnico.generar(sistema);
+        int evidencias = AnalizadorIA.copiarEvidencias(Path.of("docs", "evidencias_ia"));
         System.out.println("Exportado en output/: archivos limpios, errores, diagramas/, ia/,");
         System.out.println("  " + doc.getFileName() + " y " + reporte.getFileName());
+        System.out.println("Copiadas " + evidencias + " evidencias de IA a docs/evidencias_ia/ (esa carpeta si se sube a GitHub)");
     }
 
     private static void guardar(Diagrama diagrama) {

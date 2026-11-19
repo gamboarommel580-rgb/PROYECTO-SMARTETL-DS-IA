@@ -95,8 +95,8 @@ public class GeneradorPrompt {
         p.append("Analiza los resultados de validacion de un proceso ETL de datos academicos.\n");
         p.append("Registros procesados: ").append(t.getProcesados()).append('\n');
         p.append("Registros validos: ").append(t.getValidos()).append('\n');
-        p.append("Total de errores: ").append(t.errores.tamanio()).append('\n');
-        for (Nodo<ConteoError> n = t.stats.getCabeza(); n != null; n = n.siguiente) {
+        p.append("Total de errores: ").append(t.getErrores().tamanio()).append('\n');
+        for (Nodo<ConteoError> n = t.getEstadisticas().getCabeza(); n != null; n = n.siguiente) {
             p.append(n.dato.getMotivo()).append(": ").append(n.dato.getCantidad()).append('\n');
         }
         p.append("\nInterpreta los patrones, indica que porcentaje de los datos se descarto ")

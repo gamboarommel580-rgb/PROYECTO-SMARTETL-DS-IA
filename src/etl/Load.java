@@ -53,17 +53,17 @@ public class Load {
         try {
             guardarCSV(CARPETA_SALIDA + "/estudiantes_limpios.csv",
                     "id,nombres,apellidos,edad,carrera,semestre,promedio",
-                    transformacion.estudiantes, Estudiante::toCsv);
+                    transformacion.getEstudiantes(), Estudiante::toCsv);
             guardarCSV(CARPETA_SALIDA + "/asignaturas_limpias.csv",
                     "codigo,nombre,nivel,creditos",
-                    transformacion.asignaturas, Asignatura::toCsv);
+                    transformacion.getAsignaturas(), Asignatura::toCsv);
             guardarCSV(CARPETA_SALIDA + "/matriculas_limpias.csv",
                     "estudiante,asignatura,periodo,estado",
-                    transformacion.matriculas, Matricula::toCsv);
+                    transformacion.getMatriculas(), Matricula::toCsv);
             guardarCSV(CARPETA_SALIDA + "/prerrequisitos_limpios.csv",
                     "origen,dependiente",
-                    transformacion.prerequisitos, Prerequisito::toCsv);
-            guardarErrores(transformacion.errores);
+                    transformacion.getPrerequisitos(), Prerequisito::toCsv);
+            guardarErrores(transformacion.getErrores());
             guardarReporte(transformacion);
             return true;
         } catch (IOException excepcion) {

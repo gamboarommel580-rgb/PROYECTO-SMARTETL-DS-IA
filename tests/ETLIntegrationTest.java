@@ -23,10 +23,10 @@ public class ETLIntegrationTest {
         transformacion.matriculas(Extract.leerCSV("data/matriculas.csv"));
         transformacion.prerequisitos(Extract.leerCSV("data/prerrequisitos.csv"));
 
-        comprobar(transformacion.estudiantes.tamanio() == 12, "estudiantes validos");
-        comprobar(transformacion.errores.tamanio() == 8, "errores de entrada");
+        comprobar(transformacion.getEstudiantes().tamanio() == 12, "estudiantes validos");
+        comprobar(transformacion.getErrores().tamanio() == 8, "errores de entrada");
         Load.cargarTodo(transformacion);
-        comprobar(transformacion.errores.tamanio() == 8, "Load conserva la pila");
+        comprobar(transformacion.getErrores().tamanio() == 8, "Load conserva la pila");
         comprobar(Files.readAllLines(Path.of("output/estudiantes_limpios.csv"),
                 StandardCharsets.UTF_8).size() == 13, "CSV exportado");
         comprobar(Files.readAllLines(Path.of("output/errores_etl.txt"),

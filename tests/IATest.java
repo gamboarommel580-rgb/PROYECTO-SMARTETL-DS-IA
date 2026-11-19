@@ -26,8 +26,8 @@ public class IATest {
         t.asignaturas(Extract.leerCSV("data/asignaturas.csv"));
         t.matriculas(Extract.leerCSV("data/matriculas.csv"));
         t.prerequisitos(Extract.leerCSV("data/prerrequisitos.csv"));
-        ArbolBST<String, Estudiante> arbol = ConstructorEstructuras.construirBST(t.estudiantes);
-        Grafo<String> grafo = ConstructorEstructuras.construirGrafo(t.asignaturas, t.prerequisitos);
+        ArbolBST<String, Estudiante> arbol = ConstructorEstructuras.construirBST(t.getEstudiantes());
+        Grafo<String> grafo = ConstructorEstructuras.construirGrafo(t.getAsignaturas(), t.getPrerequisitos());
 
         Diagrama bfs = GeneradorFlujograma.bfs(BFS.recorrer(grafo, "IS101"));
         comprobar(bfs.esDinamico() && bfs.getMermaid().contains("cola=[IS102]"), "BFS dibuja la cola real");

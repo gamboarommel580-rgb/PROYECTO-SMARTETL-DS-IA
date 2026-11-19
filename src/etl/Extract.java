@@ -18,16 +18,12 @@ import java.nio.file.Path;
  */
 public class Extract {
 
-    /** Cantidad de lineas de datos leidas en la ultima extraccion. */
-    private static int ultimasLineasLeidas;
-
     /**
      * Lee el archivo indicado, omite la cabecera y las lineas vacias, y
      * devuelve una cola con los registros.
      */
     public static Cola<String[]> leerCSV(String rutaArchivo) {
         Cola<String[]> colaDatos = new Cola<>();
-        ultimasLineasLeidas = 0;
 
         try (BufferedReader lector = Files.newBufferedReader(Path.of(rutaArchivo), StandardCharsets.UTF_8)) {
             String linea;
@@ -42,18 +38,12 @@ public class Extract {
                     continue;
                 }
                 colaDatos.encolar(separarCampos(linea));
-                ultimasLineasLeidas++;
             }
         } catch (IOException e) {
             System.out.println("No se pudo leer " + rutaArchivo + ": " + e.getMessage());
         }
 
         return colaDatos;
-    }
-
-    /** Devuelve cuantas filas de datos se leyeron en la ultima llamada a leerCSV. */
-    public static int getUltimasLineasLeidas() {
-        return ultimasLineasLeidas;
     }
 
     /**
