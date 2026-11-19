@@ -35,6 +35,16 @@ public class ETLCasosBordeTest {
         comprobar(lista.eliminar(1) && lista.obtener(0) == 2, "eliminar cabeza");
         comprobar(!lista.eliminar(99), "eliminar inexistente");
 
+        // 5. Promedio NaN se rechaza y un nombre con coma se exporta entre comillas
+        Cola<String[]> otra = new Cola<>();
+        otra.encolar(new String[]{"0000000020", "Ana", "Vera", "20", "Software", "2", "NaN"});
+        otra.encolar(new String[]{"0000000021", "Juan, Jose", "Paz", "20", "Software", "2", "8"});
+        Transform t2 = new Transform();
+        t2.estudiantes(otra);
+        comprobar(t2.estudiantes.tamanio() == 1, "NaN rechazado");
+        String csv = t2.estudiantes.obtener(0).toCsv();
+        comprobar(Extract.separarCampos(csv).length == 7 && csv.contains("\"Juan, Jose\""), "CSV de salida legible");
+
         System.out.println("OK: casos borde del ETL y de la lista enlazada");
     }
 

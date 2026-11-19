@@ -40,6 +40,9 @@ public class Transform {
     /** Total de registros desencolados, validos o no. */
     private int procesados;
 
+    /** Estudiantes validos que el usuario elimino despues del ETL. */
+    private int eliminados;
+
     /** IDs de estudiantes y codigos de asignaturas aceptados, para detectar duplicados. */
     private final ListaEnlazada<String> idsRegistrados = new ListaEnlazada<>();
     private final ListaEnlazada<String> codigosRegistrados = new ListaEnlazada<>();
@@ -150,7 +153,7 @@ public class Transform {
                 registrarError(ARCHIVO_ESTUDIANTES, id, "RANGO_SEMESTRE", "Semestre permitido: 1..12");
                 continue;
             }
-            if (promedio < 0 || promedio > 10) {
+            if (!(promedio >= 0 && promedio <= 10)) {   // tambien rechaza NaN
                 registrarError(ARCHIVO_ESTUDIANTES, id, "RANGO_PROMEDIO", "Promedio permitido: 0..10");
                 continue;
             }
@@ -294,6 +297,23 @@ public class Transform {
     // Estadisticas
     // ------------------------------------------------------------------
 
+    /** Agrega a la lista un estudiante validado fuera del ETL (insercion manual) y lo cuenta como procesado. */
+    public void agregarEstudianteValidado(Estudiante estudiante) {
+        procesados++;
+        idsRegistrados.insertarFinal(estudiante.getId());
+        estudiantes.insertarFinal(estudiante);
+    }
+
+    /** Quita un estudiante de la lista de validos (se usa al eliminarlo del BST). */
+    public boolean quitarEstudiante(Estudiante estudiante) {
+        idsRegistrados.eliminar(estudiante.getId());
+        boolean quitado = estudiantes.eliminar(estudiante);
+        if (quitado) {
+            eliminados++;
+        }
+        return quitado;
+    }
+
     /** Total de registros desencolados (validos + invalidos). */
     public int getProcesados() {
         return procesados;
@@ -314,6 +334,9 @@ public class Transform {
         texto.append("  Asignaturas:    ").append(asignaturas.tamanio()).append('\n');
         texto.append("  Matriculas:     ").append(matriculas.tamanio()).append('\n');
         texto.append("  Prerrequisitos: ").append(prerequisitos.tamanio()).append('\n');
+        if (eliminados > 0) {
+            texto.append("Eliminados por el usuario: ").append(eliminados).append('\n');
+        }
         texto.append("Errores detectados:   ").append(errores.tamanio()).append('\n');
         for (Nodo<ConteoError> actual = stats.getCabeza(); actual != null; actual = actual.siguiente) {
             texto.append("  - ").append(actual.dato).append('\n');
