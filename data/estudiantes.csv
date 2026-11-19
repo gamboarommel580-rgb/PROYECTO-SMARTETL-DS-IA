@@ -1,9 +1,16 @@
 id,nombres,apellidos,edad,carrera,semestre,promedio
-0000000001,Alumno01,Ejemplo,20,Ingenieria de Software,3,9.20
+0000000008,Alumno08,Ejemplo,24,Ingenieria de Software,7,8.40
+0000000004,Alumno04,Ejemplo,22,Ingenieria de Software,5,7.80
+0000000012,Alumno12,Ejemplo,19,Ingenieria de Software,1,7.20
 0000000002,Alumno02,Ejemplo,21,Ingenieria de Software,4,8.50
 0000000003,Alumno03,Ejemplo,19,Ingenieria de Software,2,9.70
-0000000004,Alumno04,Ejemplo,22,Ingenieria de Software,5,7.80
+0000000001,Alumno01,Ejemplo,20,Ingenieria de Software,3,9.20
+0000000010,Alumno10,Ejemplo,20,Ingenieria de Software,3,9.10
+0000000014,Alumno14,Ejemplo,22,Ingenieria de Software,5,6.90
 0000000005,Alumno05,Ejemplo,20,Ingenieria de Software,3,8.90
+0000000011,Alumno11,Ejemplo,21,Ingenieria de Software,4,8.00
+0000000013,Alumno13,Ejemplo,23,Ingenieria de Software,6,9.50
+0000000015,Alumno15,Ejemplo,20,Ingenieria de Software,2,7.70
 0000000005,Alumno05,Ejemplo,20,Ingenieria de Software,3,8.90
 0000000006,Alumno06,Ejemplo,15,Ingenieria de Software,1,8.00
 0000000007,Alumno07,Ejemplo,23,Ingenieria de Software,6,10.50
