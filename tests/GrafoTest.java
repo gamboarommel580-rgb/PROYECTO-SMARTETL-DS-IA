@@ -33,6 +33,15 @@ public class GrafoTest {
         Grafo<String> conCiclo = grafoDesde("data/pruebas/prerrequisitos_con_ciclo.csv");
         comprobar(texto(DFS.detectarCiclo(conCiclo)).equals("IS102 ED201 AL301 IS102"), "ciclo detectado");
 
+        // Cadena larga 0 -> 1 -> ... -> 3000 -> 0: ciclo sin desbordar la pila de llamadas
+        Grafo<Integer> cadena = new Grafo<>();
+        for (int i = 0; i < 3000; i++) {
+            cadena.agregarArista(i, i + 1);
+        }
+        comprobar(DFS.detectarCiclo(cadena).estaVacia(), "cadena larga sin ciclo");
+        cadena.agregarArista(3000, 0);
+        comprobar(DFS.detectarCiclo(cadena).tamanio() == 3002, "ciclo de 3001 vertices");
+
         System.out.println("OK: grafo, BFS, DFS, rutas y deteccion de ciclos");
     }
 
@@ -40,7 +49,7 @@ public class GrafoTest {
         Transform t = new Transform();
         t.asignaturas(Extract.leerCSV("data/asignaturas.csv"));
         t.prerequisitos(Extract.leerCSV(rutaPrerrequisitos));
-        return ConstructorEstructuras.construirGrafo(t.asignaturas, t.prerequisitos);
+        return ConstructorEstructuras.construirGrafo(t.getAsignaturas(), t.getPrerequisitos());
     }
 
     private static <T> String texto(ListaEnlazada<T> lista) {

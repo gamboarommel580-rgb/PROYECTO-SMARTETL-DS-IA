@@ -60,12 +60,29 @@ public class DFS {
     }
 
     /**
+     * Marco de la pila del DFS de ciclos: el vertice y el proximo vecino que falta revisar.
+     * Es lo mismo que guardaria la pila de llamadas en una version recursiva.
+     */
+    private static class Marco<T> {
+        final Vertice<T> vertice;
+        Nodo<Vertice<T>> siguienteVecino;
+
+        Marco(Vertice<T> vertice) {
+            this.vertice = vertice;
+            this.siguienteVecino = vertice.getAdyacentes().getCabeza();
+        }
+    }
+
+    /**
      * Busca una dependencia circular (por ejemplo A -> B -> C -> A).
      *
      * Usa tres colores: BLANCO (sin visitar), GRIS (en el camino actual) y NEGRO
      * (terminado). Si desde un vertice GRIS se llega a otro GRIS, hay una arista
-     * hacia atras y por lo tanto un ciclo. Esta version es recursiva: la pila de
-     * llamadas guarda el camino, y ademas se lleva en una lista para poder mostrarlo.
+     * hacia atras y por lo tanto un ciclo.
+     *
+     * Es iterativo con la pila propia: cada marco recuerda por que vecino iba, asi
+     * funciona igual en grafos de miles de vertices sin desbordar la pila de llamadas.
+     * La lista "camino" guarda el recorrido actual para poder mostrar el ciclo.
      *
      * @return el ciclo encontrado (empieza y termina en el mismo vertice) o lista vacia
      */
@@ -74,35 +91,36 @@ public class DFS {
         ListaEnlazada<Vertice<T>> camino = new ListaEnlazada<>();
 
         for (Nodo<Vertice<T>> n = grafo.getVertices().getCabeza(); n != null; n = n.siguiente) {
-            if (n.dato.getEstado() == Vertice.BLANCO) {
-                ListaEnlazada<T> ciclo = buscarCiclo(n.dato, camino);
-                if (!ciclo.estaVacia()) {
-                    return ciclo;
+            if (n.dato.getEstado() != Vertice.BLANCO) {
+                continue;
+            }
+            Pila<Marco<T>> pila = new Pila<>();
+            n.dato.setEstado(Vertice.GRIS);
+            camino.insertarInicio(n.dato);
+            pila.apilar(new Marco<>(n.dato));
+
+            while (!pila.estaVacia()) {
+                Marco<T> marco = pila.cima();
+                if (marco.siguienteVecino == null) {
+                    // Ya se revisaron todos sus vecinos: el vertice termina
+                    marco.vertice.setEstado(Vertice.NEGRO);
+                    camino.eliminarInicio();
+                    pila.desapilar();
+                    continue;
+                }
+                Vertice<T> vecino = marco.siguienteVecino.dato;
+                marco.siguienteVecino = marco.siguienteVecino.siguiente;
+
+                if (vecino.getEstado() == Vertice.GRIS) {
+                    return extraerCiclo(camino, vecino);
+                }
+                if (vecino.getEstado() == Vertice.BLANCO) {
+                    vecino.setEstado(Vertice.GRIS);
+                    camino.insertarInicio(vecino);   // el mas reciente queda al inicio
+                    pila.apilar(new Marco<>(vecino));
                 }
             }
         }
-        return new ListaEnlazada<>();
-    }
-
-    private static <T> ListaEnlazada<T> buscarCiclo(Vertice<T> vertice, ListaEnlazada<Vertice<T>> camino) {
-        vertice.setEstado(Vertice.GRIS);
-        camino.insertarInicio(vertice);   // el camino funciona como pila: el mas reciente al inicio
-
-        for (Nodo<Vertice<T>> n = vertice.getAdyacentes().getCabeza(); n != null; n = n.siguiente) {
-            Vertice<T> vecino = n.dato;
-            if (vecino.getEstado() == Vertice.GRIS) {
-                return extraerCiclo(camino, vecino);
-            }
-            if (vecino.getEstado() == Vertice.BLANCO) {
-                ListaEnlazada<T> ciclo = buscarCiclo(vecino, camino);
-                if (!ciclo.estaVacia()) {
-                    return ciclo;
-                }
-            }
-        }
-
-        vertice.setEstado(Vertice.NEGRO);
-        camino.eliminarInicio();
         return new ListaEnlazada<>();
     }
 

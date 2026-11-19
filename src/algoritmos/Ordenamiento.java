@@ -41,6 +41,7 @@ public class Ordenamiento {
     /**
      * Bubble Sort: compara pares vecinos y lleva el mayor al final en cada pasada.
      * Si una pasada no hace intercambios, la lista ya esta ordenada y se detiene.
+     * Es estable: solo intercambia vecinos cuando el primero es estrictamente mayor.
      * Peor caso O(n^2), mejor caso O(n).
      */
     public static <T> Estadisticas burbuja(ListaSecuencial<T> lista, Comparator<T> comparador) {
@@ -97,6 +98,8 @@ public class Ordenamiento {
     /**
      * Selection Sort: en cada pasada busca el menor del resto y lo coloca al inicio.
      * Siempre hace O(n^2) comparaciones, pero como maximo n-1 intercambios.
+     * No es estable: un intercambio a distancia puede cambiar el orden de dos
+     * elementos iguales (por ejemplo dos estudiantes con el mismo promedio).
      */
     public static <T> Estadisticas seleccion(ListaSecuencial<T> lista, Comparator<T> comparador) {
         long inicio = System.nanoTime();

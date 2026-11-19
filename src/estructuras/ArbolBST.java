@@ -90,8 +90,17 @@ public class ArbolBST<K extends Comparable<K>, V> {
         return camino;
     }
 
+    /** Indica si la clave existe (funciona aunque el valor guardado sea null). */
     public boolean contiene(K clave) {
-        return buscar(clave) != null;
+        NodoArbol<K, V> actual = raiz;
+        while (actual != null) {
+            int comparacion = clave.compareTo(actual.clave);
+            if (comparacion == 0) {
+                return true;
+            }
+            actual = comparacion < 0 ? actual.izquierdo : actual.derecho;
+        }
+        return false;
     }
 
     // ------------------------------------------------------------------
@@ -324,11 +333,6 @@ public class ArbolBST<K extends Comparable<K>, V> {
 
     public int getUltimasComparaciones() {
         return ultimasComparaciones;
-    }
-
-    public void vaciar() {
-        raiz = null;
-        cantidadNodos = 0;
     }
 
     /** Dibujo de texto del arbol girado 90 grados: la raiz a la izquierda, el hijo derecho arriba. */

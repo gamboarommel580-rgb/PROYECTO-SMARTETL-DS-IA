@@ -5,7 +5,9 @@ package estructuras;
  *
  * La lista de vertices y la lista de adyacencia de cada vertice son las
  * ListaEnlazada propias del proyecto. Buscar un vertice es O(V); recorrer
- * todo el grafo es O(V + A).
+ * todo el grafo es O(V + A). Como cada arista nueva busca sus dos vertices,
+ * construir el grafo cuesta O(A * V): sin problema para una malla de decenas de
+ * asignaturas, pero con decenas de miles de vertices convendria un indice (BST).
  */
 public class Grafo<T> {
 
@@ -47,14 +49,6 @@ public class Grafo<T> {
         verticeOrigen.getAdyacentes().insertarFinal(verticeDestino);
         cantidadAristas++;
         return true;
-    }
-
-    /** Indica si existe la arista directa origen -> destino. */
-    public boolean existeArista(T origen, T destino) {
-        Vertice<T> verticeOrigen = buscarVertice(origen);
-        Vertice<T> verticeDestino = buscarVertice(destino);
-        return verticeOrigen != null && verticeDestino != null
-                && verticeOrigen.getAdyacentes().contiene(verticeDestino);
     }
 
     /** Vertices que apuntan al indicado; en el caso academico, sus prerrequisitos directos. */
