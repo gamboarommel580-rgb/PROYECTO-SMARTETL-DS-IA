@@ -1,0 +1,325 @@
+package ia;
+
+import algoritmos.BFS;
+import estructuras.ArbolBST;
+import estructuras.Grafo;
+import estructuras.ListaEnlazada;
+import estructuras.Nodo;
+import estructuras.Vertice;
+import etl.Transform;
+import model.ConteoError;
+
+import java.io.IOException;
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.Duration;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+
+/**
+ * Conecta el programa con un modelo de IA generativa (API de Anthropic).
+ *
+ * Si hay una clave configurada, envía el prompt con el estado real de la estructura
+ * y devuelve la respuesta del modelo. Si no hay clave o no hay internet, genera una
+ * explicación en MODO LOCAL calculada por el programa a partir de la misma estructura,
+ * para que la demostración nunca dependa de la conexión.
+ *
+ * Cada consulta se guarda en output/ia/ (prompt, respuesta y origen) como evidencia,
+ * tal como exige la guía del proyecto.
+ *
+ * Configuración: variable de entorno ANTHROPIC_API_KEY o un archivo .env en la raíz
+ * con la línea ANTHROPIC_API_KEY=... (el .env está en .gitignore y nunca se sube).
+ * El modelo se puede cambiar con SMARTETL_IA_MODELO.
+ */
+public class AnalizadorIA {
+
+    public static final String CARPETA_EVIDENCIAS = "output/ia";
+    private static final String URL_API = "https://api.anthropic.com/v1/messages";
+    private static final String MODELO_POR_DEFECTO = "claude-haiku-5-5";
+
+    /** Permite a las pruebas trabajar siempre sin red. */
+    private static boolean soloLocal = false;
+
+    /** Resultado de una consulta: el texto y de dónde salió. */
+    public static class Respuesta {
+        public final String texto;
+        public final String origen;
+
+        Respuesta(String texto, String origen) {
+            this.texto = texto;
+            this.origen = origen;
+        }
+
+        public boolean vieneDeApi() {
+            return origen.startsWith("API");
+        }
+    }
+
+    public static void usarSoloModoLocal(boolean valor) {
+        soloLocal = valor;
+    }
+
+    /** Indica si hay una clave disponible para usar la API. */
+    public static boolean apiConfigurada() {
+        return !soloLocal && leerConfiguracion("ANTHROPIC_API_KEY") != null;
+    }
+
+    public static String modelo() {
+        String modelo = leerConfiguracion("SMARTETL_IA_MODELO");
+        return modelo != null ? modelo : MODELO_POR_DEFECTO;
+    }
+
+    // ------------------------------------------------------------------
+    // Consultas de alto nivel
+    // ------------------------------------------------------------------
+
+    public static <K extends Comparable<K>, V> Respuesta explicarArbol(ArbolBST<K, V> arbol) {
+        return consultar("explicacion_arbol", GeneradorPrompt.explicarArbol(arbol), explicacionLocalArbol(arbol));
+    }
+
+    public static <T> Respuesta explicarGrafo(Grafo<T> grafo, ListaEnlazada<T> ciclo) {
+        return consultar("explicacion_grafo", GeneradorPrompt.explicarGrafo(grafo, ciclo),
+                explicacionLocalGrafo(grafo, ciclo));
+    }
+
+    public static Respuesta analizarErrores(Transform t) {
+        return consultar("analisis_errores", GeneradorPrompt.analizarErrores(t), analisisLocalErrores(t));
+    }
+
+    /**
+     * Pide a la IA un flujograma a partir de la traza. Si la API responde con un bloque
+     * Mermaid se usa ese; si no, se usa el flujograma que el programa ya generó.
+     */
+    public static Diagrama flujogramaConIA(String nombre, String proceso, ListaEnlazada<String> traza,
+                                           Diagrama generadoPorPrograma) {
+        Respuesta respuesta = consultar("flujograma_" + nombre, GeneradorPrompt.flujogramaDesdeTraza(proceso, traza),
+                generadoPorPrograma.getMermaid());
+        String mermaid = extraerMermaid(respuesta.texto);
+        if (!respuesta.vieneDeApi() || mermaid == null) {
+            return generadoPorPrograma;
+        }
+        return new Diagrama(nombre + "_ia", generadoPorPrograma.getTitulo() + " (version generada por IA)",
+                "Diagrama propuesto por el modelo " + modelo() + " a partir de la traza real. "
+                        + "Debe revisarse contra el codigo antes de usarlo.", mermaid, true);
+    }
+
+    // ------------------------------------------------------------------
+    // Núcleo: API o modo local, y evidencia
+    // ------------------------------------------------------------------
+
+    public static Respuesta consultar(String nombreEvidencia, String prompt, String respaldoLocal) {
+        Respuesta respuesta;
+        if (apiConfigurada()) {
+            try {
+                respuesta = new Respuesta(llamarApi(prompt), "API Anthropic, modelo " + modelo());
+            } catch (IOException | InterruptedException | RuntimeException e) {
+                respuesta = new Respuesta(respaldoLocal,
+                        "Modo local (la API no respondio: " + e.getMessage() + ")");
+            }
+        } else {
+            respuesta = new Respuesta(respaldoLocal, "Modo local (sin clave de API configurada)");
+        }
+        guardarEvidencia(nombreEvidencia, prompt, respuesta);
+        return respuesta;
+    }
+
+    private static String llamarApi(String prompt) throws IOException, InterruptedException {
+        String cuerpo = "{\"model\":\"" + Json.escapar(modelo()) + "\",\"max_tokens\":900,"
+                + "\"messages\":[{\"role\":\"user\",\"content\":\"" + Json.escapar(prompt) + "\"}]}";
+
+        HttpRequest solicitud = HttpRequest.newBuilder(URI.create(URL_API))
+                .timeout(Duration.ofSeconds(40))
+                .header("content-type", "application/json")
+                .header("x-api-key", leerConfiguracion("ANTHROPIC_API_KEY"))
+                .header("anthropic-version", "2023-06-01")
+                .POST(HttpRequest.BodyPublishers.ofString(cuerpo, StandardCharsets.UTF_8))
+                .build();
+
+        HttpClient cliente = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
+        HttpResponse<String> respuesta = cliente.send(solicitud,
+                HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+
+        if (respuesta.statusCode() != 200) {
+            throw new IOException("codigo HTTP " + respuesta.statusCode());
+        }
+        String texto = Json.extraerTextos(respuesta.body());
+        if (texto.isBlank()) {
+            throw new IOException("respuesta vacia");
+        }
+        return texto.trim();
+    }
+
+    private static void guardarEvidencia(String nombre, String prompt, Respuesta respuesta) {
+        try {
+            Path archivo = Path.of(CARPETA_EVIDENCIAS, nombre + ".md");
+            Files.createDirectories(archivo.getParent());
+            String fecha = LocalDateTime.now().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"));
+            String contenido = "# Evidencia de IA: " + nombre + "\n\n"
+                    + "- Fecha: " + fecha + "\n- Origen: " + respuesta.origen + "\n\n"
+                    + "## Prompt enviado\n\n```text\n" + prompt + "\n```\n\n"
+                    + "## Respuesta\n\n" + respuesta.texto + "\n";
+            Files.writeString(archivo, contenido, StandardCharsets.UTF_8);
+        } catch (IOException e) {
+            System.out.println("No se pudo guardar la evidencia de IA: " + e.getMessage());
+        }
+    }
+
+    /** Lee primero la variable de entorno y luego el archivo .env de la raíz del proyecto. */
+    private static String leerConfiguracion(String clave) {
+        String valor = System.getenv(clave);
+        if (valor != null && !valor.isBlank()) {
+            return valor.trim();
+        }
+        Path archivoEnv = Path.of(".env");
+        if (Files.exists(archivoEnv)) {
+            try {
+                for (String linea : Files.readAllLines(archivoEnv, StandardCharsets.UTF_8)) {
+                    String limpia = linea.trim();
+                    if (limpia.startsWith(clave + "=")) {
+                        String encontrado = limpia.substring(clave.length() + 1).trim().replace("\"", "");
+                        return encontrado.isEmpty() ? null : encontrado;
+                    }
+                }
+            } catch (IOException e) {
+                return null;
+            }
+        }
+        return null;
+    }
+
+    /** Devuelve el contenido del primer bloque ```mermaid de un texto, o null. */
+    static String extraerMermaid(String texto) {
+        int inicio = texto.indexOf("```mermaid");
+        if (inicio < 0) {
+            return texto.trim().startsWith("flowchart") ? texto.trim() + "\n" : null;
+        }
+        int desde = texto.indexOf('\n', inicio) + 1;
+        int fin = texto.indexOf("```", desde);
+        return fin > desde ? texto.substring(desde, fin) : null;
+    }
+
+    // ------------------------------------------------------------------
+    // Explicaciones en modo local (calculadas con la estructura real)
+    // ------------------------------------------------------------------
+
+    static <K extends Comparable<K>, V> String explicacionLocalArbol(ArbolBST<K, V> arbol) {
+        if (arbol.estaVacio()) {
+            return "El arbol esta vacio: primero construya el BST con los estudiantes validos.";
+        }
+        int nodos = arbol.contarNodos();
+        int altura = arbol.altura();
+        int minima = arbol.alturaMinimaPosible();
+        ListaEnlazada<K> claves = arbol.clavesInOrden();
+
+        String estado;
+        if (nodos > 2 && altura == nodos) {
+            estado = "esta DEGENERADO: cada nodo tiene un solo hijo y se comporta como una lista, "
+                    + "asi que buscar cuesta lo mismo que en la lista secuencial.";
+        } else if (altura == minima) {
+            estado = "esta balanceado: su altura (" + altura + ") es la minima posible para " + nodos + " nodos.";
+        } else if (altura == minima + 1) {
+            estado = "esta casi balanceado: su altura (" + altura + ") supera en un nivel a la minima posible (" + minima + ").";
+        } else {
+            estado = "esta desbalanceado: su altura es " + altura + " cuando con " + nodos
+                    + " nodos podria ser " + minima + ".";
+        }
+
+        return "El BST tiene " + nodos + " estudiantes indexados por ID y su raiz es " + arbol.getRaiz().getClave() + ".\n"
+                + "Los IDs menores que la raiz quedaron en el subarbol izquierdo y los mayores en el derecho.\n"
+                + "Tiene " + arbol.contarHojas() + (arbol.contarHojas() == 1 ? " hoja" : " hojas") + " y una altura de " + altura + " niveles, por lo que el arbol " + estado + "\n"
+                + "En el peor caso, buscar un ID cuesta " + altura + " comparaciones, frente a " + nodos
+                + " de la busqueda secuencial en la lista.\n"
+                + "El recorrido InOrden devuelve los IDs ordenados, desde " + claves.obtener(0) + " hasta "
+                + claves.obtener(claves.tamanio() - 1) + ".\n"
+                + "Si los IDs se insertaran ya ordenados, el arbol tendria altura " + nodos
+                + " y perderia su ventaja; un AVL lo evitaria rebalanceando.";
+    }
+
+    static <T> String explicacionLocalGrafo(Grafo<T> grafo, ListaEnlazada<T> ciclo) {
+        if (grafo.estaVacio()) {
+            return "El grafo esta vacio: primero construya el grafo de prerrequisitos.";
+        }
+        ListaEnlazada<T> iniciales = GeneradorPrompt.sinPrerrequisitos(grafo);
+
+        T masCritica = null;
+        int maxDependientes = -1;
+        T masExigente = null;
+        int maxPrerrequisitos = -1;
+        for (Nodo<Vertice<T>> v = grafo.getVertices().getCabeza(); v != null; v = v.siguiente) {
+            int dependientes = BFS.alcanzables(grafo, v.dato.getDato()).tamanio();
+            if (dependientes > maxDependientes) {
+                maxDependientes = dependientes;
+                masCritica = v.dato.getDato();
+            }
+            int prerrequisitos = grafo.predecesores(v.dato.getDato()).tamanio();
+            if (prerrequisitos > maxPrerrequisitos) {
+                maxPrerrequisitos = prerrequisitos;
+                masExigente = v.dato.getDato();
+            }
+        }
+
+        StringBuilder texto = new StringBuilder();
+        texto.append("El grafo tiene ").append(grafo.cantidadVertices()).append(" asignaturas y ")
+                .append(grafo.cantidadAristas()).append(" relaciones de prerrequisito, guardadas en listas de adyacencia.\n");
+        texto.append("Se pueden tomar sin requisitos: ").append(unir(iniciales)).append(".\n");
+        texto.append("La asignatura mas critica es ").append(masCritica).append(": si se reprueba, se bloquean ")
+                .append(maxDependientes).append(" asignaturas que dependen de ella directa o indirectamente.\n");
+        texto.append(masExigente).append(" es la que tiene mas prerrequisitos directos (")
+                .append(maxPrerrequisitos).append(").\n");
+        if (ciclo == null || ciclo.estaVacia()) {
+            texto.append("No hay dependencias circulares, asi que existe un orden valido para cursar toda la malla.");
+        } else {
+            texto.append("Hay una dependencia circular: ").append(unirCiclo(ciclo))
+                    .append(". Ningun estudiante podria cursar esas materias, porque cada una exige haber aprobado la otra.");
+        }
+        return texto.toString();
+    }
+
+    static String analisisLocalErrores(Transform t) {
+        int errores = t.errores.tamanio();
+        int procesados = t.getProcesados();
+        if (procesados == 0) {
+            return "Todavia no se ha ejecutado el ETL.";
+        }
+        double porcentaje = 100.0 * errores / procesados;
+        ConteoError mayor = null;
+        for (Nodo<ConteoError> n = t.stats.getCabeza(); n != null; n = n.siguiente) {
+            if (mayor == null || n.dato.getCantidad() > mayor.getCantidad()) {
+                mayor = n.dato;
+            }
+        }
+        StringBuilder texto = new StringBuilder();
+        texto.append(String.format("Se procesaron %d registros y se descartaron %d (%.1f %%).%n",
+                procesados, errores, porcentaje));
+        if (mayor != null) {
+            texto.append("El motivo mas frecuente fue ").append(mayor.getMotivo()).append(" con ")
+                    .append(mayor.getCantidad()).append(" casos.\n");
+            texto.append("Desglose: ").append(unir(t.stats)).append(".\n");
+        }
+        texto.append("Los errores de referencia indican matriculas que apuntan a estudiantes o asignaturas que no existen; ")
+                .append("conviene validar esas claves en el sistema de origen antes de exportar.\n");
+        texto.append("Los errores de rango y de formato sugieren agregar controles en el formulario de ingreso de datos.");
+        return texto.toString();
+    }
+
+    private static <T> String unir(ListaEnlazada<T> lista) {
+        StringBuilder sb = new StringBuilder();
+        for (Nodo<T> n = lista.getCabeza(); n != null; n = n.siguiente) {
+            sb.append(sb.length() == 0 ? "" : ", ").append(n.dato);
+        }
+        return sb.length() == 0 ? "ninguna" : sb.toString();
+    }
+
+    private static <T> String unirCiclo(ListaEnlazada<T> lista) {
+        StringBuilder sb = new StringBuilder();
+        for (Nodo<T> n = lista.getCabeza(); n != null; n = n.siguiente) {
+            sb.append(sb.length() == 0 ? "" : " -> ").append(n.dato);
+        }
+        return sb.toString();
+    }
+}
