@@ -1,5 +1,6 @@
 package etl;
 
+import estructuras.ArbolBST;
 import estructuras.Cola;
 import estructuras.ListaEnlazada;
 import estructuras.Nodo;
@@ -43,13 +44,17 @@ public class Transform {
     /** Estudiantes validos que el usuario elimino despues del ETL. */
     private int eliminados;
 
-    /** IDs de estudiantes y codigos de asignaturas aceptados, para detectar duplicados. */
-    private final ListaEnlazada<String> idsRegistrados = new ListaEnlazada<>();
-    private final ListaEnlazada<String> codigosRegistrados = new ListaEnlazada<>();
+    /*
+     * Indices para detectar duplicados y validar referencias. Son arboles BST propios:
+     * buscar en una lista costaria O(n) por registro (O(n^2) en total, unos 45 s con
+     * 80 000 estudiantes); en el BST cuesta O(log n) si los IDs llegan desordenados.
+     */
+    private final ArbolBST<String, Boolean> idsRegistrados = new ArbolBST<>();
+    private final ArbolBST<String, Boolean> codigosRegistrados = new ArbolBST<>();
 
     /** Claves "estudiante|asignatura|periodo" y "origen|dependiente" ya aceptadas. */
-    private final ListaEnlazada<String> matriculasRegistradas = new ListaEnlazada<>();
-    private final ListaEnlazada<String> relacionesRegistradas = new ListaEnlazada<>();
+    private final ArbolBST<String, Boolean> matriculasRegistradas = new ArbolBST<>();
+    private final ArbolBST<String, Boolean> relacionesRegistradas = new ArbolBST<>();
 
     // ------------------------------------------------------------------
     // Metodos auxiliares
@@ -90,12 +95,12 @@ public class Transform {
         return resultado.toString();
     }
 
-    /** Busca secuencialmente un estudiante valido por ID. */
+    /** Busca un estudiante valido por ID en el indice BST. */
     private boolean existeEstudiante(String id) {
         return idsRegistrados.contiene(id);
     }
 
-    /** Busca secuencialmente una asignatura valida por codigo. */
+    /** Busca una asignatura valida por codigo en el indice BST. */
     private boolean existeAsignatura(String codigo) {
         return codigosRegistrados.contiene(codigo);
     }
@@ -162,7 +167,7 @@ public class Transform {
                 continue;
             }
 
-            idsRegistrados.insertarFinal(id);
+            idsRegistrados.insertar(id, true);
             estudiantes.insertarFinal(
                     new Estudiante(id, nombres, apellidos, edad, carrera, semestre, promedio));
         }
@@ -205,7 +210,7 @@ public class Transform {
                 continue;
             }
 
-            codigosRegistrados.insertarFinal(codigo);
+            codigosRegistrados.insertar(codigo, true);
             asignaturas.insertarFinal(new Asignatura(codigo, nombre, nivel, creditos));
         }
     }
@@ -249,7 +254,7 @@ public class Transform {
                 continue;
             }
 
-            matriculasRegistradas.insertarFinal(clave);
+            matriculasRegistradas.insertar(clave, true);
             matriculas.insertarFinal(new Matricula(idEstudiante, codigoAsignatura, periodo, estado));
         }
     }
@@ -288,7 +293,7 @@ public class Transform {
                 continue;
             }
 
-            relacionesRegistradas.insertarFinal(clave);
+            relacionesRegistradas.insertar(clave, true);
             prerequisitos.insertarFinal(new Prerequisito(origen, dependiente));
         }
     }
@@ -300,7 +305,7 @@ public class Transform {
     /** Agrega a la lista un estudiante validado fuera del ETL (insercion manual) y lo cuenta como procesado. */
     public void agregarEstudianteValidado(Estudiante estudiante) {
         procesados++;
-        idsRegistrados.insertarFinal(estudiante.getId());
+        idsRegistrados.insertar(estudiante.getId(), true);
         estudiantes.insertarFinal(estudiante);
     }
 
