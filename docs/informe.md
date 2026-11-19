@@ -1,0 +1,127 @@
+# Informe técnico: SmartETL-DS + IA
+
+Estructuras de Datos, Ingeniería de Software, tercer semestre. Universidad Técnica de Ambato, FISEI. 2026.
+
+Integrantes: Kerly, Esteban, Gabriel, Sebastián y Rommel.
+
+## 1. Problema
+
+Una institución recibe los datos de estudiantes, asignaturas, matrículas y prerrequisitos en cuatro archivos CSV. Esos archivos llegan con problemas: registros duplicados, IDs mal escritos, edades o promedios imposibles, campos vacíos y matrículas que apuntan a estudiantes o materias que no existen.
+
+El objetivo fue construir en Java un sistema que limpie esos datos con un proceso ETL y que luego permita consultarlos: buscar estudiantes rápido, ordenarlos, y responder preguntas sobre la malla curricular, como qué se necesita antes de una materia o qué materias se traban si se reprueba otra.
+
+## 2. Arquitectura
+
+```mermaid
+flowchart TD
+    A[CSV de entrada] --> B[EXTRACT]
+    B --> C[Cola de registros]
+    C --> D[TRANSFORM]
+    D -->|valido| E[Listas enlazadas]
+    D -->|invalido| F[Pila de errores]
+    E --> G[LOAD: CSV limpios y reportes]
+    F --> G
+    E --> H[Busqueda y ordenamiento]
+    E --> I[Arbol BST por ID]
+    E --> J[Grafo de prerrequisitos]
+    J --> K[BFS con la cola / DFS con la pila]
+    I --> L[Capa de IA]
+    K --> L
+    L --> M[Flujogramas y explicaciones]
+```
+
+El código está separado por paquetes: `model` (datos del dominio), `estructuras` (nuestras estructuras), `etl`, `algoritmos`, `ia`, `app` y `gui`. La clase `SistemaSmartETL` del paquete `app` concentra todas las operaciones; el menú de consola y la interfaz gráfica solo leen datos y muestran resultados. Así la lógica está en un solo lugar y las dos interfaces se comportan igual.
+
+## 3. Decisiones de diseño
+
+**Cola en Extract.** Los registros se procesan en el orden en que aparecen en el archivo (FIFO). La cola guarda referencias al `frente` y al `fin`, así que encolar y desencolar son O(1). Al desencolar el último elemento también se pone `fin` en `null`; si no, quedaría apuntando a un nodo que ya salió.
+
+**Lista enlazada para los válidos.** No se sabe de antemano cuántos registros serán válidos, y la lista crece nodo por nodo. Primero insertar al final recorría toda la lista (O(n)), lo que volvía la carga O(n²). Agregamos un puntero al último nodo y ahora es O(1). La lista también se reutiliza como lista de adyacencia del grafo.
+
+**Pila para los errores.** El último error detectado queda en la cima. Como una pila solo da acceso a la cima, `Load` desapila cada error a una pila auxiliar mientras lo escribe y al final los regresa, para no perder ninguno.
+
+**Lista secuencial para ordenar.** Los ordenamientos acceden por índice todo el tiempo. En la lista enlazada `obtener(i)` es O(n), así que Bubble Sort pasaba de O(n²) a O(n³): con 2 000 registros tardaba unos 46 segundos. Pasando los datos a la lista secuencial (un arreglo), Bubble Sort ordena 5 000 registros en unos 260 ms.
+
+**Sin colecciones de Java en el núcleo.** La primera versión usaba `HashSet` para los duplicados y para los visitados de BFS/DFS, y `HashMap` para las estadísticas. Los reemplazamos: los duplicados se buscan en una lista propia, cada `Vertice` guarda su marca de visitado y las estadísticas son una lista de `ConteoError`.
+
+**Clave del BST como texto.** En la primera versión la clave era `Integer.parseInt(id)`. Una cédula de 10 dígitos que empieza con 22, 23 o 24 no cabe en un `int` y el programa fallaba. Ahora la clave es el ID como `String`. Como todos los IDs tienen 10 dígitos, comparar los textos da el mismo orden que comparar los números.
+
+**Bug de duplicados.** Antes el ID se registraba al inicio de la validación. Si la primera aparición de un ID era inválida (por ejemplo, edad 15), la segunda aparición correcta se rechazaba como duplicada. Ahora el ID se registra solo cuando el registro pasó todas las validaciones. Hay una prueba para ese caso en `ETLCasosBordeTest`.
+
+## 4. Árbol BST
+
+Cada estudiante válido se inserta con su ID como clave. Insertar y buscar son iterativos; eliminar es recursivo y contempla los tres casos:
+
+1. El nodo es hoja: se quita.
+2. Tiene un solo hijo: el hijo ocupa su lugar.
+3. Tiene dos hijos: se copia el sucesor inorden (el menor del subárbol derecho) y luego se elimina ese sucesor.
+
+InOrden se hace de forma iterativa con nuestra pila; PreOrden y PostOrden son recursivos, donde la pila de llamadas de Java cumple el mismo papel. La altura se cuenta en niveles (un árbol con solo la raíz tiene altura 1) y se calcula por niveles con nuestra cola, para que no falle aunque el árbol tenga miles de niveles.
+
+Con el dataset, el árbol tiene 12 nodos y altura 4, que es la mínima posible para 12 nodos. Los estudiantes llegan con los IDs mezclados a propósito. Si llegaran ordenados, cada nodo tendría un solo hijo y el árbol se volvería una lista.
+
+## 5. Grafo, BFS y DFS
+
+Cada asignatura es un vértice y cada prerrequisito una arista dirigida: `A -> B` significa que A es prerrequisito de B. El grafo guarda una lista de vértices y cada vértice su lista de adyacencia, las dos con nuestra `ListaEnlazada`.
+
+**BFS** usa nuestra cola. Marca cada vértice al encolarlo, para no encolarlo dos veces, y guarda quién lo descubrió (`padre`). Con eso se reconstruye la ruta más corta entre dos asignaturas: se sigue la cadena de padres desde el destino y se apila para invertirla.
+
+**DFS** usa nuestra pila. Marca el vértice al desapilarlo y descarta los que ya estaban visitados. Los vecinos pasan por una pila auxiliar para quedar en orden inverso, así el primero de la lista de adyacencia es el primero en visitarse.
+
+**Ciclos.** Se detectan con DFS de tres colores: blanco (sin visitar), gris (en el camino actual) y negro (terminado). Si desde un vértice gris se llega a otro gris, hay una arista hacia atrás y por lo tanto un ciclo. El grafo real no tiene ciclos; `data/pruebas/prerrequisitos_con_ciclo.csv` agrega IS102 → ED201 → AL301 → IS102 para demostrarlo.
+
+Desde IS101, BFS visita IS101, IS102, ED201, BD201, AL301, SO301, IS401 (por niveles) y DFS visita IS101, IS102, ED201, BD201, IS401, AL301, SO301 (baja por BD201 hasta IS401 antes de volver).
+
+## 6. Búsqueda y ordenamiento
+
+Se implementaron tres ordenamientos sobre la lista secuencial (Bubble Sort con corte temprano, Insertion Sort y Selection Sort), con tres criterios: ID, apellido y promedio. Para la búsqueda: secuencial en la lista enlazada, binaria en la lista ordenada y por clave en el BST.
+
+Resultados con datos aleatorios (semilla 42). Los tiempos son de nuestra máquina y pueden variar; las comparaciones no cambian.
+
+| n | Bubble Sort | Insertion Sort | Selection Sort |
+|---|---|---|---|
+| 100 | 4 895 comparaciones, 3,9 ms | 2 702 comparaciones, 0,5 ms | 4 950 comparaciones, 0,5 ms |
+| 1 000 | 498 597 comparaciones, 25 ms | 242 376 comparaciones, 11 ms | 499 500 comparaciones, 12 ms |
+| 5 000 | 12 492 940 comparaciones, 266 ms | 6 270 464 comparaciones, 50 ms | 12 497 500 comparaciones, 85 ms |
+
+Insertion Sort hace la mitad de comparaciones que los otros dos con datos aleatorios. Selection Sort hace casi las mismas comparaciones que Bubble Sort, pero muy pocos intercambios (4 992 frente a más de 6 millones con 5 000 registros), por eso es más rápido.
+
+Promedio de comparaciones para encontrar un ID:
+
+| n | Secuencial | Binaria | BST (orden de llegada) | BST degenerado |
+|---|---|---|---|---|
+| 100 | 50,5 | 5,8 | 6,5 (altura 11) | 50,5 (altura 100) |
+| 1 000 | 500,5 | 9,0 | 10,9 (altura 24) | 500,5 (altura 1 000) |
+| 5 000 | 2 500,5 | 11,4 | 14,2 (altura 28) | 2 500,5 (altura 5 000) |
+
+El BST con los datos en el orden en que llegan se acerca a la búsqueda binaria. Cuando los IDs se insertan ya ordenados, el árbol degenera y cuesta lo mismo que la búsqueda secuencial. Un árbol AVL evitaría eso rebalanceando, pero no era parte del alcance.
+
+## 7. Capa de IA
+
+La IA va después de los algoritmos y no los reemplaza. El programa registra lo que pasa (la traza de BFS y DFS con el contenido de la cola o la pila en cada paso, los nodos reales del árbol, los conteos del ETL) y a partir de eso:
+
+- `GeneradorFlujograma` arma los 7 flujogramas mínimos en Mermaid más el dibujo del grafo. Los de ETL, BST, BFS, DFS y el grafo son dinámicos: cambian con los datos de cada ejecución.
+- `GeneradorPrompt` arma los prompts con el estado real de cada estructura, solo con IDs ficticios, códigos de asignatura y conteos.
+- `AnalizadorIA` envía el prompt a la API de Anthropic si hay una clave en `.env`. Si no hay clave o no hay internet, genera la explicación en modo local con los mismos datos. Cada consulta se guarda en `output/ia/` como evidencia.
+
+Los diagramas se validaron con el parser de Mermaid y se pueden ver en GitHub, en VS Code (Ctrl+Shift+V) o en el navegador desde la interfaz.
+
+## 8. Pruebas
+
+Las pruebas están en `tests/` y no usan librerías externas. `PruebasTodas` las ejecuta juntas y GitHub Actions las corre en cada push y Pull Request.
+
+| Prueba | Qué comprueba |
+|---|---|
+| ETLIntegrationTest | 12 estudiantes válidos, 8 errores, Load conserva la pila y genera los archivos |
+| ETLCasosBordeTest | CSV con comas entre comillas, el bug de duplicados, normalización de nombres y eliminación en la lista |
+| ArbolBSTTest | Recorridos, los tres casos de eliminación, camino de búsqueda y árbol degenerado de 3 000 nodos |
+| OrdenamientoBusquedaTest | Los tres ordenamientos con los tres criterios, mejor caso de Bubble Sort y búsqueda binaria |
+| GrafoTest | Prerrequisitos directos, orden de BFS y DFS, ruta, sin ruta en sentido contrario y ciclo |
+| IATest | Que los 8 diagramas existan y usen datos reales, que los prompts no tengan nombres y la lectura del JSON de la API |
+
+## 9. Conclusiones
+
+- Elegir bien la estructura cambia el rendimiento más que optimizar el código: el mismo Bubble Sort pasó de 46 segundos a menos de un segundo solo por cambiar la lista enlazada por la secuencial.
+- El BST solo es rápido si está balanceado. Con datos ordenados se comporta como una lista, y lo pudimos medir.
+- Reutilizar la cola y la pila en BFS, DFS, la altura del árbol y el InOrden mostró que las estructuras del inicio del curso sirven para todo lo demás.
+- La IA ayudó a documentar y explicar, pero los flujogramas útiles salieron de registrar la traza real; sin esa traza, la IA solo puede dar explicaciones genéricas.
