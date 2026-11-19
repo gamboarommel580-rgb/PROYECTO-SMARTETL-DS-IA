@@ -1,6 +1,8 @@
 package algoritmos;
 
+import estructuras.ArbolBST;
 import estructuras.ListaEnlazada;
+import estructuras.Nodo;
 import estructuras.ListaSecuencial;
 import model.Estudiante;
 
@@ -42,20 +44,41 @@ public class ComparacionAlgoritmos {
         }
 
         informe.append("BUSQUEDA (promedio de comparaciones al buscar todos los IDs)\n");
+        informe.append("BST aleatorio: IDs insertados en el orden en que llegan.\n");
+        informe.append("BST degenerado: IDs insertados ya ordenados (peor caso).\n");
         for (int n : TAMANIOS) {
             ListaEnlazada<Estudiante> lista = generarEstudiantes(n, 42);
             ListaSecuencial<Estudiante> ordenada = lista.aListaSecuencial();
             Ordenamiento.insercion(ordenada, CriteriosOrden.POR_ID);
 
+            ArbolBST<String, Estudiante> arbol = new ArbolBST<>();
+            for (Nodo<Estudiante> actual = lista.getCabeza(); actual != null; actual = actual.siguiente) {
+                arbol.insertar(actual.dato.getId(), actual.dato);
+            }
+            ArbolBST<String, Estudiante> degenerado = new ArbolBST<>();
+            for (int i = 0; i < ordenada.tamanio(); i++) {
+                degenerado.insertar(ordenada.obtener(i).getId(), ordenada.obtener(i));
+            }
+
             long totalSecuencial = 0;
             long totalBinaria = 0;
-            for (int i = 0; i < ordenada.tamanio(); i++) {
+            long totalArbol = 0;
+            long totalDegenerado = 0;
+            int buscados = ordenada.tamanio();
+            for (int i = 0; i < buscados; i++) {
                 String id = ordenada.obtener(i).getId();
                 totalSecuencial += Busqueda.secuencial(lista, id, Estudiante::getId).getComparaciones();
                 totalBinaria += Busqueda.binaria(ordenada, id, Estudiante::getId).getComparaciones();
+                arbol.buscar(id);
+                totalArbol += arbol.getUltimasComparaciones();
+                degenerado.buscar(id);
+                totalDegenerado += degenerado.getUltimasComparaciones();
             }
-            informe.append(String.format("n=%-5d secuencial=%8.1f   binaria=%5.1f%n",
-                    n, (double) totalSecuencial / n, (double) totalBinaria / n));
+            informe.append(String.format(
+                    "n=%-5d secuencial=%8.1f  binaria=%5.1f  BST aleatorio=%5.1f (altura %d)  BST degenerado=%8.1f (altura %d)%n",
+                    n, (double) totalSecuencial / buscados, (double) totalBinaria / buscados,
+                    (double) totalArbol / buscados, arbol.altura(),
+                    (double) totalDegenerado / buscados, degenerado.altura()));
         }
         return informe.toString();
     }
