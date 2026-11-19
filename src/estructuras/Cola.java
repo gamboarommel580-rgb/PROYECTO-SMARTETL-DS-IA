@@ -57,6 +57,18 @@ public class Cola<T> {
         return frente == null;
     }
 
+    // Devuelve el contenido desde el frente hasta el final, por ejemplo [A, B, C]
+    public String contenido() {
+        StringBuilder texto = new StringBuilder("[");
+        for (Nodo<T> aux = frente; aux != null; aux = aux.siguiente) {
+            texto.append(aux.dato);
+            if (aux.siguiente != null) {
+                texto.append(", ");
+            }
+        }
+        return texto.append("]").toString();
+    }
+
     // Muestra los elementos de la cola en consola
     public void mostrar() {
         Nodo<T> aux = frente;

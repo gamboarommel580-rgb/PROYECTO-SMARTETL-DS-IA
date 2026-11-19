@@ -40,6 +40,18 @@ public class Pila<T> {
         return cantidad;
     }
 
+    /** Devuelve el contenido desde la cima hasta la base, por ejemplo [C, B, A]. */
+    public String contenido() {
+        StringBuilder texto = new StringBuilder("[");
+        for (Nodo<T> actual = cima; actual != null; actual = actual.siguiente) {
+            texto.append(actual.dato);
+            if (actual.siguiente != null) {
+                texto.append(", ");
+            }
+        }
+        return texto.append("]").toString();
+    }
+
     /** Muestra los datos desde la cima hacia la base sin modificar la pila. */
     public void mostrar() {
         for (Nodo<T> actual = cima; actual != null; actual = actual.siguiente) {
