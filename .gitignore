@@ -17,3 +17,5 @@ output/
 *.iml
 Thumbs.db
 .DS_Store
+# Dataset masivo (se genera con la opcion 35 o herramientas.GeneradorDataset)
+data/masivo/
