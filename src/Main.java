@@ -27,6 +27,10 @@ public class Main {
     private static final Scanner lector = new Scanner(System.in);
 
     public static void main(String[] args) {
+        if (args.length > 0 && args[0].equalsIgnoreCase("--gui")) {
+            gui.VentanaPrincipal.abrir();
+            return;
+        }
         int opcion;
         do {
             mostrarMenu();
@@ -67,11 +71,17 @@ public class Main {
         System.out.println("REPORTES                     31. Generar documentacion");
         System.out.println("32. Generar reporte tecnico");
         System.out.println("33. Exportar resultados");
+        System.out.println("34. Abrir interfaz grafica");
         System.out.println(" 0. Salir");
         System.out.println("Modo IA: " + (AnalizadorIA.apiConfigurada() ? "API (" + AnalizadorIA.modelo() + ")" : "local"));
     }
 
     private static void ejecutar(int opcion) throws IOException {
+        if (opcion == 34) {
+            System.out.println("Abriendo la interfaz grafica (el menu de consola sigue disponible)...");
+            gui.VentanaPrincipal.abrir();
+            return;
+        }
         // Las opciones desde la 4 necesitan los datos transformados
         if (opcion >= 4 && !sistema.etlListo()) {
             System.out.println(sistema.mensajeSinEtl());
