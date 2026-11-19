@@ -27,21 +27,22 @@ public class Transform {
     private static final String ARCHIVO_PRERREQUISITOS = "prerrequisitos.csv";
 
     /** Registros validos de cada archivo. */
-    public ListaEnlazada<Estudiante> estudiantes = new ListaEnlazada<>();
-    public ListaEnlazada<Asignatura> asignaturas = new ListaEnlazada<>();
-    public ListaEnlazada<Matricula> matriculas = new ListaEnlazada<>();
-    public ListaEnlazada<Prerequisito> prerequisitos = new ListaEnlazada<>();
+    private final ListaEnlazada<Estudiante> estudiantes = new ListaEnlazada<>();
+    private final ListaEnlazada<Asignatura> asignaturas = new ListaEnlazada<>();
+    private final ListaEnlazada<Matricula> matriculas = new ListaEnlazada<>();
+    private final ListaEnlazada<Prerequisito> prerequisitos = new ListaEnlazada<>();
 
     /** Pila de errores: el ultimo error detectado queda en la cima. */
-    public Pila<ErrorETL> errores = new Pila<>();
+    private final Pila<ErrorETL> errores = new Pila<>();
 
     /** Cantidad de errores por motivo (ej. DUPLICADO: 1). */
-    public ListaEnlazada<ConteoError> stats = new ListaEnlazada<>();
+    private final ListaEnlazada<ConteoError> stats = new ListaEnlazada<>();
 
     /** Total de registros desencolados, validos o no. */
     private int procesados;
 
-    /** Estudiantes validos que el usuario elimino despues del ETL. */
+    /** Estudiantes que el usuario agrego o elimino despues del ETL (no pasaron por la cola). */
+    private int insertados;
     private int eliminados;
 
     /*
@@ -302,21 +303,63 @@ public class Transform {
     // Estadisticas
     // ------------------------------------------------------------------
 
-    /** Agrega a la lista un estudiante validado fuera del ETL (insercion manual) y lo cuenta como procesado. */
+    /** Agrega a la lista un estudiante validado fuera del ETL (insercion manual). No cuenta como procesado por la cola. */
     public void agregarEstudianteValidado(Estudiante estudiante) {
-        procesados++;
+        insertados++;
         idsRegistrados.insertar(estudiante.getId(), true);
         estudiantes.insertarFinal(estudiante);
     }
 
-    /** Quita un estudiante de la lista de validos (se usa al eliminarlo del BST). */
-    public boolean quitarEstudiante(Estudiante estudiante) {
-        idsRegistrados.eliminar(estudiante.getId());
-        boolean quitado = estudiantes.eliminar(estudiante);
-        if (quitado) {
-            eliminados++;
+    /**
+     * Quita un estudiante de la lista de validos (se usa al eliminarlo del BST) junto con
+     * sus matriculas, para que Load no exporte matriculas de un estudiante que ya no existe.
+     *
+     * @return cantidad de matriculas eliminadas, o -1 si el estudiante no estaba
+     */
+    public int quitarEstudiante(Estudiante estudiante) {
+        if (!estudiantes.eliminar(estudiante)) {
+            return -1;
         }
-        return quitado;
+        idsRegistrados.eliminar(estudiante.getId());
+        eliminados++;
+
+        int quitadas = 0;
+        Nodo<Matricula> actual = matriculas.getCabeza();
+        while (actual != null) {
+            Matricula matricula = actual.dato;
+            actual = actual.siguiente;
+            if (matricula.getEstudiante().equals(estudiante.getId())) {
+                matriculas.eliminar(matricula);
+                matriculasRegistradas.eliminar(matricula.getEstudiante() + "|" + matricula.getAsignatura()
+                        + "|" + matricula.getPeriodo());
+                quitadas++;
+            }
+        }
+        return quitadas;
+    }
+
+    public ListaEnlazada<Estudiante> getEstudiantes() {
+        return estudiantes;
+    }
+
+    public ListaEnlazada<Asignatura> getAsignaturas() {
+        return asignaturas;
+    }
+
+    public ListaEnlazada<Matricula> getMatriculas() {
+        return matriculas;
+    }
+
+    public ListaEnlazada<Prerequisito> getPrerequisitos() {
+        return prerequisitos;
+    }
+
+    public Pila<ErrorETL> getErrores() {
+        return errores;
+    }
+
+    public ListaEnlazada<ConteoError> getEstadisticas() {
+        return stats;
     }
 
     /** Total de registros desencolados (validos + invalidos). */
@@ -339,8 +382,11 @@ public class Transform {
         texto.append("  Asignaturas:    ").append(asignaturas.tamanio()).append('\n');
         texto.append("  Matriculas:     ").append(matriculas.tamanio()).append('\n');
         texto.append("  Prerrequisitos: ").append(prerequisitos.tamanio()).append('\n');
+        if (insertados > 0) {
+            texto.append("Insertados por el usuario:  ").append(insertados).append('\n');
+        }
         if (eliminados > 0) {
-            texto.append("Eliminados por el usuario: ").append(eliminados).append('\n');
+            texto.append("Eliminados por el usuario:  ").append(eliminados).append('\n');
         }
         texto.append("Errores detectados:   ").append(errores.tamanio()).append('\n');
         for (Nodo<ConteoError> actual = stats.getCabeza(); actual != null; actual = actual.siguiente) {
