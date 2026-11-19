@@ -40,6 +40,14 @@ public class ArbolBSTTest {
         degenerado.buscar(3000);
         comprobar(degenerado.getUltimasComparaciones() == 3000, "peor caso O(n)");
 
+        // Operaciones sobre un arbol degenerado grande sin desbordar la pila de llamadas
+        ArbolBST<Integer, Integer> enorme = new ArbolBST<>();
+        for (int i = 1; i <= 50000; i++) {
+            enorme.insertar(i, i);
+        }
+        comprobar(enorme.preOrden().tamanio() == 50000 && enorme.postOrden().tamanio() == 50000, "recorridos iterativos");
+        comprobar(enorme.contarHojas() == 1 && enorme.eliminar(25000) && enorme.contarNodos() == 49999, "sin recursion");
+
         System.out.println("OK: BST insertar, buscar, eliminar (3 casos), recorridos y altura");
     }
 
