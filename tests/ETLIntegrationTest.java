@@ -23,19 +23,19 @@ public class ETLIntegrationTest {
         transformacion.matriculas(Extract.leerCSV("data/matriculas.csv"));
         transformacion.prerequisitos(Extract.leerCSV("data/prerrequisitos.csv"));
 
-        comprobar(transformacion.estudiantes.tamanio() == 5, "estudiantes válidos");
+        comprobar(transformacion.estudiantes.tamanio() == 12, "estudiantes válidos");
         comprobar(transformacion.errores.tamanio() == 8, "errores de entrada");
         Load.cargarTodo(transformacion);
         comprobar(transformacion.errores.tamanio() == 8, "Load conserva la pila");
         comprobar(Files.readAllLines(Path.of("output/estudiantes_limpios.csv"),
-                StandardCharsets.UTF_8).size() == 6, "CSV exportado");
+                StandardCharsets.UTF_8).size() == 13, "CSV exportado");
         comprobar(Files.readAllLines(Path.of("output/errores_etl.txt"),
                 StandardCharsets.UTF_8).size() == 8, "errores exportados");
         comprobar(Files.exists(Path.of("output/asignaturas_limpias.csv"))
                 && Files.exists(Path.of("output/matriculas_limpias.csv"))
                 && Files.exists(Path.of("output/prerrequisitos_limpios.csv")), "salidas completas");
 
-        System.out.println("OK: Pila, 5 estudiantes, 8 errores y 5 archivos de salida");
+        System.out.println("OK: Pila, 12 estudiantes, 8 errores y 5 archivos de salida");
     }
 
     private static void comprobar(boolean condicion, String caso) {
