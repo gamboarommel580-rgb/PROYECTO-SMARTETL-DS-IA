@@ -1,0 +1,599 @@
+package gui;
+
+import algoritmos.DFS;
+import algoritmos.ResultadoRecorrido;
+import app.ReporteTecnico;
+import app.SistemaSmartETL;
+import estructuras.ArbolBST;
+import estructuras.Cola;
+import estructuras.Grafo;
+import estructuras.ListaEnlazada;
+import estructuras.Nodo;
+import estructuras.Pila;
+import estructuras.Vertice;
+import etl.Transform;
+import ia.AnalizadorIA;
+import ia.Diagrama;
+import ia.GeneradorDocumentacion;
+import ia.GeneradorFlujograma;
+import ia.VisorDiagramas;
+import model.ErrorETL;
+import model.Estudiante;
+
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JSplitPane;
+import javax.swing.JTabbedPane;
+import javax.swing.JTable;
+import javax.swing.JTextArea;
+import javax.swing.JTextField;
+import javax.swing.SwingUtilities;
+import javax.swing.Timer;
+import javax.swing.UIManager;
+import javax.swing.table.DefaultTableModel;
+import java.awt.BorderLayout;
+import java.awt.Desktop;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.GridLayout;
+import java.io.IOException;
+import java.nio.file.Path;
+
+/**
+ * Interfaz gráfica de SmartETL-DS + IA.
+ *
+ * Usa la misma fachada (SistemaSmartETL) que el menú de consola, así que solo se
+ * encarga de mostrar: tablas para el ETL, el BST y el grafo dibujados, la animación
+ * de BFS/DFS paso a paso y los resultados de la capa de IA.
+ */
+@SuppressWarnings({"serial", "this-escape"})
+public class VentanaPrincipal extends JFrame {
+
+    private final SistemaSmartETL sistema = new SistemaSmartETL();
+
+    // Pestaña ETL
+    private final JLabel lblProcesados = new JLabel("-");
+    private final JLabel lblValidos = new JLabel("-");
+    private final JLabel lblErrores = new JLabel("-");
+    private final DefaultTableModel modeloEstudiantes = modelo("ID", "Nombres", "Apellidos", "Edad", "Semestre", "Promedio");
+    private final DefaultTableModel modeloErrores = modelo("Cima", "Motivo", "Archivo", "Registro", "Detalle");
+    private final JTextArea txtResumen = Tema.areaTexto();
+
+    // Pestaña búsqueda y ordenamiento
+    private final JTextArea txtAlgoritmos = Tema.areaTexto();
+
+    // Pestaña árbol
+    private final PanelArbol panelArbol = new PanelArbol();
+    private final JTextArea txtArbol = Tema.areaTexto();
+
+    // Pestaña grafo
+    private final PanelGrafo panelGrafo = new PanelGrafo();
+    private final JTextArea txtGrafo = Tema.areaTexto();
+    private final JComboBox<String> cmbOrigen = new JComboBox<>();
+    private final JComboBox<String> cmbDestino = new JComboBox<>();
+    private Timer animacion;
+
+    // Pestaña IA
+    private final JTextArea txtIA = Tema.areaTexto();
+
+    public VentanaPrincipal() {
+        super("SmartETL-DS + IA  |  Estructuras de Datos - UTA");
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        setSize(1180, 760);
+        setLocationRelativeTo(null);
+
+        JPanel encabezado = new JPanel(new BorderLayout());
+        encabezado.setBackground(Tema.PRIMARIO);
+        encabezado.setBorder(BorderFactory.createEmptyBorder(12, 18, 12, 18));
+        JLabel titulo = new JLabel("SmartETL-DS + IA");
+        titulo.setFont(Tema.TITULO);
+        titulo.setForeground(java.awt.Color.WHITE);
+        JLabel subtitulo = new JLabel("Sistema academico: ETL, listas, pila, cola, BST, grafos e IA   |   Modo IA: "
+                + (AnalizadorIA.apiConfigurada() ? "API (" + AnalizadorIA.modelo() + ")" : "local"));
+        subtitulo.setForeground(new java.awt.Color(0xD6EAF8));
+        encabezado.add(titulo, BorderLayout.WEST);
+        encabezado.add(subtitulo, BorderLayout.EAST);
+
+        JTabbedPane pestanas = new JTabbedPane();
+        pestanas.setFont(Tema.NEGRITA);
+        pestanas.addTab("1. ETL", crearPestanaEtl());
+        pestanas.addTab("2. Busqueda y ordenamiento", crearPestanaAlgoritmos());
+        pestanas.addTab("3. Arbol BST", crearPestanaArbol());
+        pestanas.addTab("4. Grafo BFS / DFS", crearPestanaGrafo());
+        pestanas.addTab("5. Inteligencia Artificial", crearPestanaIA());
+
+        getContentPane().setBackground(Tema.FONDO);
+        add(encabezado, BorderLayout.NORTH);
+        add(pestanas, BorderLayout.CENTER);
+    }
+
+    // ------------------------------------------------------------------
+    // 1. ETL
+    // ------------------------------------------------------------------
+
+    private JPanel crearPestanaEtl() {
+        JButton btnEjecutar = Tema.boton("Ejecutar ETL completo");
+        JButton btnCola = Tema.boton("Ver cola de extraccion");
+        btnEjecutar.addActionListener(e -> ejecutarEtl());
+        btnCola.addActionListener(e -> {
+            txtResumen.setText(sistema.extraer() + "\n" + sistema.colaDeExtraccion()
+                    + "\nPresione 'Ejecutar ETL completo' para desencolar y transformar.");
+        });
+
+        JPanel tarjetas = new JPanel(new GridLayout(1, 3, 12, 0));
+        tarjetas.setOpaque(false);
+        tarjetas.add(Tema.tarjeta(lblProcesados, "Registros procesados", Tema.ACENTO));
+        tarjetas.add(Tema.tarjeta(lblValidos, "Registros validos (listas)", Tema.VISITADO));
+        tarjetas.add(Tema.tarjeta(lblErrores, "Errores (pila)", Tema.ERROR));
+
+        JPanel arriba = new JPanel(new BorderLayout(0, 10));
+        arriba.setOpaque(false);
+        arriba.add(fila(btnEjecutar, btnCola), BorderLayout.NORTH);
+        arriba.add(tarjetas, BorderLayout.CENTER);
+
+        JSplitPane tablas = new JSplitPane(JSplitPane.VERTICAL_SPLIT,
+                conTitulo("Estudiantes validos (lista enlazada)", new JScrollPane(tabla(modeloEstudiantes))),
+                conTitulo("Pila de errores (cima primero)", new JScrollPane(tabla(modeloErrores))));
+        tablas.setResizeWeight(0.55);
+
+        JSplitPane centro = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, tablas,
+                conTitulo("Resumen", new JScrollPane(txtResumen)));
+        centro.setResizeWeight(0.68);
+
+        return pestana(arriba, centro);
+    }
+
+    private void ejecutarEtl() {
+        txtResumen.setText(sistema.ejecutarEtlCompleto());
+        Transform t = sistema.getTransformacion();
+        lblProcesados.setText(String.valueOf(t.getProcesados()));
+        lblValidos.setText(String.valueOf(t.getValidos()));
+        lblErrores.setText(String.valueOf(t.errores.tamanio()));
+
+        modeloEstudiantes.setRowCount(0);
+        for (Nodo<Estudiante> n = t.estudiantes.getCabeza(); n != null; n = n.siguiente) {
+            Estudiante e = n.dato;
+            modeloEstudiantes.addRow(new Object[]{e.getId(), e.getNombres(), e.getApellidos(),
+                    e.getEdad(), e.getSemestre(), e.getPromedio()});
+        }
+
+        // Para listar la pila sin perderla: se pasa a una auxiliar y luego se restaura
+        modeloErrores.setRowCount(0);
+        Pila<ErrorETL> auxiliar = new Pila<>();
+        int posicion = 1;
+        while (!t.errores.estaVacia()) {
+            ErrorETL error = t.errores.desapilar();
+            modeloErrores.addRow(new Object[]{posicion++, error.getMotivo(), error.getFuente(),
+                    error.getIdentificador(), error.getDetalle()});
+            auxiliar.apilar(error);
+        }
+        while (!auxiliar.estaVacia()) {
+            t.errores.apilar(auxiliar.desapilar());
+        }
+
+        actualizarArbol(null);
+        sistema.construirGrafo();
+        cargarComboAsignaturas();
+        panelGrafo.mostrar(sistema.getGrafo());
+        txtGrafo.setText(sistema.conexiones(null));
+    }
+
+    // ------------------------------------------------------------------
+    // 2. Búsqueda y ordenamiento
+    // ------------------------------------------------------------------
+
+    private JPanel crearPestanaAlgoritmos() {
+        JTextField txtId = new JTextField("0000000003", 12);
+        JButton btnBuscar = Tema.boton("Comparar busquedas");
+        btnBuscar.addActionListener(e -> {
+            if (verificarEtl()) {
+                txtAlgoritmos.setText(sistema.buscar(txtId.getText().trim()));
+            }
+        });
+
+        JComboBox<String> cmbAlgoritmo = new JComboBox<>(new String[]{"Bubble Sort", "Insertion Sort", "Selection Sort"});
+        JComboBox<String> cmbCriterio = new JComboBox<>(new String[]{"ID", "Apellido", "Promedio"});
+        JButton btnOrdenar = Tema.boton("Ordenar");
+        btnOrdenar.addActionListener(e -> {
+            if (verificarEtl()) {
+                txtAlgoritmos.setText(sistema.ordenar(cmbAlgoritmo.getSelectedIndex() + 1,
+                        cmbCriterio.getSelectedIndex() + 1));
+            }
+        });
+
+        JButton btnComparar = Tema.boton("Comparar con 100 / 1000 / 5000 registros");
+        btnComparar.addActionListener(e -> txtAlgoritmos.setText(sistema.compararAlgoritmos()));
+
+        JPanel controles = new JPanel(new GridLayout(3, 1, 0, 6));
+        controles.setOpaque(false);
+        controles.add(fila(new JLabel("ID:"), txtId, btnBuscar));
+        controles.add(fila(new JLabel("Algoritmo:"), cmbAlgoritmo, new JLabel("Criterio:"), cmbCriterio, btnOrdenar));
+        controles.add(fila(btnComparar));
+
+        txtAlgoritmos.setLineWrap(false);
+        return pestana(controles, conTitulo("Resultado", new JScrollPane(txtAlgoritmos)));
+    }
+
+    // ------------------------------------------------------------------
+    // 3. Árbol BST
+    // ------------------------------------------------------------------
+
+    private JPanel crearPestanaArbol() {
+        JTextField txtId = new JTextField(12);
+        JButton btnBuscar = Tema.boton("Buscar");
+        JButton btnInsertar = Tema.boton("Insertar");
+        JButton btnEliminar = Tema.boton("Eliminar");
+        JComboBox<String> cmbRecorrido = new JComboBox<>(new String[]{"InOrden", "PreOrden", "PostOrden"});
+        JButton btnRecorrer = Tema.boton("Recorrer");
+
+        btnBuscar.addActionListener(e -> {
+            if (verificarEtl()) {
+                String id = txtId.getText().trim();
+                if (id.isEmpty()) {
+                    txtArbol.setText("Escriba un ID, por ejemplo 0000000003.");
+                    return;
+                }
+                txtArbol.setText(sistema.buscarEnArbol(id));
+                actualizarArbol(id);
+            }
+        });
+        btnInsertar.addActionListener(e -> insertarEstudiante());
+        btnEliminar.addActionListener(e -> {
+            if (verificarEtl()) {
+                txtArbol.setText(sistema.eliminarDelArbol(txtId.getText().trim()));
+                actualizarArbol(null);
+            }
+        });
+        btnRecorrer.addActionListener(e -> {
+            if (verificarEtl()) {
+                txtArbol.setText(sistema.recorrido(cmbRecorrido.getSelectedIndex() + 1));
+            }
+        });
+
+        JPanel controles = fila(new JLabel("ID:"), txtId, btnBuscar, btnInsertar, btnEliminar,
+                new JLabel("   Recorrido:"), cmbRecorrido, btnRecorrer);
+
+        JSplitPane centro = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT,
+                conTitulo("Arbol (se muestran los ultimos 4 digitos del ID)", panelArbol),
+                conTitulo("Detalle", new JScrollPane(txtArbol)));
+        centro.setResizeWeight(0.7);
+        return pestana(controles, centro);
+    }
+
+    private void insertarEstudiante() {
+        if (!verificarEtl()) {
+            return;
+        }
+        String[] etiquetas = {"ID (10 digitos)", "Nombres", "Apellidos", "Edad", "Carrera", "Semestre", "Promedio"};
+        JTextField[] campos = new JTextField[etiquetas.length];
+        JPanel formulario = new JPanel(new GridLayout(etiquetas.length, 2, 6, 6));
+        for (int i = 0; i < etiquetas.length; i++) {
+            campos[i] = new JTextField(i == 4 ? "Ingenieria de Software" : "");
+            formulario.add(new JLabel(etiquetas[i]));
+            formulario.add(campos[i]);
+        }
+        int opcion = JOptionPane.showConfirmDialog(this, formulario, "Insertar estudiante",
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+        if (opcion != JOptionPane.OK_OPTION) {
+            return;
+        }
+        String[] valores = new String[campos.length];
+        for (int i = 0; i < campos.length; i++) {
+            valores[i] = campos[i].getText();
+        }
+        txtArbol.setText(sistema.insertarEstudiante(valores));
+        actualizarArbol(valores[0].trim());
+    }
+
+    private void actualizarArbol(String idResaltado) {
+        ArbolBST<String, Estudiante> arbol = sistema.getArbol();
+        panelArbol.mostrar(arbol, idResaltado == null || arbol == null ? null : arbol.caminoDeBusqueda(idResaltado));
+        if (idResaltado == null && arbol != null) {
+            txtArbol.setText(sistema.alturaYNodos());
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // 4. Grafo
+    // ------------------------------------------------------------------
+
+    private JPanel crearPestanaGrafo() {
+        JButton btnBfs = Tema.boton("BFS (cola)");
+        JButton btnDfs = Tema.boton("DFS (pila)");
+        JButton btnRuta = Tema.boton("Buscar ruta");
+        JButton btnCiclo = Tema.boton("Detectar ciclos");
+        JButton btnPrueba = Tema.boton("Probar grafo con ciclo");
+
+        btnBfs.addActionListener(e -> animar(true));
+        btnDfs.addActionListener(e -> animar(false));
+        btnRuta.addActionListener(e -> {
+            if (verificarEtl()) {
+                detenerAnimacion();
+                String origen = (String) cmbOrigen.getSelectedItem();
+                String destino = (String) cmbDestino.getSelectedItem();
+                txtGrafo.setText(sistema.ruta(origen, destino) + "\n" + sistema.conexiones(destino));
+                panelGrafo.limpiarMarcas();
+                panelGrafo.resaltarCamino(algoritmos.BFS.ruta(sistema.getGrafo(), origen, destino), Tema.ACTUAL);
+            }
+        });
+        btnCiclo.addActionListener(e -> {
+            if (verificarEtl()) {
+                detenerAnimacion();
+                panelGrafo.mostrar(sistema.getGrafo());
+                ListaEnlazada<String> ciclo = sistema.detectarCiclo();
+                txtGrafo.setText(ciclo.estaVacia()
+                        ? "No hay dependencias circulares: existe un orden valido para cursar la malla.\n"
+                        + "Use 'Probar grafo con ciclo' para ver la deteccion con el archivo de prueba."
+                        : "Ciclo: " + SistemaSmartETL.unir(ciclo, " -> "));
+                panelGrafo.resaltarCamino(ciclo, Tema.ERROR);
+            }
+        });
+        btnPrueba.addActionListener(e -> {
+            detenerAnimacion();
+            Grafo<String> prueba = sistema.grafoDePruebaConCiclo();
+            ListaEnlazada<String> ciclo = DFS.detectarCiclo(prueba);
+            panelGrafo.mostrar(prueba);
+            panelGrafo.resaltarCamino(ciclo, Tema.ERROR);
+            txtGrafo.setText("Grafo de prueba: " + SistemaSmartETL.RUTA_CICLO + "\n\n" + prueba.conexiones()
+                    + "\nCiclo detectado con DFS (tres colores): " + SistemaSmartETL.unir(ciclo, " -> ")
+                    + "\n\nPresione 'Detectar ciclos' para volver al grafo real.");
+        });
+
+        JPanel controles = new JPanel(new GridLayout(2, 1, 0, 6));
+        controles.setOpaque(false);
+        controles.add(fila(new JLabel("Origen:"), cmbOrigen, btnBfs, btnDfs,
+                new JLabel("  Destino:"), cmbDestino, btnRuta));
+        controles.add(fila(btnCiclo, btnPrueba,
+                new JLabel("   Verde: visitado   Naranja: actual   Rojo: ciclo")));
+
+        JSplitPane centro = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT,
+                conTitulo("Malla curricular (A -> B: A es prerrequisito de B)", panelGrafo),
+                conTitulo("Traza paso a paso", new JScrollPane(txtGrafo)));
+        centro.setResizeWeight(0.65);
+        return pestana(controles, centro);
+    }
+
+    private void cargarComboAsignaturas() {
+        cmbOrigen.removeAllItems();
+        cmbDestino.removeAllItems();
+        Grafo<String> grafo = sistema.getGrafo();
+        for (Nodo<Vertice<String>> v = grafo.getVertices().getCabeza(); v != null; v = v.siguiente) {
+            cmbOrigen.addItem(v.dato.getDato());
+            cmbDestino.addItem(v.dato.getDato());
+        }
+        cmbDestino.setSelectedIndex(cmbDestino.getItemCount() - 1);
+    }
+
+    /** Reproduce la traza del recorrido: cada 0,8 s avanza un paso y colorea los vértices. */
+    private void animar(boolean esBfs) {
+        if (!verificarEtl()) {
+            return;
+        }
+        detenerAnimacion();
+        panelGrafo.mostrar(sistema.getGrafo());
+        String origen = (String) cmbOrigen.getSelectedItem();
+        ResultadoRecorrido<String> resultado = esBfs ? sistema.bfs(origen) : sistema.dfs(origen);
+
+        ListaEnlazada<String> pasos = resultado.getTraza();
+        ListaEnlazada<String> orden = resultado.getOrden();
+        txtGrafo.setText(resultado.getAlgoritmo() + " desde " + origen + "\n\n");
+        int[] paso = {0};
+        int[] visitadosHastaAhora = {0};
+
+        animacion = new Timer(800, e -> {
+            if (paso[0] >= pasos.tamanio()) {
+                detenerAnimacion();
+                panelGrafo.marcarRecorrido(orden, null);
+                txtGrafo.append("\nOrden de visita: " + resultado.ordenComoTexto());
+                return;
+            }
+            String texto = pasos.obtener(paso[0]);
+            if (texto.contains("visitar")) {
+                visitadosHastaAhora[0]++;
+            }
+            ListaEnlazada<String> visitados = new ListaEnlazada<>();
+            String actual = null;
+            Nodo<String> n = orden.getCabeza();
+            for (int i = 0; i < visitadosHastaAhora[0] && n != null; i++, n = n.siguiente) {
+                if (i == visitadosHastaAhora[0] - 1) {
+                    actual = n.dato;
+                } else {
+                    visitados.insertarFinal(n.dato);
+                }
+            }
+            panelGrafo.marcarRecorrido(visitados, actual);
+            txtGrafo.append((paso[0] + 1) + ". " + texto + "\n");
+            paso[0]++;
+        });
+        animacion.start();
+    }
+
+    private void detenerAnimacion() {
+        if (animacion != null) {
+            animacion.stop();
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // 5. Inteligencia Artificial
+    // ------------------------------------------------------------------
+
+    private JPanel crearPestanaIA() {
+        JButton btnArbol = Tema.boton("Explicar arbol");
+        JButton btnGrafo = Tema.boton("Explicar grafo");
+        JButton btnErrores = Tema.boton("Analizar errores ETL");
+        JButton btnFlujogramas = Tema.boton("Ver flujogramas en el navegador");
+        JButton btnDocumentacion = Tema.boton("Generar documentacion y reporte");
+
+        btnArbol.addActionListener(e -> {
+            if (verificarEtl()) {
+                mostrarRespuesta(AnalizadorIA.explicarArbol(sistema.getArbol()));
+            }
+        });
+        btnGrafo.addActionListener(e -> {
+            if (verificarEtl()) {
+                mostrarRespuesta(AnalizadorIA.explicarGrafo(sistema.getGrafo(), sistema.detectarCiclo()));
+            }
+        });
+        btnErrores.addActionListener(e -> {
+            if (verificarEtl()) {
+                mostrarRespuesta(AnalizadorIA.analizarErrores(sistema.getTransformacion()));
+            }
+        });
+        btnFlujogramas.addActionListener(e -> abrirFlujogramas());
+        btnDocumentacion.addActionListener(e -> {
+            if (!verificarEtl()) {
+                return;
+            }
+            try {
+                Path doc = GeneradorDocumentacion.generar(sistema.getTransformacion(), sistema.getArbol(),
+                        sistema.getGrafo(), "IS101");
+                Path reporte = ReporteTecnico.generar(sistema);
+                txtIA.setText("Generados:\n  " + doc.toAbsolutePath() + "\n  " + reporte.toAbsolutePath()
+                        + "\n  output/diagramas/ (7 flujogramas + grafo)\n  output/ia/ (prompts y respuestas)");
+            } catch (IOException ex) {
+                txtIA.setText("No se pudieron generar los archivos: " + ex.getMessage());
+            }
+        });
+
+        JPanel controles = new JPanel(new GridLayout(2, 1, 0, 6));
+        controles.setOpaque(false);
+        controles.add(fila(btnArbol, btnGrafo, btnErrores));
+        controles.add(fila(btnFlujogramas, btnDocumentacion));
+        txtIA.setFont(Tema.NORMAL);
+        txtIA.setText(AnalizadorIA.apiConfigurada()
+                ? "IA conectada a la API (" + AnalizadorIA.modelo() + ")."
+                : "IA en modo local: las explicaciones se calculan con la estructura real.\n"
+                + "Para usar la API, cree un archivo .env en la raiz con ANTHROPIC_API_KEY=su_clave y reinicie.");
+        return pestana(controles, conTitulo("Respuesta", new JScrollPane(txtIA)));
+    }
+
+    private void mostrarRespuesta(AnalizadorIA.Respuesta respuesta) {
+        txtIA.setText(respuesta.texto + "\n\n[" + respuesta.origen + "]\nEvidencia guardada en "
+                + AnalizadorIA.CARPETA_EVIDENCIAS + "/");
+    }
+
+    private void abrirFlujogramas() {
+        if (!verificarEtl()) {
+            return;
+        }
+        try {
+            ResultadoRecorrido<String> bfs = sistema.getUltimoBfs() != null ? sistema.getUltimoBfs() : sistema.bfs("IS101");
+            ResultadoRecorrido<String> dfs = sistema.getUltimoDfs() != null ? sistema.getUltimoDfs() : sistema.dfs("IS101");
+            Cola<String> cola = new Cola<>();
+            cola.encolar("R01");
+            cola.encolar("R02");
+            cola.encolar("R03");
+            Diagrama[] diagramas = {
+                    GeneradorFlujograma.etl(sistema.getTransformacion()),
+                    GeneradorFlujograma.cola(cola),
+                    GeneradorFlujograma.pila(),
+                    GeneradorFlujograma.lista(),
+                    GeneradorFlujograma.bst(sistema.getArbol(), null),
+                    GeneradorFlujograma.bfs(bfs),
+                    GeneradorFlujograma.dfs(dfs),
+                    GeneradorFlujograma.grafo(sistema.getGrafo(), sistema.detectarCiclo())
+            };
+            for (Diagrama d : diagramas) {
+                d.guardar();
+            }
+            Path visor = VisorDiagramas.generar(diagramas);
+            txtIA.setText("Flujogramas guardados en output/diagramas/ y en " + visor.toAbsolutePath());
+            if (Desktop.isDesktopSupported()) {
+                Desktop.getDesktop().browse(visor.toAbsolutePath().toUri());
+            }
+        } catch (IOException | UnsupportedOperationException ex) {
+            txtIA.setText("No se pudo abrir el navegador: " + ex.getMessage()
+                    + "\nAbra manualmente output/diagramas/visor.html");
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Utilidades de construcción
+    // ------------------------------------------------------------------
+
+    private boolean verificarEtl() {
+        if (!sistema.etlListo()) {
+            JOptionPane.showMessageDialog(this, "Primero ejecute el ETL en la pestana 1.",
+                    "Faltan datos", JOptionPane.INFORMATION_MESSAGE);
+            return false;
+        }
+        return true;
+    }
+
+    private static DefaultTableModel modelo(String... columnas) {
+        return new DefaultTableModel(columnas, 0) {
+            @Override
+            public boolean isCellEditable(int fila, int columna) {
+                return false;
+            }
+        };
+    }
+
+    private static JTable tabla(DefaultTableModel modelo) {
+        JTable tabla = new JTable(modelo);
+        tabla.setFont(Tema.NORMAL);
+        tabla.setRowHeight(24);
+        tabla.getTableHeader().setFont(Tema.NEGRITA);
+        tabla.setAutoCreateRowSorter(false);
+        return tabla;
+    }
+
+    private static JPanel fila(java.awt.Component... componentes) {
+        JPanel panel = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 2));
+        panel.setOpaque(false);
+        for (java.awt.Component c : componentes) {
+            panel.add(c);
+        }
+        return panel;
+    }
+
+    private static JPanel conTitulo(String titulo, java.awt.Component contenido) {
+        JPanel panel = new JPanel(new BorderLayout());
+        panel.setBackground(Tema.PANEL);
+        panel.setBorder(BorderFactory.createLineBorder(Tema.BORDE));
+        JLabel etiqueta = new JLabel(titulo);
+        etiqueta.setFont(Tema.NEGRITA);
+        etiqueta.setForeground(Tema.PRIMARIO);
+        etiqueta.setBorder(BorderFactory.createEmptyBorder(6, 10, 6, 10));
+        panel.add(etiqueta, BorderLayout.NORTH);
+        panel.add(contenido, BorderLayout.CENTER);
+        panel.setMinimumSize(new Dimension(200, 120));
+        return panel;
+    }
+
+    private static JPanel pestana(java.awt.Component arriba, java.awt.Component centro) {
+        JPanel panel = new JPanel(new BorderLayout(0, 10));
+        panel.setBackground(Tema.FONDO);
+        panel.setBorder(Tema.margen());
+        panel.add(arriba, BorderLayout.NORTH);
+        panel.add(centro, BorderLayout.CENTER);
+        return panel;
+    }
+
+    /** Abre la ventana. Se puede ejecutar con: java -cp bin gui.VentanaPrincipal */
+    public static void abrir() {
+        SwingUtilities.invokeLater(() -> {
+            try {
+                for (UIManager.LookAndFeelInfo info : UIManager.getInstalledLookAndFeels()) {
+                    if ("Nimbus".equals(info.getName())) {
+                        UIManager.setLookAndFeel(info.getClassName());
+                    }
+                }
+            } catch (Exception ignorada) {
+                // Si Nimbus no está disponible se usa el aspecto por defecto
+            }
+            new VentanaPrincipal().setVisible(true);
+        });
+    }
+
+    public static void main(String[] args) {
+        abrir();
+    }
+}
