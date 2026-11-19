@@ -127,13 +127,6 @@ public class ListaEnlazada<T> {
         return copia;
     }
 
-    /** Elimina todos los elementos. */
-    public void vaciar() {
-        cabeza = null;
-        ultimo = null;
-        tamanio = 0;
-    }
-
     /** Retorna la cantidad de elementos. */
     public int tamanio() {
         return tamanio;

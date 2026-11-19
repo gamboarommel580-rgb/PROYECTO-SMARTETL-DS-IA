@@ -196,13 +196,13 @@ public class VentanaPrincipal extends JFrame {
         Transform t = sistema.getTransformacion();
         lblProcesados.setText(String.valueOf(t.getProcesados()));
         lblValidos.setText(String.valueOf(t.getValidos()));
-        lblErrores.setText(String.valueOf(t.errores.tamanio()));
+        lblErrores.setText(String.valueOf(t.getErrores().tamanio()));
 
         // Las filas se arman primero en un arreglo y se cargan de una sola vez:
         // agregar 80 000 filas una por una haria que la tabla se redibuje 80 000 veces
-        Object[][] filasEstudiantes = new Object[t.estudiantes.tamanio()][];
+        Object[][] filasEstudiantes = new Object[t.getEstudiantes().tamanio()][];
         int i = 0;
-        for (Nodo<Estudiante> n = t.estudiantes.getCabeza(); n != null; n = n.siguiente) {
+        for (Nodo<Estudiante> n = t.getEstudiantes().getCabeza(); n != null; n = n.siguiente) {
             Estudiante e = n.dato;
             filasEstudiantes[i++] = new Object[]{e.getId(), e.getNombres(), e.getApellidos(),
                     e.getEdad(), e.getSemestre(), e.getPromedio()};
@@ -211,18 +211,18 @@ public class VentanaPrincipal extends JFrame {
                 new Object[]{"ID", "Nombres", "Apellidos", "Edad", "Semestre", "Promedio"});
 
         // Para listar la pila sin perderla: se pasa a una auxiliar y luego se restaura
-        Object[][] filasErrores = new Object[t.errores.tamanio()][];
+        Object[][] filasErrores = new Object[t.getErrores().tamanio()][];
         Pila<ErrorETL> auxiliar = new Pila<>();
         int posicion = 0;
-        while (!t.errores.estaVacia()) {
-            ErrorETL error = t.errores.desapilar();
+        while (!t.getErrores().estaVacia()) {
+            ErrorETL error = t.getErrores().desapilar();
             filasErrores[posicion] = new Object[]{posicion + 1, error.getMotivo(), error.getFuente(),
                     error.getIdentificador(), error.getDetalle()};
             posicion++;
             auxiliar.apilar(error);
         }
         while (!auxiliar.estaVacia()) {
-            t.errores.apilar(auxiliar.desapilar());
+            t.getErrores().apilar(auxiliar.desapilar());
         }
         modeloErrores.setDataVector(filasErrores, new Object[]{"Cima", "Motivo", "Archivo", "Registro", "Detalle"});
 
@@ -504,8 +504,10 @@ public class VentanaPrincipal extends JFrame {
                 Path doc = GeneradorDocumentacion.generar(sistema.getTransformacion(), sistema.getArbol(),
                         sistema.getGrafo(), "IS101");
                 Path reporte = ReporteTecnico.generar(sistema);
+                int evidencias = AnalizadorIA.copiarEvidencias(Path.of("docs", "evidencias_ia"));
                 txtIA.setText("Generados:\n  " + doc.toAbsolutePath() + "\n  " + reporte.toAbsolutePath()
-                        + "\n  output/diagramas/ (7 flujogramas + grafo)\n  output/ia/ (prompts y respuestas)");
+                        + "\n  output/diagramas/ (7 flujogramas + grafo)\n  output/ia/ (prompts y respuestas)"
+                        + "\n  docs/evidencias_ia/ (" + evidencias + " evidencias, esta carpeta si se sube a GitHub)");
             } catch (IOException ex) {
                 txtIA.setText("No se pudieron generar los archivos: " + ex.getMessage());
             }

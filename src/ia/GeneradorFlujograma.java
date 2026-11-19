@@ -36,9 +36,9 @@ public class GeneradorFlujograma {
         m.append("    D -->|No| E[").append(Mermaid.etiqueta("TRANSFORM: desencolar y validar")).append("]\n");
         m.append("    E --> F{").append(Mermaid.etiqueta("Registro valido?")).append("}\n");
         m.append("    F -->|Si| G[").append(Mermaid.etiqueta("Insertar en ListaEnlazada: " + t.getValidos() + " validos")).append("]\n");
-        m.append("    F -->|No| H[").append(Mermaid.etiqueta("Apilar ErrorETL: " + t.errores.tamanio() + " errores")).append("]\n");
+        m.append("    F -->|No| H[").append(Mermaid.etiqueta("Apilar ErrorETL: " + t.getErrores().tamanio() + " errores")).append("]\n");
         int i = 0;
-        for (Nodo<ConteoError> n = t.stats.getCabeza(); n != null; n = n.siguiente) {
+        for (Nodo<ConteoError> n = t.getEstadisticas().getCabeza(); n != null; n = n.siguiente) {
             m.append("    H -.-> E").append(i).append("[").append(Mermaid.etiqueta(n.dato.toString())).append("]\n");
             i++;
         }
