@@ -112,6 +112,18 @@ public class SistemaSmartETL {
         return texto.toString();
     }
 
+    /**
+     * Muestra como queda la cola de estudiantes justo despues de Extract, leyendo el archivo
+     * en una cola aparte: no modifica el estado del sistema ni borra un ETL ya ejecutado.
+     */
+    public String vistaPreviaCola() {
+        Cola<String[]> guardada = colaEstudiantes;
+        colaEstudiantes = Extract.leerCSV(carpetaDatos + "/estudiantes.csv");
+        String texto = colaDeExtraccion();
+        colaEstudiantes = guardada;
+        return texto;
+    }
+
     /** TRANSFORM: desencola, valida y separa en listas y pila. Asignaturas antes que sus referencias. */
     public String transformar() {
         if (colaEstudiantes == null || (transformacion != null && colaEstudiantes.estaVacia())) {

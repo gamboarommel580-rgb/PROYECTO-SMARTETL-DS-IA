@@ -58,6 +58,12 @@ public class VentanaPrincipal extends JFrame {
     private final SistemaSmartETL sistema;
 
     // Pestana ETL
+    /** Controles que se bloquean mientras corre el ETL, para no lanzarlo dos veces ni cambiar el dataset. */
+    private JButton btnEjecutarEtl;
+    private JButton btnVerCola;
+    private JComboBox<String> cmbDatasetEtl;
+    private boolean etlEnCurso;
+
     private final JLabel lblProcesados = new JLabel("-");
     private final JLabel lblValidos = new JLabel("-");
     private final JLabel lblErrores = new JLabel("-");
@@ -131,15 +137,19 @@ public class VentanaPrincipal extends JFrame {
         JComboBox<String> cmbDataset = new JComboBox<>(new String[]{
                 "Dataset base (17 estudiantes)", "Dataset masivo (80 000 estudiantes ficticios)"});
         cmbDataset.addActionListener(e -> {
+            if (etlEnCurso) {
+                return;   // no se cambia de dataset mientras se procesan los datos
+            }
             txtResumen.setText(cmbDataset.getSelectedIndex() == 1
                     ? "Preparando el dataset masivo (la primera vez tarda unos segundos)...\n" : "");
             txtResumen.append(sistema.usarDataset(cmbDataset.getSelectedIndex() == 1, 80000));
         });
         btnEjecutar.addActionListener(e -> ejecutarEtl());
-        btnCola.addActionListener(e -> {
-            txtResumen.setText(sistema.extraer() + "\n" + sistema.colaDeExtraccion()
-                    + "\nPresione 'Ejecutar ETL completo' para desencolar y transformar.");
-        });
+        btnCola.addActionListener(e -> txtResumen.setText(sistema.vistaPreviaCola()
+                + "\nPresione 'Ejecutar ETL completo' para desencolar y transformar."));
+        btnEjecutarEtl = btnEjecutar;
+        btnVerCola = btnCola;
+        cmbDatasetEtl = cmbDataset;
 
         JPanel tarjetas = new JPanel(new GridLayout(1, 3, 12, 0));
         tarjetas.setOpaque(false);
@@ -169,6 +179,13 @@ public class VentanaPrincipal extends JFrame {
      * cuando el dataset tiene decenas de miles de registros.
      */
     private void ejecutarEtl() {
+        if (etlEnCurso) {
+            return;
+        }
+        etlEnCurso = true;
+        btnEjecutarEtl.setEnabled(false);
+        btnVerCola.setEnabled(false);
+        cmbDatasetEtl.setEnabled(false);
         txtResumen.setText("Procesando " + sistema.getCarpetaDatos() + "/ ...");
         setCursor(java.awt.Cursor.getPredefinedCursor(java.awt.Cursor.WAIT_CURSOR));
         long inicio = System.nanoTime();
@@ -181,6 +198,10 @@ public class VentanaPrincipal extends JFrame {
             @Override
             protected void done() {
                 setCursor(java.awt.Cursor.getDefaultCursor());
+                etlEnCurso = false;
+                btnEjecutarEtl.setEnabled(true);
+                btnVerCola.setEnabled(true);
+                cmbDatasetEtl.setEnabled(true);
                 try {
                     txtResumen.setText(get() + String.format("%nTiempo: %.2f s", (System.nanoTime() - inicio) / 1e9));
                     refrescarVistas();
@@ -191,12 +212,18 @@ public class VentanaPrincipal extends JFrame {
         }.execute();
     }
 
-    /** Actualiza tarjetas, tablas, arbol y grafo con el estado actual del sistema. */
-    private void refrescarVistas() {
+    /** Actualiza solo los contadores de la pestana ETL. */
+    private void actualizarTarjetas() {
         Transform t = sistema.getTransformacion();
         lblProcesados.setText(String.valueOf(t.getProcesados()));
         lblValidos.setText(String.valueOf(t.getValidos()));
         lblErrores.setText(String.valueOf(t.getErrores().tamanio()));
+    }
+
+    /** Actualiza tarjetas, tablas, arbol y grafo con el estado actual del sistema. */
+    private void refrescarVistas() {
+        Transform t = sistema.getTransformacion();
+        actualizarTarjetas();
 
         // Las filas se arman primero en un arreglo y se cargan de una sola vez:
         // agregar 80 000 filas una por una haria que la tabla se redibuje 80 000 veces
@@ -295,8 +322,15 @@ public class VentanaPrincipal extends JFrame {
         btnInsertar.addActionListener(e -> insertarEstudiante());
         btnEliminar.addActionListener(e -> {
             if (verificarEtl()) {
-                txtArbol.setText(sistema.eliminarDelArbol(txtId.getText().trim()));
+                String id = txtId.getText().trim();
+                if (id.isEmpty()) {
+                    txtArbol.setText("Escriba el ID que quiere eliminar.");
+                    return;
+                }
+                String resultado = sistema.eliminarDelArbol(id);
                 actualizarArbol(null);
+                txtArbol.setText(resultado + "\n" + sistema.alturaYNodos());
+                actualizarTarjetas();
             }
         });
         btnRecorrer.addActionListener(e -> {
@@ -338,6 +372,7 @@ public class VentanaPrincipal extends JFrame {
         }
         txtArbol.setText(sistema.insertarEstudiante(valores));
         actualizarArbol(valores[0].trim());
+        actualizarTarjetas();
     }
 
     private void actualizarArbol(String idResaltado) {
@@ -570,6 +605,11 @@ public class VentanaPrincipal extends JFrame {
     // ------------------------------------------------------------------
 
     private boolean verificarEtl() {
+        if (etlEnCurso) {
+            JOptionPane.showMessageDialog(this, "Espere a que termine el ETL.", "ETL en curso",
+                    JOptionPane.INFORMATION_MESSAGE);
+            return false;
+        }
         if (!sistema.etlListo()) {
             JOptionPane.showMessageDialog(this, "Primero ejecute el ETL en la pestana 1.",
                     "Faltan datos", JOptionPane.INFORMATION_MESSAGE);
