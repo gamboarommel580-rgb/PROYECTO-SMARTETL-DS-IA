@@ -25,7 +25,7 @@ public class ETLIntegrationTest {
 
         comprobar(transformacion.estudiantes.tamanio() == 5, "estudiantes válidos");
         comprobar(transformacion.errores.tamanio() == 8, "errores de entrada");
-        Load.all(transformacion);
+        Load.cargarTodo(transformacion);
         comprobar(transformacion.errores.tamanio() == 8, "Load conserva la pila");
         comprobar(Files.readAllLines(Path.of("output/estudiantes_limpios.csv"),
                 StandardCharsets.UTF_8).size() == 6, "CSV exportado");
