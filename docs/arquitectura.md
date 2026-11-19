@@ -155,3 +155,72 @@ Cuando el usuario elige la opción **1. Ejecutar ETL** del menú, `Main` crea un
 4. Al terminar, el menú muestra el **resumen**: cuántos registros válidos hay de cada tipo, el total de errores y la cantidad por cada motivo.
 
 Después, el usuario puede ver la lista de estudiantes válidos (opción 2), la pila de errores desde la cima (opción 3), buscar un estudiante por ID con búsqueda secuencial en la lista (opción 4) o volver a ver el resumen (opción 5).
+
+## 7. Estado final (integración de diciembre)
+
+Después del Hito 1 se agregaron los paquetes que estaban planificados:
+
+| Paquete | Clases |
+|---|---|
+| `estructuras` | `NodoArbol`, `ArbolBST`, `Vertice`, `Grafo` |
+| `algoritmos` | `Busqueda`, `Ordenamiento`, `CriteriosOrden`, `BFS`, `DFS`, `ConstructorEstructuras`, `ComparacionAlgoritmos` |
+| `ia` | `GeneradorFlujograma`, `GeneradorPrompt`, `AnalizadorIA`, `GeneradorDocumentacion`, `VisorDiagramas` |
+| `app` | `SistemaSmartETL`, que reúne todas las operaciones, y `ReporteTecnico` |
+| `gui` | `VentanaPrincipal`, `PanelArbol`, `PanelGrafo` |
+
+```mermaid
+classDiagram
+    direction LR
+    class ArbolBST~K,V~ {
+        -NodoArbol raiz
+        +insertar(K clave, V valor) boolean
+        +buscar(K clave) V
+        +eliminar(K clave) boolean
+        +inOrden() ListaEnlazada
+        +preOrden() ListaEnlazada
+        +postOrden() ListaEnlazada
+        +altura() int
+        +contarNodos() int
+    }
+    class Grafo~T~ {
+        -ListaEnlazada vertices
+        +agregarArista(T origen, T destino) boolean
+        +predecesores(T dato) ListaEnlazada
+        +sucesores(T dato) ListaEnlazada
+    }
+    class Vertice~T~ {
+        -T dato
+        -ListaEnlazada adyacentes
+        visitado
+        padre
+        estado
+    }
+    class BFS {
+        +recorrer(Grafo g, T origen) ResultadoRecorrido
+        +ruta(Grafo g, T origen, T destino) ListaEnlazada
+    }
+    class DFS {
+        +recorrer(Grafo g, T origen) ResultadoRecorrido
+        +detectarCiclo(Grafo g) ListaEnlazada
+    }
+    class SistemaSmartETL
+    class Main
+    class VentanaPrincipal
+    class AnalizadorIA
+    class GeneradorFlujograma
+
+    ArbolBST o-- NodoArbol
+    Grafo o-- Vertice
+    Vertice --> ListaEnlazada
+    BFS --> Cola
+    DFS --> Pila
+    BFS --> Grafo
+    DFS --> Grafo
+    SistemaSmartETL --> Transform
+    SistemaSmartETL --> ArbolBST
+    SistemaSmartETL --> Grafo
+    Main --> SistemaSmartETL
+    VentanaPrincipal --> SistemaSmartETL
+    GeneradorFlujograma --> ResultadoRecorrido
+    AnalizadorIA --> GeneradorPrompt
+```
