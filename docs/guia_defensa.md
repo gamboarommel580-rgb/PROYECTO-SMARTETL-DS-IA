@@ -40,6 +40,12 @@ Esta guía es para practicar. En la defensa el docente puede escoger cualquier e
 
 **Encontrar un error en un flujograma.** En el flujograma de la cola, si alguien quitara el paso "fin = null", el diagrama ya no mostraría qué pasa cuando la cola queda vacía. Hay que revisar que cada rama del rombo tenga su salida.
 
+**¿Por qué no usaron datos reales?** Serían datos personales de gente que no dio permiso, y la guía pide evitarlos. Para probar con volumen generamos 80 000 estudiantes ficticios con cédulas de formato válido (opción 35).
+
+**¿Qué cambió al probar con 80 000?** La detección de duplicados con una lista era O(n²) y tardaba demasiado; pasamos a un BST como índice. Y Bubble Sort ya no sirve: usamos Merge Sort, O(n log n).
+
+**¿Por qué el BST con 80 000 IDs tiene altura 40 si la mínima es 17?** Porque el BST no se rebalancea; la forma depende del orden en que llegan las claves. Con IDs al azar queda razonable, con IDs ordenados degeneraría a 80 000 niveles.
+
 ## Cambios pequeños que pueden pedir
 
 - Agregar un criterio de ordenamiento por edad: un nuevo `Comparator` en `CriteriosOrden` y una opción más en `segunOpcion`.

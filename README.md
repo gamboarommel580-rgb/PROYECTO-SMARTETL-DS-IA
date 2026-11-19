@@ -17,6 +17,17 @@ Los cuatro archivos de `data/` traen datos con errores a propósito: IDs duplica
 
 Con el dataset incluido el resultado es: 43 registros procesados, 35 válidos (12 estudiantes, 8 asignaturas, 7 matrículas y 8 prerrequisitos) y 8 errores.
 
+## Datos de prueba: base y masivo
+
+El sistema trae dos conjuntos de datos y se cambia entre ellos con la opción 35 del menú o con el selector de la pestaña ETL.
+
+- **Base** (`data/`): 17 estudiantes, con un error de cada tipo puesto a propósito. Es el que conviene para explicar cada validación en la defensa.
+- **Masivo** (`data/masivo/`): 80 000 estudiantes y unas 160 000 matrículas, con cerca de un 3 % de filas erróneas. Se genera la primera vez que se elige y no se sube al repositorio. También se puede generar con otra cantidad: `java -cp bin herramientas.GeneradorDataset 50000`.
+
+El dataset masivo es ficticio. Los nombres salen de combinar listas de nombres y apellidos comunes en Ecuador, y las cédulas cumplen el formato real (provincia, tercer dígito y dígito verificador por módulo 10), pero se generan al azar. Decidimos no descargar listas de personas reales de otras páginas: serían datos personales de gente que no dio su consentimiento, la guía pide evitarlos, y para probar el rendimiento lo que importa es la cantidad, no que las personas existan.
+
+Con 80 000 estudiantes, el ETL completo tarda unos 2 a 3 segundos.
+
 ## Integrantes y responsabilidades
 
 | Integrante | GitHub | Módulo |
@@ -39,7 +50,7 @@ En PowerShell (Windows):
 Get-ChildItem -Recurse src, tests -Filter *.java | Resolve-Path -Relative | ForEach-Object { $_ -replace '\\','/' } | Set-Content -Encoding ascii sources.txt
 javac -encoding UTF-8 -d bin "@sources.txt"
 
-java -cp bin Main          # menu de consola (opciones 0 a 34)
+java -cp bin Main          # menu de consola (opciones 0 a 35)
 java -cp bin Main --gui    # interfaz grafica
 java -cp bin PruebasTodas  # todas las pruebas
 ```
@@ -77,6 +88,7 @@ src/
   etl/          Extract, Transform, Load
   algoritmos/   Busqueda, Ordenamiento, CriteriosOrden, BFS, DFS, ComparacionAlgoritmos
   ia/           GeneradorFlujograma, GeneradorPrompt, AnalizadorIA, GeneradorDocumentacion
+  herramientas/ GeneradorDataset (dataset masivo ficticio)
   app/          SistemaSmartETL (operaciones del menu y de la interfaz), ReporteTecnico
   gui/          VentanaPrincipal, PanelArbol, PanelGrafo
   Main.java     menu de consola
@@ -87,7 +99,7 @@ tests/          pruebas sin librerias externas
 
 ## Pruebas
 
-`java -cp bin PruebasTodas` ejecuta las seis pruebas: ETL completo, casos borde del ETL y de la lista, BST (los tres casos de eliminación y el árbol degenerado), ordenamientos y búsqueda binaria, grafo (BFS, DFS, ruta y ciclo) y la capa de IA (que los 8 diagramas existan y que los prompts no lleven IDs ni nombres). También corren solas en GitHub Actions con cada push y Pull Request.
+`java -cp bin PruebasTodas` ejecuta las siete pruebas: ETL completo, casos borde del ETL y de la lista, BST (los tres casos de eliminación y el árbol degenerado), ordenamientos y búsqueda binaria, grafo (BFS, DFS, ruta y ciclo), la capa de IA (que los 8 diagramas existan y que los prompts no lleven IDs ni nombres) y una prueba con 50 000 estudiantes ficticios que debe terminar en menos de 15 segundos. También corren solas en GitHub Actions con cada push y Pull Request.
 
 ## Reglas que seguimos
 
