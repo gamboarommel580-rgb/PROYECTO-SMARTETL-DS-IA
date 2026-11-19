@@ -7,7 +7,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-/** Prueba sin dependencias externas del recorrido CSV → ETL → archivos. */
+/** Prueba sin dependencias externas del recorrido CSV -> ETL -> archivos. */
 public class ETLIntegrationTest {
     public static void main(String[] args) throws Exception {
         Pila<String> pila = new Pila<>();
@@ -15,7 +15,7 @@ public class ETLIntegrationTest {
         pila.apilar("segundo");
         comprobar(pila.tamanio() == 2 && "segundo".equals(pila.cima()), "cima LIFO");
         comprobar("segundo".equals(pila.desapilar()), "desapilar LIFO");
-        comprobar("primero".equals(pila.desapilar()) && pila.estaVacia(), "pila vacía");
+        comprobar("primero".equals(pila.desapilar()) && pila.estaVacia(), "pila vacia");
 
         Transform transformacion = new Transform();
         transformacion.estudiantes(Extract.leerCSV("data/estudiantes.csv"));
@@ -23,7 +23,7 @@ public class ETLIntegrationTest {
         transformacion.matriculas(Extract.leerCSV("data/matriculas.csv"));
         transformacion.prerequisitos(Extract.leerCSV("data/prerrequisitos.csv"));
 
-        comprobar(transformacion.estudiantes.tamanio() == 12, "estudiantes válidos");
+        comprobar(transformacion.estudiantes.tamanio() == 12, "estudiantes validos");
         comprobar(transformacion.errores.tamanio() == 8, "errores de entrada");
         Load.cargarTodo(transformacion);
         comprobar(transformacion.errores.tamanio() == 8, "Load conserva la pila");

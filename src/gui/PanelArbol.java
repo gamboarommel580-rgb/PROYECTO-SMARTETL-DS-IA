@@ -15,9 +15,9 @@ import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 
 /**
- * Dibuja el BST. La posición horizontal de cada nodo es su orden en el recorrido
- * InOrden y la vertical es su profundidad; así el dibujo respeta la propiedad del
- * BST: todo lo que queda a la izquierda de un nodo es menor que él.
+ * Dibuja el BST. La posicion horizontal de cada nodo es su orden en el recorrido
+ * InOrden y la vertical es su profundidad; asi el dibujo respeta la propiedad del
+ * BST: todo lo que queda a la izquierda de un nodo es menor que el.
  */
 @SuppressWarnings({"serial", "this-escape"})
 public class PanelArbol extends JPanel {
@@ -37,7 +37,7 @@ public class PanelArbol extends JPanel {
         setPreferredSize(new Dimension(720, 460));
     }
 
-    /** Muestra el árbol y resalta el camino de búsqueda indicado (puede ser null). */
+    /** Muestra el arbol y resalta el camino de busqueda indicado (puede ser null). */
     public void mostrar(ArbolBST<String, Estudiante> arbol, ListaEnlazada<String> caminoResaltado) {
         this.arbol = arbol;
         this.camino = caminoResaltado == null ? new ListaEnlazada<>() : caminoResaltado;
@@ -67,7 +67,7 @@ public class PanelArbol extends JPanel {
     }
 
     /**
-     * Recorre en InOrden: primero el subárbol izquierdo, luego el nodo (toma la
+     * Recorre en InOrden: primero el subarbol izquierdo, luego el nodo (toma la
      * siguiente columna) y luego el derecho. Devuelve la x del nodo dibujado.
      */
     private int dibujar(Graphics2D g2, NodoArbol<String, Estudiante> nodo, int profundidad) {
@@ -92,7 +92,7 @@ public class PanelArbol extends JPanel {
         g2.setColor(enCamino ? Tema.ACTUAL : Tema.ACENTO);
         g2.drawOval(x - RADIO, y - RADIO, RADIO * 2, RADIO * 2);
 
-        // Los IDs tienen 10 dígitos: se muestran los últimos 4 para que quepan en el círculo
+        // Los IDs tienen 10 digitos: se muestran los ultimos 4 para que quepan en el circulo
         String clave = nodo.getClave();
         String etiqueta = clave.length() > 4 ? clave.substring(clave.length() - 4) : clave;
         g2.setColor(Tema.TEXTO);

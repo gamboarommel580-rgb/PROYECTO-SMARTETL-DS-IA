@@ -11,7 +11,7 @@ import model.Prerequisito;
 /** Arma el BST y el grafo a partir de los datos limpios del ETL. */
 public class ConstructorEstructuras {
 
-    /** Inserta cada estudiante válido en el BST usando su ID como clave. */
+    /** Inserta cada estudiante valido en el BST usando su ID como clave. */
     public static ArbolBST<String, Estudiante> construirBST(ListaEnlazada<Estudiante> estudiantes) {
         ArbolBST<String, Estudiante> arbol = new ArbolBST<>();
         for (Nodo<Estudiante> actual = estudiantes.getCabeza(); actual != null; actual = actual.siguiente) {
@@ -21,8 +21,8 @@ public class ConstructorEstructuras {
     }
 
     /**
-     * Cada asignatura es un vértice y cada prerrequisito una arista origen -> dependiente.
-     * Se agregan primero todas las asignaturas para incluir también las que no tienen relaciones.
+     * Cada asignatura es un vertice y cada prerrequisito una arista origen -> dependiente.
+     * Se agregan primero todas las asignaturas para incluir tambien las que no tienen relaciones.
      */
     public static Grafo<String> construirGrafo(ListaEnlazada<Asignatura> asignaturas,
                                                ListaEnlazada<Prerequisito> prerequisitos) {

@@ -10,7 +10,7 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Font;
 
-/** Colores, fuentes y componentes con el estilo común de la interfaz. */
+/** Colores, fuentes y componentes con el estilo comun de la interfaz. */
 public class Tema {
 
     public static final Color FONDO = new Color(0xF4F6FA);
@@ -55,7 +55,7 @@ public class Tema {
         return BorderFactory.createEmptyBorder(12, 12, 12, 12);
     }
 
-    /** Tarjeta con un número grande y su descripción (ej. "8 / Errores"). */
+    /** Tarjeta con un numero grande y su descripcion (ej. "8 / Errores"). */
     public static JPanel tarjeta(JLabel valor, String descripcion, Color color) {
         JPanel tarjeta = new JPanel(new BorderLayout());
         tarjeta.setBackground(PANEL);

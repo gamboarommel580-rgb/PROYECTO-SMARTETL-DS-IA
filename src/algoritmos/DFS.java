@@ -7,10 +7,10 @@ import estructuras.Pila;
 import estructuras.Vertice;
 
 /**
- * Búsqueda en profundidad (DFS) con la pila propia del proyecto.
+ * Busqueda en profundidad (DFS) con la pila propia del proyecto.
  *
- * Avanza por un camino lo más lejos posible antes de retroceder. Se marca el
- * vértice al desapilarlo; si ya estaba visitado se descarta. Los vecinos se
+ * Avanza por un camino lo mas lejos posible antes de retroceder. Se marca el
+ * vertice al desapilarlo; si ya estaba visitado se descarta. Los vecinos se
  * apilan en orden inverso para que el primero de la lista de adyacencia sea
  * el primero en visitarse. Complejidad O(V + A).
  */
@@ -63,11 +63,11 @@ public class DFS {
      * Busca una dependencia circular (por ejemplo A -> B -> C -> A).
      *
      * Usa tres colores: BLANCO (sin visitar), GRIS (en el camino actual) y NEGRO
-     * (terminado). Si desde un vértice GRIS se llega a otro GRIS, hay una arista
-     * hacia atrás y por lo tanto un ciclo. Esta versión es recursiva: la pila de
-     * llamadas guarda el camino, y además se lleva en una lista para poder mostrarlo.
+     * (terminado). Si desde un vertice GRIS se llega a otro GRIS, hay una arista
+     * hacia atras y por lo tanto un ciclo. Esta version es recursiva: la pila de
+     * llamadas guarda el camino, y ademas se lleva en una lista para poder mostrarlo.
      *
-     * @return el ciclo encontrado (empieza y termina en el mismo vértice) o lista vacía
+     * @return el ciclo encontrado (empieza y termina en el mismo vertice) o lista vacia
      */
     public static <T> ListaEnlazada<T> detectarCiclo(Grafo<T> grafo) {
         grafo.reiniciarMarcas();
@@ -86,7 +86,7 @@ public class DFS {
 
     private static <T> ListaEnlazada<T> buscarCiclo(Vertice<T> vertice, ListaEnlazada<Vertice<T>> camino) {
         vertice.setEstado(Vertice.GRIS);
-        camino.insertarInicio(vertice);   // el camino funciona como pila: el más reciente al inicio
+        camino.insertarInicio(vertice);   // el camino funciona como pila: el mas reciente al inicio
 
         for (Nodo<Vertice<T>> n = vertice.getAdyacentes().getCabeza(); n != null; n = n.siguiente) {
             Vertice<T> vecino = n.dato;
@@ -106,7 +106,7 @@ public class DFS {
         return new ListaEnlazada<>();
     }
 
-    /** Arma el ciclo desde el vértice repetido hasta el actual, en el orden de las aristas. */
+    /** Arma el ciclo desde el vertice repetido hasta el actual, en el orden de las aristas. */
     private static <T> ListaEnlazada<T> extraerCiclo(ListaEnlazada<Vertice<T>> camino, Vertice<T> repetido) {
         ListaEnlazada<T> ciclo = new ListaEnlazada<>();
         ciclo.insertarInicio(repetido.getDato());

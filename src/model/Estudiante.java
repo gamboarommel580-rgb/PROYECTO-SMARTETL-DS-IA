@@ -2,7 +2,7 @@ package model;
 
 import java.util.Locale;
 
-/** Registro de un estudiante leído desde estudiantes.csv. */
+/** Registro de un estudiante leido desde estudiantes.csv. */
 public class Estudiante {
 
     private String id;

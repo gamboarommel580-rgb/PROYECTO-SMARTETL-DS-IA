@@ -10,10 +10,10 @@ import etl.Transform;
 import model.ConteoError;
 
 /**
- * Construye los prompts que se envían a la IA con el ESTADO REAL de cada estructura.
+ * Construye los prompts que se envian a la IA con el ESTADO REAL de cada estructura.
  *
- * Privacidad: solo se envían claves (IDs ficticios, códigos de asignatura) y
- * conteos agregados. Nunca se envían nombres, edades ni promedios.
+ * Privacidad: solo se envian claves (IDs ficticios, codigos de asignatura) y
+ * conteos agregados. Nunca se envian nombres, edades ni promedios.
  */
 public class GeneradorPrompt {
 
@@ -48,7 +48,7 @@ public class GeneradorPrompt {
         describirNodo(nodo.getDerecho(), p);
     }
 
-    /** Describe el grafo con su lista de adyacencia y el resultado de la búsqueda de ciclos. */
+    /** Describe el grafo con su lista de adyacencia y el resultado de la busqueda de ciclos. */
     public static <T> String explicarGrafo(Grafo<T> grafo, ListaEnlazada<T> ciclo) {
         StringBuilder p = new StringBuilder(ROL);
         p.append("Explica este grafo dirigido de prerrequisitos de una malla curricular. ")
@@ -62,7 +62,7 @@ public class GeneradorPrompt {
         return p.toString();
     }
 
-    /** Solo envía los conteos agregados de errores, nunca los registros. */
+    /** Solo envia los conteos agregados de errores, nunca los registros. */
     public static String analizarErrores(Transform t) {
         StringBuilder p = new StringBuilder(ROL);
         p.append("Analiza los resultados de validacion de un proceso ETL de datos academicos.\n");
@@ -97,7 +97,7 @@ public class GeneradorPrompt {
         return sb.toString();
     }
 
-    /** Asignaturas sin prerrequisitos (nadie apunta a ellas). Lo usa también la explicación local. */
+    /** Asignaturas sin prerrequisitos (nadie apunta a ellas). Lo usa tambien la explicacion local. */
     public static <T> ListaEnlazada<T> sinPrerrequisitos(Grafo<T> grafo) {
         ListaEnlazada<T> resultado = new ListaEnlazada<>();
         for (Nodo<Vertice<T>> v = grafo.getVertices().getCabeza(); v != null; v = v.siguiente) {

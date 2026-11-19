@@ -1,16 +1,16 @@
 package estructuras;
 
 /**
- * Árbol binario de búsqueda (BST) genérico.
+ * Arbol binario de busqueda (BST) generico.
  *
- * Propiedad: para cada nodo, las claves del subárbol izquierdo son menores y las
+ * Propiedad: para cada nodo, las claves del subarbol izquierdo son menores y las
  * del derecho son mayores. Gracias a eso, buscar, insertar y eliminar recorren
- * un solo camino desde la raíz: O(h), donde h es la altura. Si el árbol está
+ * un solo camino desde la raiz: O(h), donde h es la altura. Si el arbol esta
  * balanceado h es aproximadamente log2(n); si las claves llegan ordenadas el
- * árbol degenera en una lista y h = n.
+ * arbol degenera en una lista y h = n.
  *
- * En el proyecto la clave es el ID del estudiante (10 dígitos). Como todos los
- * IDs tienen la misma longitud, comparar los textos equivale a comparar los números,
+ * En el proyecto la clave es el ID del estudiante (10 digitos). Como todos los
+ * IDs tienen la misma longitud, comparar los textos equivale a comparar los numeros,
  * y no hay riesgo de desborde como al convertirlos a int.
  */
 public class ArbolBST<K extends Comparable<K>, V> {
@@ -20,13 +20,13 @@ public class ArbolBST<K extends Comparable<K>, V> {
     private int ultimasComparaciones;
 
     // ------------------------------------------------------------------
-    // Inserción y búsqueda (iterativas: no dependen de la pila de llamadas)
+    // Insercion y busqueda (iterativas: no dependen de la pila de llamadas)
     // ------------------------------------------------------------------
 
     /**
      * Inserta la clave bajando a la izquierda si es menor o a la derecha si es mayor.
      *
-     * @return false si la clave ya existía (el BST no admite claves repetidas)
+     * @return false si la clave ya existia (el BST no admite claves repetidas)
      */
     public boolean insertar(K clave, V valor) {
         NodoArbol<K, V> nuevo = new NodoArbol<>(clave, valor);
@@ -75,7 +75,7 @@ public class ArbolBST<K extends Comparable<K>, V> {
         return null;
     }
 
-    /** Devuelve las claves visitadas al buscar, desde la raíz (sirve para explicar y dibujar). */
+    /** Devuelve las claves visitadas al buscar, desde la raiz (sirve para explicar y dibujar). */
     public ListaEnlazada<K> caminoDeBusqueda(K clave) {
         ListaEnlazada<K> camino = new ListaEnlazada<>();
         NodoArbol<K, V> actual = raiz;
@@ -95,17 +95,17 @@ public class ArbolBST<K extends Comparable<K>, V> {
     }
 
     // ------------------------------------------------------------------
-    // Eliminación (recursiva)
+    // Eliminacion (recursiva)
     // ------------------------------------------------------------------
 
     /**
      * Elimina la clave considerando los tres casos:
      * 1) el nodo es hoja: se quita;
      * 2) tiene un solo hijo: el hijo ocupa su lugar;
-     * 3) tiene dos hijos: se copia el sucesor inorden (el menor del subárbol derecho)
+     * 3) tiene dos hijos: se copia el sucesor inorden (el menor del subarbol derecho)
      *    y luego se elimina ese sucesor, que tiene a lo sumo un hijo.
      *
-     * @return true si la clave existía
+     * @return true si la clave existia
      */
     public boolean eliminar(K clave) {
         if (!contiene(clave)) {
@@ -151,9 +151,9 @@ public class ArbolBST<K extends Comparable<K>, V> {
     // ------------------------------------------------------------------
 
     /**
-     * InOrden (izquierdo, raíz, derecho) de forma iterativa con la pila propia:
+     * InOrden (izquierdo, raiz, derecho) de forma iterativa con la pila propia:
      * se apilan los nodos mientras se baja a la izquierda; al desapilar se visita
-     * el nodo y se continúa por su hijo derecho. Devuelve las claves ordenadas.
+     * el nodo y se continua por su hijo derecho. Devuelve las claves ordenadas.
      */
     public ListaEnlazada<V> inOrden() {
         ListaEnlazada<V> resultado = new ListaEnlazada<>();
@@ -172,7 +172,7 @@ public class ArbolBST<K extends Comparable<K>, V> {
         return resultado;
     }
 
-    /** Claves en InOrden; útil para mostrar el orden sin imprimir los registros completos. */
+    /** Claves en InOrden; util para mostrar el orden sin imprimir los registros completos. */
     public ListaEnlazada<K> clavesInOrden() {
         ListaEnlazada<K> claves = new ListaEnlazada<>();
         clavesInOrden(raiz, claves);
@@ -189,7 +189,7 @@ public class ArbolBST<K extends Comparable<K>, V> {
     }
 
     /**
-     * PreOrden (raíz, izquierdo, derecho), recursivo. La recursión usa la pila de
+     * PreOrden (raiz, izquierdo, derecho), recursivo. La recursion usa la pila de
      * llamadas de Java: cada llamada pendiente queda apilada hasta que termina.
      */
     public ListaEnlazada<V> preOrden() {
@@ -207,7 +207,7 @@ public class ArbolBST<K extends Comparable<K>, V> {
         preOrden(nodo.derecho, resultado);
     }
 
-    /** PostOrden (izquierdo, derecho, raíz), recursivo. */
+    /** PostOrden (izquierdo, derecho, raiz), recursivo. */
     public ListaEnlazada<V> postOrden() {
         ListaEnlazada<V> resultado = new ListaEnlazada<>();
         postOrden(raiz, resultado);
@@ -224,13 +224,13 @@ public class ArbolBST<K extends Comparable<K>, V> {
     }
 
     // ------------------------------------------------------------------
-    // Altura, tamaño y representación
+    // Altura, tamano y representacion
     // ------------------------------------------------------------------
 
     /**
-     * Altura medida en niveles (árbol vacío = 0, solo la raíz = 1).
-     * Se calcula por niveles con la cola propia, sin recursión, para que funcione
-     * aunque el árbol esté degenerado y tenga miles de niveles.
+     * Altura medida en niveles (arbol vacio = 0, solo la raiz = 1).
+     * Se calcula por niveles con la cola propia, sin recursion, para que funcione
+     * aunque el arbol este degenerado y tenga miles de niveles.
      */
     public int altura() {
         if (raiz == null) {
@@ -260,7 +260,7 @@ public class ArbolBST<K extends Comparable<K>, V> {
         return cantidadNodos;
     }
 
-    /** Cuenta las hojas recorriendo el árbol (para la explicación del árbol). */
+    /** Cuenta las hojas recorriendo el arbol (para la explicacion del arbol). */
     public int contarHojas() {
         return contarHojas(raiz);
     }
@@ -275,7 +275,7 @@ public class ArbolBST<K extends Comparable<K>, V> {
         return contarHojas(nodo.izquierdo) + contarHojas(nodo.derecho);
     }
 
-    /** Altura mínima posible con la misma cantidad de nodos: floor(log2 n) + 1. */
+    /** Altura minima posible con la misma cantidad de nodos: floor(log2 n) + 1. */
     public int alturaMinimaPosible() {
         int altura = 0;
         int capacidad = 0;
@@ -303,7 +303,7 @@ public class ArbolBST<K extends Comparable<K>, V> {
         cantidadNodos = 0;
     }
 
-    /** Dibujo de texto del árbol girado 90°: la raíz a la izquierda, el hijo derecho arriba. */
+    /** Dibujo de texto del arbol girado 90 grados: la raiz a la izquierda, el hijo derecho arriba. */
     public String dibujar() {
         StringBuilder texto = new StringBuilder();
         dibujar(raiz, "", texto);

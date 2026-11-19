@@ -1,6 +1,6 @@
 package model;
 
-/** Cantidad de errores de un mismo motivo; reemplaza al HashMap de estadísticas. */
+/** Cantidad de errores de un mismo motivo; reemplaza al HashMap de estadisticas. */
 public class ConteoError {
 
     private final String motivo;

@@ -16,7 +16,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-/** Capa de IA en modo local: flujogramas dinámicos, prompts sin datos personales y evidencias. */
+/** Capa de IA en modo local: flujogramas dinamicos, prompts sin datos personales y evidencias. */
 public class IATest {
     public static void main(String[] args) throws Exception {
         AnalizadorIA.usarSoloModoLocal(true);

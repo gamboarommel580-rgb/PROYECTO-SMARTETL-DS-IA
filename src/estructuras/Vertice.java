@@ -1,11 +1,11 @@
 package estructuras;
 
 /**
- * Vértice de un grafo dirigido.
+ * Vertice de un grafo dirigido.
  *
- * Cada vértice guarda su dato y su lista de adyacencia: los vértices a los que
- * apunta. En el caso académico, la arista A -> B significa "A es prerrequisito de B".
- * También guarda las marcas que usan BFS, DFS y la detección de ciclos; así no hace
+ * Cada vertice guarda su dato y su lista de adyacencia: los vertices a los que
+ * apunta. En el caso academico, la arista A -> B significa "A es prerrequisito de B".
+ * Tambien guarda las marcas que usan BFS, DFS y la deteccion de ciclos; asi no hace
  * falta un HashSet de visitados.
  */
 public class Vertice<T> {
@@ -59,7 +59,7 @@ public class Vertice<T> {
         this.estado = estado;
     }
 
-    /** Deja el vértice como no visitado antes de un nuevo recorrido. */
+    /** Deja el vertice como no visitado antes de un nuevo recorrido. */
     void reiniciarMarcas() {
         visitado = false;
         padre = null;

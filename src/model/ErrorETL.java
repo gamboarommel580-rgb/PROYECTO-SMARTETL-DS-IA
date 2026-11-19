@@ -9,10 +9,10 @@ public class ErrorETL {
     private String detalle;
 
     /**
-     * @param fuente        archivo donde ocurrió el error (ej. estudiantes.csv)
-     * @param identificador ID o código del registro con error
-     * @param motivo        categoría del error (ej. DUPLICADO, RANGO_EDAD)
-     * @param detalle       explicación legible del error
+     * @param fuente        archivo donde ocurrio el error (ej. estudiantes.csv)
+     * @param identificador ID o codigo del registro con error
+     * @param motivo        categoria del error (ej. DUPLICADO, RANGO_EDAD)
+     * @param detalle       explicacion legible del error
      */
     public ErrorETL(String fuente, String identificador, String motivo, String detalle) {
         this.fuente = fuente;

@@ -5,8 +5,8 @@ import estructuras.Nodo;
 
 /**
  * Resultado de un BFS o DFS: el orden de visita y la traza de pasos.
- * La traza registra cada operación sobre la cola o la pila durante la ejecución;
- * con ella la capa de IA genera el flujograma dinámico del recorrido.
+ * La traza registra cada operacion sobre la cola o la pila durante la ejecucion;
+ * con ella la capa de IA genera el flujograma dinamico del recorrido.
  */
 public class ResultadoRecorrido<T> {
 
@@ -44,7 +44,7 @@ public class ResultadoRecorrido<T> {
         return traza;
     }
 
-    /** Orden de visita en una línea: "IS101 -> IS102 -> ED201". */
+    /** Orden de visita en una linea: "IS101 -> IS102 -> ED201". */
     public String ordenComoTexto() {
         StringBuilder texto = new StringBuilder();
         for (Nodo<T> actual = orden.getCabeza(); actual != null; actual = actual.siguiente) {

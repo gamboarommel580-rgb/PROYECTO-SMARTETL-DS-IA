@@ -3,8 +3,8 @@ package estructuras;
 /**
  * Grafo dirigido representado con listas de adyacencia.
  *
- * La lista de vértices y la lista de adyacencia de cada vértice son las
- * ListaEnlazada propias del proyecto. Buscar un vértice es O(V); recorrer
+ * La lista de vertices y la lista de adyacencia de cada vertice son las
+ * ListaEnlazada propias del proyecto. Buscar un vertice es O(V); recorrer
  * todo el grafo es O(V + A).
  */
 public class Grafo<T> {
@@ -12,7 +12,7 @@ public class Grafo<T> {
     private final ListaEnlazada<Vertice<T>> vertices = new ListaEnlazada<>();
     private int cantidadAristas;
 
-    /** Agrega un vértice si no existe y lo devuelve. */
+    /** Agrega un vertice si no existe y lo devuelve. */
     public Vertice<T> agregarVertice(T dato) {
         Vertice<T> existente = buscarVertice(dato);
         if (existente != null) {
@@ -23,7 +23,7 @@ public class Grafo<T> {
         return nuevo;
     }
 
-    /** Busca un vértice recorriendo la lista de vértices. O(V). */
+    /** Busca un vertice recorriendo la lista de vertices. O(V). */
     public Vertice<T> buscarVertice(T dato) {
         for (Nodo<Vertice<T>> actual = vertices.getCabeza(); actual != null; actual = actual.siguiente) {
             if (actual.dato.getDato().equals(dato)) {
@@ -34,9 +34,9 @@ public class Grafo<T> {
     }
 
     /**
-     * Agrega la arista dirigida origen -> destino. Crea los vértices si faltan.
+     * Agrega la arista dirigida origen -> destino. Crea los vertices si faltan.
      *
-     * @return false si la arista ya existía
+     * @return false si la arista ya existia
      */
     public boolean agregarArista(T origen, T destino) {
         Vertice<T> verticeOrigen = agregarVertice(origen);
@@ -57,7 +57,7 @@ public class Grafo<T> {
                 && verticeOrigen.getAdyacentes().contiene(verticeDestino);
     }
 
-    /** Vértices que apuntan al indicado; en el caso académico, sus prerrequisitos directos. */
+    /** Vertices que apuntan al indicado; en el caso academico, sus prerrequisitos directos. */
     public ListaEnlazada<T> predecesores(T dato) {
         ListaEnlazada<T> resultado = new ListaEnlazada<>();
         Vertice<T> buscado = buscarVertice(dato);
@@ -72,7 +72,7 @@ public class Grafo<T> {
         return resultado;
     }
 
-    /** Vértices a los que apunta el indicado; en el caso académico, las que dependen directamente de él. */
+    /** Vertices a los que apunta el indicado; en el caso academico, las que dependen directamente de el. */
     public ListaEnlazada<T> sucesores(T dato) {
         ListaEnlazada<T> resultado = new ListaEnlazada<>();
         Vertice<T> vertice = buscarVertice(dato);
@@ -84,7 +84,7 @@ public class Grafo<T> {
         return resultado;
     }
 
-    /** Reinicia las marcas de todos los vértices antes de un recorrido. */
+    /** Reinicia las marcas de todos los vertices antes de un recorrido. */
     public void reiniciarMarcas() {
         for (Nodo<Vertice<T>> actual = vertices.getCabeza(); actual != null; actual = actual.siguiente) {
             actual.dato.reiniciarMarcas();

@@ -18,8 +18,8 @@ import java.nio.file.Path;
 import java.util.Scanner;
 
 /**
- * Menú de consola de SmartETL-DS + IA (opciones de la sección 15 de la guía).
- * Toda la lógica está en SistemaSmartETL; aquí solo se leen datos y se muestran resultados.
+ * Menu de consola de SmartETL-DS + IA (opciones de la seccion 15 de la guia).
+ * Toda la logica esta en SistemaSmartETL; aqui solo se leen datos y se muestran resultados.
  */
 public class Main {
 
@@ -129,7 +129,7 @@ public class Main {
     }
 
     // ------------------------------------------------------------------
-    // Opciones que necesitan más de una línea
+    // Opciones que necesitan mas de una linea
     // ------------------------------------------------------------------
 
     private static void mostrarValidos() {

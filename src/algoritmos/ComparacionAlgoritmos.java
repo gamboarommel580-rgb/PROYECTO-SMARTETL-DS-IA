@@ -9,7 +9,7 @@ import model.Estudiante;
 import java.util.Random;
 
 /**
- * Compara los algoritmos de ordenamiento y búsqueda con distintas cantidades
+ * Compara los algoritmos de ordenamiento y busqueda con distintas cantidades
  * de registros generados al azar (semilla fija para que los resultados se repitan).
  */
 public class ComparacionAlgoritmos {
@@ -29,7 +29,7 @@ public class ComparacionAlgoritmos {
         return lista;
     }
 
-    /** Ejecuta la comparación completa y devuelve un texto con la tabla de resultados. */
+    /** Ejecuta la comparacion completa y devuelve un texto con la tabla de resultados. */
     public static String ejecutar() {
         StringBuilder informe = new StringBuilder();
         informe.append("COMPARACION DE ALGORITMOS (criterio: ID, datos aleatorios, semilla 42)\n\n");

@@ -14,8 +14,8 @@ import model.Prerequisito;
 /**
  * Fase TRANSFORM del ETL.
  *
- * Desencola cada registro extraído, lo valida y normaliza. Los registros válidos
- * se insertan en listas enlazadas y los inválidos se apilan en la pila de
+ * Desencola cada registro extraido, lo valida y normaliza. Los registros validos
+ * se insertan en listas enlazadas y los invalidos se apilan en la pila de
  * errores con su motivo. Todas las estructuras usadas son propias del proyecto.
  */
 public class Transform {
@@ -25,22 +25,22 @@ public class Transform {
     private static final String ARCHIVO_MATRICULAS = "matriculas.csv";
     private static final String ARCHIVO_PRERREQUISITOS = "prerrequisitos.csv";
 
-    /** Registros válidos de cada archivo. */
+    /** Registros validos de cada archivo. */
     public ListaEnlazada<Estudiante> estudiantes = new ListaEnlazada<>();
     public ListaEnlazada<Asignatura> asignaturas = new ListaEnlazada<>();
     public ListaEnlazada<Matricula> matriculas = new ListaEnlazada<>();
     public ListaEnlazada<Prerequisito> prerequisitos = new ListaEnlazada<>();
 
-    /** Pila de errores: el último error detectado queda en la cima. */
+    /** Pila de errores: el ultimo error detectado queda en la cima. */
     public Pila<ErrorETL> errores = new Pila<>();
 
     /** Cantidad de errores por motivo (ej. DUPLICADO: 1). */
     public ListaEnlazada<ConteoError> stats = new ListaEnlazada<>();
 
-    /** Total de registros desencolados, válidos o no. */
+    /** Total de registros desencolados, validos o no. */
     private int procesados;
 
-    /** IDs de estudiantes y códigos de asignaturas aceptados, para detectar duplicados. */
+    /** IDs de estudiantes y codigos de asignaturas aceptados, para detectar duplicados. */
     private final ListaEnlazada<String> idsRegistrados = new ListaEnlazada<>();
     private final ListaEnlazada<String> codigosRegistrados = new ListaEnlazada<>();
 
@@ -49,7 +49,7 @@ public class Transform {
     private final ListaEnlazada<String> relacionesRegistradas = new ListaEnlazada<>();
 
     // ------------------------------------------------------------------
-    // Métodos auxiliares
+    // Metodos auxiliares
     // ------------------------------------------------------------------
 
     /** Apila un error y suma uno al contador de su motivo. */
@@ -75,7 +75,7 @@ public class Transform {
         return texto == null ? "" : texto.trim().replaceAll("\\s+", " ");
     }
 
-    /** Normaliza y pone en mayúscula la primera letra de cada palabra: "ana  vera" -> "Ana Vera". */
+    /** Normaliza y pone en mayuscula la primera letra de cada palabra: "ana  vera" -> "Ana Vera". */
     private String normalizarNombre(String texto) {
         String limpio = normalizar(texto).toLowerCase();
         StringBuilder resultado = new StringBuilder();
@@ -87,24 +87,24 @@ public class Transform {
         return resultado.toString();
     }
 
-    /** Busca secuencialmente un estudiante válido por ID. */
+    /** Busca secuencialmente un estudiante valido por ID. */
     private boolean existeEstudiante(String id) {
         return idsRegistrados.contiene(id);
     }
 
-    /** Busca secuencialmente una asignatura válida por código. */
+    /** Busca secuencialmente una asignatura valida por codigo. */
     private boolean existeAsignatura(String codigo) {
         return codigosRegistrados.contiene(codigo);
     }
 
     // ------------------------------------------------------------------
-    // Transformación por archivo
+    // Transformacion por archivo
     // ------------------------------------------------------------------
 
     /**
      * Valida estudiantes. Formato: id, nombres, apellidos, edad, carrera, semestre, promedio.
-     * El ID se registra solo cuando el registro pasó todas las validaciones; así una
-     * primera aparición inválida no bloquea una segunda aparición correcta.
+     * El ID se registra solo cuando el registro paso todas las validaciones; asi una
+     * primera aparicion invalida no bloquea una segunda aparicion correcta.
      */
     public void estudiantes(Cola<String[]> colaRegistros) {
         while (!colaRegistros.estaVacia()) {
@@ -208,8 +208,8 @@ public class Transform {
     }
 
     /**
-     * Valida matrículas. Formato: estudiante, asignatura, periodo, estado.
-     * Requiere que estudiantes y asignaturas ya estén transformados.
+     * Valida matriculas. Formato: estudiante, asignatura, periodo, estado.
+     * Requiere que estudiantes y asignaturas ya esten transformados.
      */
     public void matriculas(Cola<String[]> colaRegistros) {
         while (!colaRegistros.estaVacia()) {
@@ -253,7 +253,7 @@ public class Transform {
 
     /**
      * Valida prerrequisitos. Formato: asignatura_origen, asignatura_dependiente.
-     * Cada relación válida será luego una arista del grafo.
+     * Cada relacion valida sera luego una arista del grafo.
      */
     public void prerequisitos(Cola<String[]> colaRegistros) {
         while (!colaRegistros.estaVacia()) {
@@ -291,21 +291,21 @@ public class Transform {
     }
 
     // ------------------------------------------------------------------
-    // Estadísticas
+    // Estadisticas
     // ------------------------------------------------------------------
 
-    /** Total de registros desencolados (válidos + inválidos). */
+    /** Total de registros desencolados (validos + invalidos). */
     public int getProcesados() {
         return procesados;
     }
 
-    /** Total de registros válidos en las cuatro listas. */
+    /** Total de registros validos en las cuatro listas. */
     public int getValidos() {
         return estudiantes.tamanio() + asignaturas.tamanio()
                 + matriculas.tamanio() + prerequisitos.tamanio();
     }
 
-    /** Resumen legible del proceso, usado por el menú y por el reporte. */
+    /** Resumen legible del proceso, usado por el menu y por el reporte. */
     public String resumen() {
         StringBuilder texto = new StringBuilder();
         texto.append("Registros procesados: ").append(procesados).append('\n');

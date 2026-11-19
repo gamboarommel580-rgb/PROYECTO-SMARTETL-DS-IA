@@ -1,11 +1,11 @@
 package estructuras;
 
 /**
- * Lista secuencial genérica basada en un arreglo.
+ * Lista secuencial generica basada en un arreglo.
  *
  * Los elementos ocupan posiciones contiguas y el arreglo duplica su capacidad
- * cuando se llena. El acceso por índice es O(1), por eso se usa en los
- * ordenamientos y en la búsqueda binaria.
+ * cuando se llena. El acceso por indice es O(1), por eso se usa en los
+ * ordenamientos y en la busqueda binaria.
  */
 public class ListaSecuencial<T> {
 
@@ -17,7 +17,7 @@ public class ListaSecuencial<T> {
     /** Cantidad de posiciones ocupadas. */
     private int tamanio;
 
-    /** Crea un arreglo del doble de tamaño y copia los elementos. */
+    /** Crea un arreglo del doble de tamano y copia los elementos. */
     private void crecer() {
         Object[] nuevoArreglo = new Object[elementos.length * 2];
         for (int i = 0; i < tamanio; i++) {
@@ -26,7 +26,7 @@ public class ListaSecuencial<T> {
         elementos = nuevoArreglo;
     }
 
-    /** Valida que la posición esté dentro del rango ocupado. */
+    /** Valida que la posicion este dentro del rango ocupado. */
     private void validarPosicion(int posicion) {
         if (posicion < 0 || posicion >= tamanio) {
             throw new IndexOutOfBoundsException("Posicion fuera de rango: " + posicion);
@@ -42,14 +42,14 @@ public class ListaSecuencial<T> {
         tamanio++;
     }
 
-    /** Retorna el elemento de la posición indicada con acceso directo. O(1). */
+    /** Retorna el elemento de la posicion indicada con acceso directo. O(1). */
     @SuppressWarnings("unchecked")
     public T obtener(int posicion) {
         validarPosicion(posicion);
         return (T) elementos[posicion];
     }
 
-    /** Reemplaza el elemento de una posición. O(1). */
+    /** Reemplaza el elemento de una posicion. O(1). */
     public void asignar(int posicion, T dato) {
         validarPosicion(posicion);
         elementos[posicion] = dato;
@@ -64,7 +64,7 @@ public class ListaSecuencial<T> {
         elementos[j] = temporal;
     }
 
-    /** Elimina la posición indicada desplazando los elementos siguientes. O(n). */
+    /** Elimina la posicion indicada desplazando los elementos siguientes. O(n). */
     @SuppressWarnings("unchecked")
     public T eliminar(int posicion) {
         validarPosicion(posicion);
@@ -96,7 +96,7 @@ public class ListaSecuencial<T> {
         return tamanio == 0;
     }
 
-    /** Imprime los elementos con su posición. */
+    /** Imprime los elementos con su posicion. */
     public void mostrar() {
         for (int i = 0; i < tamanio; i++) {
             System.out.println("[" + i + "] " + elementos[i]);
