@@ -1,117 +1,126 @@
 # SmartETL-DS + IA
 
-Sistema ETL en Java con estructuras de datos propias (listas, pilas, colas, árbol BST y grafos) y una capa de Inteligencia Artificial generativa para producir flujogramas y documentación técnica.
+Sistema en Java que procesa los datos de un caso académico (estudiantes, asignaturas, matrículas y prerrequisitos) con un ETL hecho sobre estructuras de datos propias: listas, cola, pila, árbol BST y grafo. Encima de eso tiene una capa de IA que genera los flujogramas de cada proceso a partir de lo que pasó en la ejecución y explica el árbol, el grafo y los errores encontrados.
 
-**Universidad Técnica de Ambato** · Facultad de Ingeniería en Sistemas, Electrónica e Industrial
-**Asignatura:** Estructuras de Datos · Ingeniería de Software, 3.er semestre
-**Docente:** José Caiza · **Período:** 2026
+Universidad Técnica de Ambato, FISEI. Estructuras de Datos, Ingeniería de Software, tercer semestre. Docente: José Caiza. Período 2026.
 
-## Dominio del problema
+## Qué hace el sistema
 
-Caso académico: la institución recibe datos de estudiantes, asignaturas, matrículas y prerrequisitos desde archivos CSV que pueden contener duplicados, formatos incorrectos, campos incompletos y relaciones inconsistentes. El sistema extrae, valida, limpia y carga esos datos, y luego los indexa y relaciona para realizar consultas.
+Los cuatro archivos de `data/` traen datos con errores a propósito: IDs duplicados o mal formados, edades y promedios fuera de rango, campos vacíos y matrículas que apuntan a estudiantes o materias que no existen.
+
+1. **Extract** lee cada CSV en UTF-8 y encola cada fila. Usamos una cola para que Transform procese los registros en el mismo orden en que llegan.
+2. **Transform** desencola cada registro y lo valida. Si está bien, va a una lista enlazada; si no, se apila un `ErrorETL` con el motivo.
+3. **Load** escribe en `output/` los CSV limpios, `errores_etl.txt` y `reporte_etl.txt`.
+4. Con los estudiantes válidos se arma un **árbol BST** indexado por ID, y se compara su búsqueda con la secuencial y la binaria.
+5. Con las asignaturas y prerrequisitos se arma un **grafo dirigido** (la malla curricular). Sobre él corren **BFS** con nuestra cola y **DFS** con nuestra pila, se buscan rutas y se detectan dependencias circulares.
+6. La **capa de IA** genera los 7 flujogramas en Mermaid (ETL, cola, pila, lista, BST, BFS y DFS) más el dibujo del grafo, y redacta explicaciones del estado real de cada estructura.
+
+Con el dataset incluido el resultado es: 43 registros procesados, 35 válidos (12 estudiantes, 8 asignaturas, 7 matrículas y 8 prerrequisitos) y 8 errores.
 
 ## Integrantes y responsabilidades
 
-| Integrante | GitHub | Módulo | Hito 1 |
-|---|---|---|---|
-| Kerly | @kerlyespinoza298-dev | Extract + Cola | `Cola`, `Extract` (lectura UTF-8) |
-| Esteban | @Esteban-EVIL | Listas + Modelo + Transform | `Nodo`, `ListaEnlazada`, `ListaSecuencial`, clases de `model`, `Transform` |
-| Gabriel | @Gabriel143445 | Pila + Errores + Load + Dataset | `Pila`, `ErrorETL`, archivos CSV |
-| Sebastián | @sr632252-crypto | BST + Búsqueda + Ordenamiento | Arquitectura y modelo de clases en `docs/` |
-| Rommel | @gamboarommel580-rgb | Grafo + BFS/DFS + Integración | Estructura del repositorio, `Main`, revisión de PR |
+| Integrante | GitHub | Módulo |
+|---|---|---|
+| Kerly | @kerlyespinoza298-dev | Extract y cola |
+| Esteban | @Esteban-EVIL | Listas, modelo y Transform |
+| Gabriel | @Gabriel143445 | Pila, errores, Load y dataset |
+| Sebastián | @sr632252-crypto | Arquitectura, BST, búsqueda y ordenamiento |
+| Rommel | @gamboarommel580-rgb | Grafo, BFS/DFS, IA, interfaz e integración |
 
+Todos participamos en pruebas, documentación y defensa. Cada uno debe poder explicar cualquier parte del sistema, no solo la suya.
 
-Todos los integrantes participan en pruebas, documentación, flujogramas de IA y defensa.
+## Cómo ejecutarlo
 
-## Arquitectura
+Se necesita JDK 17 o superior. Todo se ejecuta desde la carpeta raíz del proyecto.
 
-```mermaid
-flowchart TD
-    A[CSV de entrada] --> B[EXTRACT]
-    B --> C[Cola de registros]
-    C --> D[TRANSFORM]
-    D -->|válido| E[Lista de registros]
-    D -->|inválido| F[Pila de errores]
-    E --> G[LOAD]
-    F --> G
-    G --> H[Datos limpios]
-    H --> I[Árbol BST]
-    H --> J[Grafo de prerrequisitos]
-    J --> K[BFS con cola / DFS con pila]
-    I --> L[Capa de IA]
-    K --> L
-    L --> M[Flujogramas, explicaciones y reportes]
+En PowerShell (Windows):
+
+```powershell
+Get-ChildItem -Recurse src, tests -Filter *.java | Resolve-Path -Relative | ForEach-Object { $_ -replace '\\','/' } | Set-Content -Encoding ascii sources.txt
+javac -encoding UTF-8 -d bin "@sources.txt"
+
+java -cp bin Main          # menu de consola (opciones 0 a 34)
+java -cp bin Main --gui    # interfaz grafica
+java -cp bin PruebasTodas  # todas las pruebas
 ```
+
+En Linux o macOS:
+
+```bash
+find src tests -name "*.java" > sources.txt
+javac -encoding UTF-8 -d bin @sources.txt
+java -cp bin Main
+```
+
+`bin/`, `output/` y `sources.txt` se generan al compilar y ejecutar, por eso están en `.gitignore`.
+
+### Interfaz gráfica
+
+La ventana tiene cinco pestañas: ETL (tablas de válidos y de la pila de errores), búsqueda y ordenamiento, el árbol BST dibujado (resalta el camino de cada búsqueda), la malla curricular con el recorrido BFS o DFS animado paso a paso, y la IA. Está hecha con Swing, que viene incluido en Java, así que no necesita librerías externas.
+
+### IA con API
+
+Sin configurar nada, la IA funciona en modo local: las explicaciones se calculan con la estructura real (altura del árbol, asignatura más crítica, porcentaje de errores, etc.). Para usar el modelo generativo, se crea un archivo `.env` en la raíz con:
+
+```
+ANTHROPIC_API_KEY=su_clave
+```
+
+El archivo `.env` está en `.gitignore` y nunca se sube. Hay una plantilla en `.env.example`. Si no hay internet, el programa vuelve solo al modo local, así la demostración no depende de la conexión. Cada consulta queda guardada en `output/ia/` con el prompt y la respuesta.
 
 ## Estructura del proyecto
 
 ```
 src/
-├── model/        Clases del dominio (Estudiante, Asignatura, Matricula, Prerequisito, ErrorETL)
-├── estructuras/  Estructuras propias (Nodo, ListaEnlazada, ListaSecuencial, Pila, Cola, ArbolBST, Grafo)
-├── etl/          Extract, Transform, Load
-├── algoritmos/   Búsqueda, Ordenamiento, BFS, DFS
-├── ia/           Generación de prompts, flujogramas y análisis con IA
-└── Main.java     Menú principal
-data/             Archivos CSV de entrada
-docs/             Arquitectura, informe y evidencias de IA
-tests/            Pruebas
-output/           Resultados generados al ejecutar (no se sube al repositorio)
+  model/        Estudiante, Asignatura, Matricula, Prerequisito, ErrorETL, ConteoError
+  estructuras/  Nodo, ListaEnlazada, ListaSecuencial, Cola, Pila, NodoArbol, ArbolBST, Vertice, Grafo
+  etl/          Extract, Transform, Load
+  algoritmos/   Busqueda, Ordenamiento, CriteriosOrden, BFS, DFS, ComparacionAlgoritmos
+  ia/           GeneradorFlujograma, GeneradorPrompt, AnalizadorIA, GeneradorDocumentacion
+  app/          SistemaSmartETL (operaciones del menu y de la interfaz), ReporteTecnico
+  gui/          VentanaPrincipal, PanelArbol, PanelGrafo
+  Main.java     menu de consola
+data/           CSV de entrada y data/pruebas/ con un grafo que tiene un ciclo
+docs/           arquitectura, informe y guia para la defensa
+tests/          pruebas sin librerias externas
 ```
 
-## Requisitos y ejecución
+## Pruebas
 
-Requiere **JDK 17 o superior**. Ejecutar desde la raíz del proyecto:
+`java -cp bin PruebasTodas` ejecuta las seis pruebas: ETL completo, casos borde del ETL y de la lista, BST (los tres casos de eliminación y el árbol degenerado), ordenamientos y búsqueda binaria, grafo (BFS, DFS, ruta y ciclo) y la capa de IA (que los 8 diagramas existan y que los prompts no lleven nombres). También corren solas en GitHub Actions con cada push y Pull Request.
 
-```powershell
-# Generar la lista de archivos (ASCII y rutas relativas, para que javac pueda leerla)
-Get-ChildItem -Recurse src, tests -Filter *.java | Resolve-Path -Relative | ForEach-Object { $_ -replace '\\','/' } | Set-Content -Encoding ascii sources.txt
+## Reglas que seguimos
 
-# Compilar
-javac -encoding UTF-8 -d bin "@sources.txt"
-
-# Ejecutar el programa
-java -cp bin Main
-
-# Ejecutar la prueba de integración
-java -cp bin ETLIntegrationTest
-```
-
-Si las tildes se ven mal en la consola, ejecuta `chcp 65001` antes de `java`.
-
-## Reglas de implementación
-
-- Las estructuras fundamentales son propias; no se usan `Stack`, `Queue` ni `LinkedList` de Java en el núcleo.
-- Los datos enviados a servicios de IA no contienen información personal real.
-- Las claves de API se guardan en `.env`, que no se sube al repositorio.
+- Cola, pila, listas, árbol y grafo son nuestros. No usamos `Stack`, `Queue`, `LinkedList`, `HashMap` ni `HashSet` de Java en el núcleo; para marcar visitados en BFS y DFS cada vértice guarda su propia marca.
+- A la IA solo se envían IDs ficticios, códigos de asignatura y conteos. Nunca nombres, edades ni promedios.
+- Las claves de API van en `.env`, fuera del repositorio.
 
 ## Flujo de trabajo en GitHub
 
-1. Crear un Issue antes de empezar una tarea.
-2. Crear una rama desde `dev`: `feature/<tarea>`.
-3. Commits con convención: `feat:`, `fix:`, `docs:`, `refactor:`, `test:`, `chore:`.
-4. Pull Request hacia `dev` con `Closes #N` y revisión de otro integrante.
-5. `main` solo recibe versiones estables desde `dev` al cierre de cada hito.
+1. Issue antes de empezar cada tarea.
+2. Rama desde `dev` con el nombre `feature/<tarea>`.
+3. Commits con `feat:`, `fix:`, `docs:`, `refactor:`, `test:` o `chore:`.
+4. Pull Request hacia `dev` con `Closes #N`.
+5. `main` recibe la versión estable desde `dev` al cierre de cada hito.
 
 ## Avance por hitos
 
 | Hito | Fecha | Alcance | Estado |
 |---|---|---|---|
-| 1 | 01 oct. | Extract + Lista + arquitectura | Copletado |
-| 2 | 16 oct. | ETL: Cola, Transform, Pila |  Pendiente |
-| 3 | 30 oct. | Load, búsqueda, ordenamiento |  Pendiente |
-| 4A | 13 nov. | Árbol BST y recorridos | Pendiente |
-| 4B | 25 nov. | Grafo, BFS, DFS, rutas y ciclos |  Pendiente |
-| 5 | 30 nov. | IA y flujogramas automáticos |  Pendiente |
-| Final | 04 dic. | Integración y defensa |  Pendiente |
+| 1 | 01 oct. | Extract, lista y arquitectura | Completado |
+| 2 | 16 oct. | Cola, Transform y pila de errores | Completado |
+| 3 | 30 oct. | Load, búsqueda y ordenamiento | Completado |
+| 4A | 13 nov. | Árbol BST y recorridos | Completado |
+| 4B | 25 nov. | Grafo, BFS, DFS, rutas y ciclos | Completado |
+| 5 | 30 nov. | IA y flujogramas automáticos | Completado |
+| Final | 04 dic. | Integración, interfaz y defensa | En revisión |
 
 ## Uso de Inteligencia Artificial
 
-Durante el Hito 1 el equipo utilizó un asistente de IA generativa (Claude, de Anthropic) como apoyo en:
+Usamos IA de dos formas distintas y conviene no mezclarlas.
 
-- Revisión del código y detección de errores (validación de duplicados, codificación de archivos, compilación en Windows).
-- Formateo, comentarios y nombres descriptivos en el código base.
-- Redacción inicial del menú del Hito 1 y de la plantilla del documento de arquitectura.
-- Organización del flujo de trabajo en GitHub (ramas, Issues y Pull Requests).
+**Dentro del programa.** La capa `ia/` genera los flujogramas a partir de la traza real de la ejecución (por ejemplo, el contenido de la cola en cada paso del BFS) y pide al modelo explicaciones del árbol, el grafo y los errores. Las evidencias de cada consulta quedan en `output/ia/`.
 
-Algunos commits muestran a la IA como coautora. Todo el contenido fue revisado, probado e integrado por el equipo, y cada integrante es responsable de explicar la parte que tiene asignada. Las estructuras de datos se implementaron sin usar colecciones de Java en el núcleo, como exige la guía.
+**Como apoyo para desarrollar.** Usamos un asistente de IA (Claude, de Anthropic) para revisar el código, detectar errores (el bug de duplicados en Transform, la lectura en UTF-8, la compilación en Windows), proponer la estructura de los módulos de árbol, grafo, IA e interfaz, y redactar borradores de la documentación. Algunos commits aparecen con la IA como coautora por esa razón.
+
+Todo lo generado fue revisado, probado y ajustado por el equipo. Las decisiones de diseño (por qué cola en Extract, por qué pila para errores, cómo se elimina en el BST, cómo se detecta un ciclo) están explicadas en `docs/informe.md` y cada integrante debe poder defenderlas.
