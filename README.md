@@ -26,7 +26,7 @@ El sistema trae dos conjuntos de datos y se cambia entre ellos con la opción 35
 
 El dataset masivo es ficticio. Los nombres salen de combinar listas de nombres y apellidos comunes en Ecuador, y las cédulas cumplen el formato real (provincia, tercer dígito y dígito verificador por módulo 10), pero se generan al azar. Decidimos no descargar listas de personas reales de otras páginas: serían datos personales de gente que no dio su consentimiento, la guía pide evitarlos, y para probar el rendimiento lo que importa es la cantidad, no que las personas existan.
 
-Con 80 000 estudiantes, el ETL completo tarda unos 2 a 3 segundos.
+Con 80 000 estudiantes, el ETL completo (que también valida unas 160 000 matrículas y escribe los archivos) tarda unos 2 a 3 segundos.
 
 ## Integrantes y responsabilidades
 
@@ -83,14 +83,16 @@ El archivo `.env` está en `.gitignore` y nunca se sube. Hay una plantilla en `.
 
 ```
 src/
-  model/        Estudiante, Asignatura, Matricula, Prerequisito, ErrorETL, ConteoError
+  model/        Estudiante, Asignatura, Matricula, Prerequisito, ErrorETL, ConteoError, Csv
   estructuras/  Nodo, ListaEnlazada, ListaSecuencial, Cola, Pila, NodoArbol, ArbolBST, Vertice, Grafo
   etl/          Extract, Transform, Load
-  algoritmos/   Busqueda, Ordenamiento, CriteriosOrden, BFS, DFS, ComparacionAlgoritmos
-  ia/           GeneradorFlujograma, GeneradorPrompt, AnalizadorIA, GeneradorDocumentacion
+  algoritmos/   Busqueda, ResultadoBusqueda, Ordenamiento, CriteriosOrden, BFS, DFS, ResultadoRecorrido,
+                ConstructorEstructuras, ComparacionAlgoritmos
+  ia/           GeneradorFlujograma, Diagrama, Mermaid, GeneradorPrompt, AnalizadorIA, Json,
+                GeneradorDocumentacion, VisorDiagramas
   herramientas/ GeneradorDataset (dataset masivo ficticio)
   app/          SistemaSmartETL (operaciones del menu y de la interfaz), ReporteTecnico
-  gui/          VentanaPrincipal, PanelArbol, PanelGrafo
+  gui/          VentanaPrincipal, PanelArbol, PanelGrafo, Tema
   Main.java     menu de consola
 data/           CSV de entrada y data/pruebas/ con un grafo que tiene un ciclo
 docs/           arquitectura, informe y guia para la defensa

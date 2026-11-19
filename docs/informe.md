@@ -44,7 +44,7 @@ El código está separado por paquetes: `model` (datos del dominio), `estructura
 
 **Sin colecciones de Java en el núcleo.** La primera versión usaba `HashSet` para los duplicados y para los visitados de BFS/DFS, y `HashMap` para las estadísticas. Los reemplazamos: los duplicados se buscan en una lista propia, cada `Vertice` guarda su marca de visitado y las estadísticas son una lista de `ConteoError`.
 
-**Árboles BST como índices dentro de Transform.** Para detectar duplicados y validar que una matrícula apunte a un estudiante existente, primero buscábamos en una lista. Funcionaba con el dataset base, pero cuando probamos con 20 000 estudiantes Transform tardaba casi 3 segundos, y como cada registro recorría la lista, el tiempo crecía al cuadrado (con 80 000 serían unos 45 segundos). Lo cambiamos por nuestro propio `ArbolBST`: buscar pasa de O(n) a O(log n) mientras los IDs lleguen desordenados, y 80 000 estudiantes se procesan en menos de un segundo.
+**Árboles BST como índices dentro de Transform.** Para detectar duplicados y validar que una matrícula apunte a un estudiante existente, primero buscábamos en una lista. Funcionaba con el dataset base, pero cuando probamos con 20 000 estudiantes Transform tardaba casi 3 segundos, y como cada registro recorría la lista, el tiempo crecía al cuadrado (con 80 000 serían unos 45 segundos). Lo cambiamos por nuestro propio `ArbolBST`: buscar pasa de O(n) a O(log n) mientras los IDs lleguen desordenados, y la validación de los 80 000 estudiantes baja a menos de un segundo. El ETL completo, que además valida unas 160 000 matrículas y escribe los archivos, tarda unos 2,5 segundos.
 
 **Merge Sort para muchos datos.** Bubble, Insertion y Selection Sort son O(n²). Con 80 000 registros harían miles de millones de comparaciones, así que agregamos Merge Sort, que es O(n log n): ordena los 80 000 en unos 150 ms. El menú no deja usar los tres primeros con más de 20 000 registros y sugiere Merge Sort.
 
@@ -74,13 +74,15 @@ Cada asignatura es un vértice y cada prerrequisito una arista dirigida: `A -> B
 
 **DFS** usa nuestra pila. Marca el vértice al desapilarlo y descarta los que ya estaban visitados. Los vecinos pasan por una pila auxiliar para quedar en orden inverso, así el primero de la lista de adyacencia es el primero en visitarse.
 
-**Ciclos.** Se detectan con DFS de tres colores: blanco (sin visitar), gris (en el camino actual) y negro (terminado). Si desde un vértice gris se llega a otro gris, hay una arista hacia atrás y por lo tanto un ciclo. El grafo real no tiene ciclos; `data/pruebas/prerrequisitos_con_ciclo.csv` agrega IS102 → ED201 → AL301 → IS102 para demostrarlo.
+**Ciclos.** Se detectan con DFS de tres colores: blanco (sin visitar), gris (en el camino actual) y negro (terminado). Si desde un vértice gris se llega a otro gris, hay una arista hacia atrás y por lo tanto un ciclo. La primera versión era recursiva y una revisión mostró que con una cadena de 20 000 vértices desbordaba la pila de llamadas; ahora es iterativa con nuestra pila, donde cada elemento guarda el vértice y el próximo vecino por revisar.
+
+Construir el grafo cuesta O(A · V), porque cada arista busca sus dos vértices en la lista. Para una malla de decenas de asignaturas no importa; con miles de vértices convendría un índice. El grafo real no tiene ciclos; `data/pruebas/prerrequisitos_con_ciclo.csv` agrega IS102 → ED201 → AL301 → IS102 para demostrarlo.
 
 Desde IS101, BFS visita IS101, IS102, ED201, BD201, AL301, SO301, IS401 (por niveles) y DFS visita IS101, IS102, ED201, BD201, IS401, AL301, SO301 (baja por BD201 hasta IS401 antes de volver).
 
 ## 6. Búsqueda y ordenamiento
 
-Se implementaron tres ordenamientos sobre la lista secuencial (Bubble Sort con corte temprano, Insertion Sort y Selection Sort), con tres criterios: ID, apellido y promedio. Para la búsqueda: secuencial en la lista enlazada, binaria en la lista ordenada y por clave en el BST.
+Se implementaron cuatro ordenamientos sobre la lista secuencial (Bubble Sort con corte temprano, Insertion Sort, Selection Sort y Merge Sort), con tres criterios: ID, apellido y promedio. Bubble, Insertion y Merge Sort son estables (dos estudiantes con el mismo valor conservan su orden); Selection Sort no lo es. Para la búsqueda: secuencial en la lista enlazada, binaria en la lista ordenada y por clave en el BST.
 
 Resultados con datos aleatorios (semilla 42). Los tiempos son de nuestra máquina y pueden variar; las comparaciones no cambian.
 
@@ -140,8 +142,8 @@ Las pruebas están en `tests/` y no usan librerías externas. `PruebasTodas` las
 | ETLIntegrationTest | 12 estudiantes válidos, 8 errores, Load conserva la pila y genera los archivos |
 | ETLCasosBordeTest | CSV con comas entre comillas al leer y al escribir, el bug de duplicados, promedio NaN, normalización de nombres y eliminación en la lista |
 | ArbolBSTTest | Recorridos, los tres casos de eliminación, camino de búsqueda y árboles degenerados de 3 000 y 50 000 nodos |
-| OrdenamientoBusquedaTest | Los tres ordenamientos con los tres criterios, mejor caso de Bubble Sort y búsqueda binaria |
-| GrafoTest | Prerrequisitos directos, orden de BFS y DFS, ruta, sin ruta en sentido contrario y ciclo |
+| OrdenamientoBusquedaTest | Los cuatro ordenamientos con los tres criterios, mejor caso de Bubble Sort, Merge Sort con 50 000 elementos y búsqueda binaria |
+| GrafoTest | Prerrequisitos directos, orden de BFS y DFS, ruta, sin ruta en sentido contrario, ciclo y una cadena de 3 000 vértices |
 | IATest | Que los 8 diagramas existan y usen datos reales, que los prompts no tengan IDs ni nombres y la lectura del JSON de la API |
 | DatosMasivosTest | Dígito verificador de la cédula y un ETL de 50 000 estudiantes ficticios en menos de 15 segundos |
 
