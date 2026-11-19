@@ -95,7 +95,7 @@ public class ArbolBST<K extends Comparable<K>, V> {
     }
 
     // ------------------------------------------------------------------
-    // Eliminacion (recursiva)
+    // Eliminacion
     // ------------------------------------------------------------------
 
     /**
@@ -104,46 +104,46 @@ public class ArbolBST<K extends Comparable<K>, V> {
      * 2) tiene un solo hijo: el hijo ocupa su lugar;
      * 3) tiene dos hijos: se copia el sucesor inorden (el menor del subarbol derecho)
      *    y luego se elimina ese sucesor, que tiene a lo sumo un hijo.
+     * Es iterativo (lleva el nodo y su padre) para no depender de la pila de llamadas.
      *
      * @return true si la clave existia
      */
     public boolean eliminar(K clave) {
-        if (!contiene(clave)) {
+        NodoArbol<K, V> padre = null;
+        NodoArbol<K, V> actual = raiz;
+        while (actual != null && clave.compareTo(actual.clave) != 0) {
+            padre = actual;
+            actual = clave.compareTo(actual.clave) < 0 ? actual.izquierdo : actual.derecho;
+        }
+        if (actual == null) {
             return false;
         }
-        raiz = eliminar(raiz, clave);
+
+        // Caso 3: dos hijos -> se reemplaza por el sucesor y se pasa a eliminar el sucesor
+        if (actual.izquierdo != null && actual.derecho != null) {
+            NodoArbol<K, V> padreSucesor = actual;
+            NodoArbol<K, V> sucesor = actual.derecho;
+            while (sucesor.izquierdo != null) {
+                padreSucesor = sucesor;
+                sucesor = sucesor.izquierdo;
+            }
+            actual.clave = sucesor.clave;
+            actual.valor = sucesor.valor;
+            padre = padreSucesor;
+            actual = sucesor;
+        }
+
+        // Casos 1 y 2: el nodo tiene como maximo un hijo, que ocupa su lugar
+        NodoArbol<K, V> hijo = actual.izquierdo != null ? actual.izquierdo : actual.derecho;
+        if (padre == null) {
+            raiz = hijo;
+        } else if (padre.izquierdo == actual) {
+            padre.izquierdo = hijo;
+        } else {
+            padre.derecho = hijo;
+        }
         cantidadNodos--;
         return true;
-    }
-
-    private NodoArbol<K, V> eliminar(NodoArbol<K, V> nodo, K clave) {
-        int comparacion = clave.compareTo(nodo.clave);
-        if (comparacion < 0) {
-            nodo.izquierdo = eliminar(nodo.izquierdo, clave);
-            return nodo;
-        }
-        if (comparacion > 0) {
-            nodo.derecho = eliminar(nodo.derecho, clave);
-            return nodo;
-        }
-
-        // Casos 1 y 2: sin hijo izquierdo o sin hijo derecho
-        if (nodo.izquierdo == null) {
-            return nodo.derecho;
-        }
-        if (nodo.derecho == null) {
-            return nodo.izquierdo;
-        }
-
-        // Caso 3: dos hijos -> sucesor inorden
-        NodoArbol<K, V> sucesor = nodo.derecho;
-        while (sucesor.izquierdo != null) {
-            sucesor = sucesor.izquierdo;
-        }
-        nodo.clave = sucesor.clave;
-        nodo.valor = sucesor.valor;
-        nodo.derecho = eliminar(nodo.derecho, sucesor.clave);
-        return nodo;
     }
 
     // ------------------------------------------------------------------
@@ -172,55 +172,75 @@ public class ArbolBST<K extends Comparable<K>, V> {
         return resultado;
     }
 
-    /** Claves en InOrden; util para mostrar el orden sin imprimir los registros completos. */
+    /** Claves en InOrden (ordenadas), con la misma tecnica iterativa de la pila. */
     public ListaEnlazada<K> clavesInOrden() {
         ListaEnlazada<K> claves = new ListaEnlazada<>();
-        clavesInOrden(raiz, claves);
+        Pila<NodoArbol<K, V>> pila = new Pila<>();
+        NodoArbol<K, V> actual = raiz;
+        while (actual != null || !pila.estaVacia()) {
+            while (actual != null) {
+                pila.apilar(actual);
+                actual = actual.izquierdo;
+            }
+            actual = pila.desapilar();
+            claves.insertarFinal(actual.clave);
+            actual = actual.derecho;
+        }
         return claves;
     }
 
-    private void clavesInOrden(NodoArbol<K, V> nodo, ListaEnlazada<K> claves) {
-        if (nodo == null) {
-            return;
-        }
-        clavesInOrden(nodo.izquierdo, claves);
-        claves.insertarFinal(nodo.clave);
-        clavesInOrden(nodo.derecho, claves);
-    }
-
     /**
-     * PreOrden (raiz, izquierdo, derecho), recursivo. La recursion usa la pila de
-     * llamadas de Java: cada llamada pendiente queda apilada hasta que termina.
+     * PreOrden (raiz, izquierdo, derecho) con la pila propia: se desapila un nodo,
+     * se visita y se apila primero el hijo derecho y luego el izquierdo, para que
+     * el izquierdo salga antes. Equivale a la version recursiva, donde esa pila
+     * seria la pila de llamadas de Java.
      */
     public ListaEnlazada<V> preOrden() {
         ListaEnlazada<V> resultado = new ListaEnlazada<>();
-        preOrden(raiz, resultado);
+        if (raiz == null) {
+            return resultado;
+        }
+        Pila<NodoArbol<K, V>> pila = new Pila<>();
+        pila.apilar(raiz);
+        while (!pila.estaVacia()) {
+            NodoArbol<K, V> nodo = pila.desapilar();
+            resultado.insertarFinal(nodo.valor);
+            if (nodo.derecho != null) {
+                pila.apilar(nodo.derecho);
+            }
+            if (nodo.izquierdo != null) {
+                pila.apilar(nodo.izquierdo);
+            }
+        }
         return resultado;
     }
 
-    private void preOrden(NodoArbol<K, V> nodo, ListaEnlazada<V> resultado) {
-        if (nodo == null) {
-            return;
-        }
-        resultado.insertarFinal(nodo.valor);
-        preOrden(nodo.izquierdo, resultado);
-        preOrden(nodo.derecho, resultado);
-    }
-
-    /** PostOrden (izquierdo, derecho, raiz), recursivo. */
+    /**
+     * PostOrden (izquierdo, derecho, raiz) con dos pilas: la primera genera el orden
+     * raiz, derecho, izquierdo y la segunda lo invierte.
+     */
     public ListaEnlazada<V> postOrden() {
         ListaEnlazada<V> resultado = new ListaEnlazada<>();
-        postOrden(raiz, resultado);
-        return resultado;
-    }
-
-    private void postOrden(NodoArbol<K, V> nodo, ListaEnlazada<V> resultado) {
-        if (nodo == null) {
-            return;
+        if (raiz == null) {
+            return resultado;
         }
-        postOrden(nodo.izquierdo, resultado);
-        postOrden(nodo.derecho, resultado);
-        resultado.insertarFinal(nodo.valor);
+        Pila<NodoArbol<K, V>> pendientes = new Pila<>();
+        Pila<NodoArbol<K, V>> invertida = new Pila<>();
+        pendientes.apilar(raiz);
+        while (!pendientes.estaVacia()) {
+            NodoArbol<K, V> nodo = pendientes.desapilar();
+            invertida.apilar(nodo);
+            if (nodo.izquierdo != null) {
+                pendientes.apilar(nodo.izquierdo);
+            }
+            if (nodo.derecho != null) {
+                pendientes.apilar(nodo.derecho);
+            }
+        }
+        while (!invertida.estaVacia()) {
+            resultado.insertarFinal(invertida.desapilar().valor);
+        }
+        return resultado;
     }
 
     // ------------------------------------------------------------------
@@ -260,19 +280,27 @@ public class ArbolBST<K extends Comparable<K>, V> {
         return cantidadNodos;
     }
 
-    /** Cuenta las hojas recorriendo el arbol (para la explicacion del arbol). */
+    /** Cuenta las hojas recorriendo el arbol por niveles con la cola propia. */
     public int contarHojas() {
-        return contarHojas(raiz);
-    }
-
-    private int contarHojas(NodoArbol<K, V> nodo) {
-        if (nodo == null) {
+        if (raiz == null) {
             return 0;
         }
-        if (nodo.esHoja()) {
-            return 1;
+        int hojas = 0;
+        Cola<NodoArbol<K, V>> cola = new Cola<>();
+        cola.encolar(raiz);
+        while (!cola.estaVacia()) {
+            NodoArbol<K, V> nodo = cola.desencolar();
+            if (nodo.esHoja()) {
+                hojas++;
+            }
+            if (nodo.izquierdo != null) {
+                cola.encolar(nodo.izquierdo);
+            }
+            if (nodo.derecho != null) {
+                cola.encolar(nodo.derecho);
+            }
         }
-        return contarHojas(nodo.izquierdo) + contarHojas(nodo.derecho);
+        return hojas;
     }
 
     /** Altura minima posible con la misma cantidad de nodos: floor(log2 n) + 1. */
@@ -305,6 +333,9 @@ public class ArbolBST<K extends Comparable<K>, V> {
 
     /** Dibujo de texto del arbol girado 90 grados: la raiz a la izquierda, el hijo derecho arriba. */
     public String dibujar() {
+        if (cantidadNodos > 200) {
+            return "(arbol de " + cantidadNodos + " nodos: demasiado grande para dibujarlo en consola)\n";
+        }
         StringBuilder texto = new StringBuilder();
         dibujar(raiz, "", texto);
         return texto.length() == 0 ? "(arbol vacio)\n" : texto.toString();
