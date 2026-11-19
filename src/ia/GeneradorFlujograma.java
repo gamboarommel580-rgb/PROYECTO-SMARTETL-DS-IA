@@ -148,14 +148,19 @@ public class GeneradorFlujograma {
         if (arbol.estaVacio()) {
             m.append("    vacio[").append(Mermaid.etiqueta("Arbol vacio")).append("]\n");
         } else {
-            agregarNodos(arbol.getRaiz(), m);
+            agregarNodos(arbol.getRaiz(), m, 0);
+            if (arbol.altura() > MAX_NIVELES_BST) {
+                m.append("    corte[").append(Mermaid.etiqueta("Se muestran los primeros " + MAX_NIVELES_BST
+                        + " niveles de " + arbol.altura())).append("]\n");
+            }
         }
         m.append("    end\n");
 
         if (claveBuscada != null && !arbol.estaVacio()) {
             ListaEnlazada<K> camino = arbol.caminoDeBusqueda(claveBuscada);
             m.append("    classDef camino fill:#ffd966,stroke:#b8860b,stroke-width:2px\n");
-            for (Nodo<K> n = camino.getCabeza(); n != null; n = n.siguiente) {
+            int nivel = 0;
+            for (Nodo<K> n = camino.getCabeza(); n != null && nivel < MAX_NIVELES_BST; n = n.siguiente, nivel++) {
                 m.append("    class ").append(Mermaid.id(n.dato)).append(" camino\n");
             }
         }
@@ -164,16 +169,23 @@ public class GeneradorFlujograma {
         return new Diagrama("bst", "Flujograma 5: Arbol binario de busqueda", detalle, m.toString(), true);
     }
 
-    private static <K extends Comparable<K>, V> void agregarNodos(NodoArbol<K, V> nodo, StringBuilder m) {
+    /** Niveles del BST que se dibujan; con miles de nodos el diagrama seria ilegible. */
+    private static final int MAX_NIVELES_BST = 5;
+
+    private static <K extends Comparable<K>, V> void agregarNodos(NodoArbol<K, V> nodo, StringBuilder m, int nivel) {
+        if (nivel >= MAX_NIVELES_BST) {
+            return;
+        }
         String id = Mermaid.id(nodo.getClave());
         m.append("    ").append(id).append("((").append(Mermaid.etiqueta(nodo.getClave())).append("))\n");
-        if (nodo.getIzquierdo() != null) {
+        boolean ultimoNivel = nivel + 1 >= MAX_NIVELES_BST;
+        if (nodo.getIzquierdo() != null && !ultimoNivel) {
             m.append("    ").append(id).append(" -->|menor| ").append(Mermaid.id(nodo.getIzquierdo().getClave())).append('\n');
-            agregarNodos(nodo.getIzquierdo(), m);
+            agregarNodos(nodo.getIzquierdo(), m, nivel + 1);
         }
-        if (nodo.getDerecho() != null) {
+        if (nodo.getDerecho() != null && !ultimoNivel) {
             m.append("    ").append(id).append(" -->|mayor| ").append(Mermaid.id(nodo.getDerecho().getClave())).append('\n');
-            agregarNodos(nodo.getDerecho(), m);
+            agregarNodos(nodo.getDerecho(), m, nivel + 1);
         }
     }
 

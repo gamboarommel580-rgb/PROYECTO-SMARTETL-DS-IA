@@ -37,7 +37,13 @@ public class ReporteTecnico {
         r.append("| Altura | ").append(arbol.altura()).append(" |\n");
         r.append("| Altura minima posible | ").append(arbol.alturaMinimaPosible()).append(" |\n");
         r.append("| Raiz | ").append(arbol.estaVacio() ? "-" : arbol.getRaiz().getClave()).append(" |\n\n");
-        r.append("InOrden: ").append(SistemaSmartETL.unir(arbol.clavesInOrden(), ", ")).append("\n\n");
+        ListaEnlazada<String> claves = arbol.clavesInOrden();
+        r.append("Primeras claves en InOrden: ");
+        int k = 0;
+        for (estructuras.Nodo<String> n = claves.getCabeza(); n != null && k < 20; n = n.siguiente, k++) {
+            r.append(k == 0 ? "" : ", ").append(n.dato);
+        }
+        r.append(claves.tamanio() > 20 ? " ... (" + claves.tamanio() + " en total)" : "").append("\n\n");
 
         r.append("## 3. Grafo de prerrequisitos\n\n");
         r.append(grafo.cantidadVertices()).append(" vertices y ").append(grafo.cantidadAristas()).append(" aristas.\n\n");
