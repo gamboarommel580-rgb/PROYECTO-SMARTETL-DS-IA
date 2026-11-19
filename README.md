@@ -87,12 +87,12 @@ tests/          pruebas sin librerias externas
 
 ## Pruebas
 
-`java -cp bin PruebasTodas` ejecuta las seis pruebas: ETL completo, casos borde del ETL y de la lista, BST (los tres casos de eliminación y el árbol degenerado), ordenamientos y búsqueda binaria, grafo (BFS, DFS, ruta y ciclo) y la capa de IA (que los 8 diagramas existan y que los prompts no lleven nombres). También corren solas en GitHub Actions con cada push y Pull Request.
+`java -cp bin PruebasTodas` ejecuta las seis pruebas: ETL completo, casos borde del ETL y de la lista, BST (los tres casos de eliminación y el árbol degenerado), ordenamientos y búsqueda binaria, grafo (BFS, DFS, ruta y ciclo) y la capa de IA (que los 8 diagramas existan y que los prompts no lleven IDs ni nombres). También corren solas en GitHub Actions con cada push y Pull Request.
 
 ## Reglas que seguimos
 
 - Cola, pila, listas, árbol y grafo son nuestros. No usamos `Stack`, `Queue`, `LinkedList`, `HashMap` ni `HashSet` de Java en el núcleo; para marcar visitados en BFS y DFS cada vértice guarda su propia marca.
-- A la IA solo se envían IDs ficticios, códigos de asignatura y conteos. Nunca nombres, edades ni promedios.
+- A la IA no se envían IDs, nombres, edades ni promedios. En el árbol los IDs van como alias (E01, E02...); del grafo se envían códigos de asignatura y de los errores solo los conteos.
 - Las claves de API van en `.env`, fuera del repositorio.
 
 ## Flujo de trabajo en GitHub

@@ -50,13 +50,15 @@ El código está separado por paquetes: `model` (datos del dominio), `estructura
 
 ## 4. Árbol BST
 
-Cada estudiante válido se inserta con su ID como clave. Insertar y buscar son iterativos; eliminar es recursivo y contempla los tres casos:
+Cada estudiante válido se inserta con su ID como clave. Insertar, buscar y eliminar son iterativos. Eliminar lleva el nodo y su padre, y contempla los tres casos:
 
 1. El nodo es hoja: se quita.
 2. Tiene un solo hijo: el hijo ocupa su lugar.
 3. Tiene dos hijos: se copia el sucesor inorden (el menor del subárbol derecho) y luego se elimina ese sucesor.
 
-InOrden se hace de forma iterativa con nuestra pila; PreOrden y PostOrden son recursivos, donde la pila de llamadas de Java cumple el mismo papel. La altura se cuenta en niveles (un árbol con solo la raíz tiene altura 1) y se calcula por niveles con nuestra cola, para que no falle aunque el árbol tenga miles de niveles.
+Los tres recorridos usan nuestra pila. InOrden apila mientras baja a la izquierda; PreOrden apila primero el hijo derecho para que salga después del izquierdo; PostOrden usa dos pilas, una que arma el orden raíz-derecho-izquierdo y otra que lo invierte. La altura (en niveles: un árbol con solo la raíz tiene altura 1) y las hojas se calculan por niveles con nuestra cola.
+
+Al principio pre y postorden eran recursivos. Funcionaban con el dataset, pero con un árbol degenerado de 50 000 nodos Java lanzaba `StackOverflowError`, porque cada llamada pendiente ocupa espacio en la pila de llamadas. Al hacerlos iterativos con nuestra pila el problema desapareció; hay una prueba para eso en `ArbolBSTTest`.
 
 Con el dataset, el árbol tiene 12 nodos y altura 4, que es la mínima posible para 12 nodos. Los estudiantes llegan con los IDs mezclados a propósito. Si llegaran ordenados, cada nodo tendría un solo hijo y el árbol se volvería una lista.
 
@@ -101,7 +103,7 @@ El BST con los datos en el orden en que llegan se acerca a la búsqueda binaria.
 La IA va después de los algoritmos y no los reemplaza. El programa registra lo que pasa (la traza de BFS y DFS con el contenido de la cola o la pila en cada paso, los nodos reales del árbol, los conteos del ETL) y a partir de eso:
 
 - `GeneradorFlujograma` arma los 7 flujogramas mínimos en Mermaid más el dibujo del grafo. Los de ETL, BST, BFS, DFS y el grafo son dinámicos: cambian con los datos de cada ejecución.
-- `GeneradorPrompt` arma los prompts con el estado real de cada estructura, solo con IDs ficticios, códigos de asignatura y conteos.
+- `GeneradorPrompt` arma los prompts con el estado real de cada estructura. En el árbol, los IDs se reemplazan por alias (E01, E02...) que respetan su orden, así la IA ve la forma del árbol sin recibir ningún identificador. Del grafo se envían códigos de asignatura y de los errores solo los conteos.
 - `AnalizadorIA` envía el prompt a la API de Anthropic si hay una clave en `.env`. Si no hay clave o no hay internet, genera la explicación en modo local con los mismos datos. Cada consulta se guarda en `output/ia/` como evidencia.
 
 Los diagramas se validaron con el parser de Mermaid y se pueden ver en GitHub, en VS Code (Ctrl+Shift+V) o en el navegador desde la interfaz.
@@ -113,8 +115,8 @@ Las pruebas están en `tests/` y no usan librerías externas. `PruebasTodas` las
 | Prueba | Qué comprueba |
 |---|---|
 | ETLIntegrationTest | 12 estudiantes válidos, 8 errores, Load conserva la pila y genera los archivos |
-| ETLCasosBordeTest | CSV con comas entre comillas, el bug de duplicados, normalización de nombres y eliminación en la lista |
-| ArbolBSTTest | Recorridos, los tres casos de eliminación, camino de búsqueda y árbol degenerado de 3 000 nodos |
+| ETLCasosBordeTest | CSV con comas entre comillas al leer y al escribir, el bug de duplicados, promedio NaN, normalización de nombres y eliminación en la lista |
+| ArbolBSTTest | Recorridos, los tres casos de eliminación, camino de búsqueda y árboles degenerados de 3 000 y 50 000 nodos |
 | OrdenamientoBusquedaTest | Los tres ordenamientos con los tres criterios, mejor caso de Bubble Sort y búsqueda binaria |
 | GrafoTest | Prerrequisitos directos, orden de BFS y DFS, ruta, sin ruta en sentido contrario y ciclo |
 | IATest | Que los 8 diagramas existan y usen datos reales, que los prompts no tengan nombres y la lectura del JSON de la API |
