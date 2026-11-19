@@ -99,10 +99,7 @@ public class Main {
             case 2 -> System.out.print(sistema.colaDeExtraccion());
             case 3 -> System.out.print(sistema.transformar());
             case 4 -> mostrarValidos();
-            case 5 -> {
-                System.out.println("Pila de errores (cima primero):");
-                sistema.getTransformacion().getErrores().mostrar();
-            }
+            case 5 -> mostrarPilaErrores();
             case 6 -> System.out.print(sistema.cargar());
             case 7 -> System.out.print(sistema.listaEnlazada());
             case 8 -> System.out.print(sistema.buscar(leerTexto("ID a buscar: ")));
@@ -157,24 +154,52 @@ public class Main {
         }
     }
 
+    /** Muestra la pila desde la cima sin perderla: pasa los errores a una auxiliar y los regresa. */
+    private static void mostrarPilaErrores() {
+        estructuras.Pila<model.ErrorETL> errores = sistema.getTransformacion().getErrores();
+        estructuras.Pila<model.ErrorETL> auxiliar = new estructuras.Pila<>();
+        int total = errores.tamanio();
+        System.out.println("Pila de errores (" + total + ", cima primero):");
+        int mostrados = 0;
+        while (!errores.estaVacia()) {
+            model.ErrorETL error = errores.desapilar();
+            if (mostrados++ < SistemaSmartETL.MAX_FILAS) {
+                System.out.println(error);
+            }
+            auxiliar.apilar(error);
+        }
+        while (!auxiliar.estaVacia()) {
+            errores.apilar(auxiliar.desapilar());
+        }
+        if (total > SistemaSmartETL.MAX_FILAS) {
+            System.out.println("... (" + (total - SistemaSmartETL.MAX_FILAS)
+                    + " mas; la lista completa queda en output/errores_etl.txt con la opcion 6)");
+        }
+    }
+
+    /** Imprime como maximo MAX_FILAS elementos de una lista. */
+    private static <T> void mostrarPrimeros(ListaEnlazada<T> lista, String archivoCompleto) {
+        int mostrados = 0;
+        for (Nodo<T> n = lista.getCabeza(); n != null && mostrados < SistemaSmartETL.MAX_FILAS; n = n.siguiente) {
+            System.out.println(n.dato);
+            mostrados++;
+        }
+        if (lista.tamanio() > SistemaSmartETL.MAX_FILAS) {
+            System.out.println("... (" + (lista.tamanio() - SistemaSmartETL.MAX_FILAS)
+                    + " mas; la lista completa queda en output/" + archivoCompleto + ")");
+        }
+    }
+
     private static void mostrarValidos() {
         var t = sistema.getTransformacion();
         System.out.println("--- Estudiantes (" + t.getEstudiantes().tamanio() + ") ---");
-        int mostrados = 0;
-        for (Nodo<Estudiante> n = t.getEstudiantes().getCabeza(); n != null && mostrados < SistemaSmartETL.MAX_FILAS;
-             n = n.siguiente, mostrados++) {
-            System.out.println(n.dato);
-        }
-        if (t.getEstudiantes().tamanio() > SistemaSmartETL.MAX_FILAS) {
-            System.out.println("... (" + (t.getEstudiantes().tamanio() - SistemaSmartETL.MAX_FILAS)
-                    + " mas; la lista completa queda en output/estudiantes_limpios.csv)");
-        }
+        mostrarPrimeros(t.getEstudiantes(), "estudiantes_limpios.csv");
         System.out.println("--- Asignaturas (" + t.getAsignaturas().tamanio() + ") ---");
-        t.getAsignaturas().mostrar();
+        mostrarPrimeros(t.getAsignaturas(), "asignaturas_limpias.csv");
         System.out.println("--- Matriculas (" + t.getMatriculas().tamanio() + ") ---");
-        t.getMatriculas().mostrar();
+        mostrarPrimeros(t.getMatriculas(), "matriculas_limpias.csv");
         System.out.println("--- Prerrequisitos (" + t.getPrerequisitos().tamanio() + ") ---");
-        t.getPrerequisitos().mostrar();
+        mostrarPrimeros(t.getPrerequisitos(), "prerrequisitos_limpios.csv");
     }
 
     private static void ordenar() {
@@ -254,9 +279,14 @@ public class Main {
 
     private static void flujogramaRecorrido(boolean esBfs) {
         ResultadoRecorrido<String> resultado = esBfs ? sistema.getUltimoBfs() : sistema.getUltimoDfs();
-        if (resultado == null) {
+        // Si no hay recorrido previo o el ultimo fue con una asignatura que no existe, se pide otra vez
+        if (resultado == null || resultado.getOrden().estaVacia()) {
             String origen = leerTexto("Asignatura inicial (ej. IS101): ");
             resultado = esBfs ? sistema.bfs(origen) : sistema.dfs(origen);
+            if (resultado.getOrden().estaVacia()) {
+                System.out.println("No existe la asignatura " + resultado.getOrigen() + ". Use la opcion 19 para ver los codigos.");
+                return;
+            }
         }
         Diagrama programa = esBfs ? GeneradorFlujograma.bfs(resultado) : GeneradorFlujograma.dfs(resultado);
         guardar(programa);
