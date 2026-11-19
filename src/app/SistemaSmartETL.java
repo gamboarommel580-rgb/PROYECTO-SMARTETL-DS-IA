@@ -23,9 +23,9 @@ import model.Estudiante;
 import java.util.Comparator;
 
 /**
- * Fachada del sistema: guarda el estado (colas, listas, árbol, grafo) y ofrece
- * cada operación del menú. La usan tanto el menú de consola como la interfaz
- * gráfica, así la lógica está en un solo lugar.
+ * Fachada del sistema: guarda el estado (colas, listas, arbol, grafo) y ofrece
+ * cada operacion del menu. La usan tanto el menu de consola como la interfaz
+ * grafica, asi la logica esta en un solo lugar.
  */
 public class SistemaSmartETL {
 
@@ -35,7 +35,7 @@ public class SistemaSmartETL {
     public static final String RUTA_PRERREQUISITOS = "data/prerrequisitos.csv";
     public static final String RUTA_CICLO = "data/pruebas/prerrequisitos_con_ciclo.csv";
 
-    // Colas de la fase Extract (se vacían al transformar)
+    // Colas de la fase Extract (se vacian al transformar)
     private Cola<String[]> colaEstudiantes;
     private Cola<String[]> colaAsignaturas;
     private Cola<String[]> colaMatriculas;
@@ -107,7 +107,7 @@ public class SistemaSmartETL {
         return transformacion.resumen();
     }
 
-    /** Ejecuta Extract + Transform + Load de una vez (lo usa la interfaz gráfica). */
+    /** Ejecuta Extract + Transform + Load de una vez (lo usa la interfaz grafica). */
     public String ejecutarEtlCompleto() {
         extraer();
         String resumen = transformar();
@@ -135,7 +135,7 @@ public class SistemaSmartETL {
     }
 
     // ------------------------------------------------------------------
-    // Listas, búsqueda y ordenamiento
+    // Listas, busqueda y ordenamiento
     // ------------------------------------------------------------------
 
     /** Muestra la lista enlazada con sus enlaces: cabeza -> ... -> null. */
@@ -150,7 +150,7 @@ public class SistemaSmartETL {
         return texto.append("null\nTotal de nodos: ").append(transformacion.estudiantes.tamanio()).append('\n').toString();
     }
 
-    /** Compara búsqueda secuencial, binaria y por BST para el mismo ID. */
+    /** Compara busqueda secuencial, binaria y por BST para el mismo ID. */
     public String buscar(String id) {
         if (!etlListo()) {
             return mensajeSinEtl();
@@ -203,7 +203,7 @@ public class SistemaSmartETL {
     }
 
     // ------------------------------------------------------------------
-    // Árbol BST
+    // Arbol BST
     // ------------------------------------------------------------------
 
     public String construirBST() {
@@ -215,7 +215,7 @@ public class SistemaSmartETL {
                 + arbol.altura() + "\n";
     }
 
-    /** Devuelve el árbol; si no existe y hay datos, lo construye. */
+    /** Devuelve el arbol; si no existe y hay datos, lo construye. */
     public ArbolBST<String, Estudiante> getArbol() {
         if (arbol == null && etlListo()) {
             arbol = ConstructorEstructuras.construirBST(transformacion.estudiantes);

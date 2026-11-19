@@ -8,16 +8,16 @@ import java.util.Comparator;
 import java.util.function.Function;
 
 /**
- * Algoritmos de búsqueda sobre las estructuras propias.
- * Cada método cuenta las comparaciones para poder compararlos en la defensa.
+ * Algoritmos de busqueda sobre las estructuras propias.
+ * Cada metodo cuenta las comparaciones para poder compararlos en la defensa.
  */
 public class Busqueda {
 
     /**
-     * Búsqueda secuencial en una lista enlazada: revisa nodo por nodo desde la cabeza.
-     * Complejidad O(n). No necesita que la lista esté ordenada.
+     * Busqueda secuencial en una lista enlazada: revisa nodo por nodo desde la cabeza.
+     * Complejidad O(n). No necesita que la lista este ordenada.
      *
-     * @param obtenerClave función que extrae la clave del elemento (ej. Estudiante::getId)
+     * @param obtenerClave funcion que extrae la clave del elemento (ej. Estudiante::getId)
      */
     public static <T, K> ResultadoBusqueda<T> secuencial(ListaEnlazada<T> lista, K claveBuscada,
                                                         Function<T, K> obtenerClave) {
@@ -34,9 +34,9 @@ public class Busqueda {
     }
 
     /**
-     * Búsqueda binaria en una lista secuencial ORDENADA por la misma clave.
+     * Busqueda binaria en una lista secuencial ORDENADA por la misma clave.
      * En cada paso descarta la mitad del rango: O(log n).
-     * Requiere acceso directo por índice, por eso usa la lista secuencial y no la enlazada.
+     * Requiere acceso directo por indice, por eso usa la lista secuencial y no la enlazada.
      */
     public static <T, K extends Comparable<K>> ResultadoBusqueda<T> binaria(ListaSecuencial<T> listaOrdenada,
                                                                           K claveBuscada,
@@ -62,7 +62,7 @@ public class Busqueda {
         return new ResultadoBusqueda<>(null, -1, comparaciones);
     }
 
-    /** Comprueba si una lista secuencial está ordenada según el comparador. */
+    /** Comprueba si una lista secuencial esta ordenada segun el comparador. */
     public static <T> boolean estaOrdenada(ListaSecuencial<T> lista, Comparator<T> comparador) {
         for (int i = 1; i < lista.tamanio(); i++) {
             if (comparador.compare(lista.obtener(i - 1), lista.obtener(i)) > 0) {

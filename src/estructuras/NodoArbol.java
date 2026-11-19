@@ -1,7 +1,7 @@
 package estructuras;
 
 /**
- * Nodo del árbol binario de búsqueda.
+ * Nodo del arbol binario de busqueda.
  * Guarda una clave (para comparar), el valor asociado y sus dos hijos.
  */
 public class NodoArbol<K extends Comparable<K>, V> {

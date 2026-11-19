@@ -2,7 +2,7 @@ import estructuras.ArbolBST;
 import estructuras.ListaEnlazada;
 import estructuras.Nodo;
 
-/** Inserción, búsqueda, los tres casos de eliminación, recorridos y altura del BST. */
+/** Insercion, busqueda, los tres casos de eliminacion, recorridos y altura del BST. */
 public class ArbolBSTTest {
     public static void main(String[] args) {
         ArbolBST<Integer, String> arbol = new ArbolBST<>();
@@ -30,7 +30,7 @@ public class ArbolBSTTest {
         comprobar(texto(arbol.inOrden()).equals("v30 v35 v60 v70 v80"), "inOrden tras eliminar");
         comprobar(arbol.contarNodos() == 5, "conteo tras eliminar");
 
-        // Claves ordenadas: el árbol se vuelve una lista (altura = n)
+        // Claves ordenadas: el arbol se vuelve una lista (altura = n)
         ArbolBST<Integer, Integer> degenerado = new ArbolBST<>();
         for (int i = 1; i <= 3000; i++) {
             degenerado.insertar(i, i);

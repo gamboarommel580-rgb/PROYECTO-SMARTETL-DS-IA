@@ -5,7 +5,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
-/** Un flujograma Mermaid con su título y una explicación corta. */
+/** Un flujograma Mermaid con su titulo y una explicacion corta. */
 public class Diagrama {
 
     public static final String CARPETA = "output/diagramas";

@@ -12,20 +12,20 @@ import etl.Transform;
 import model.ConteoError;
 
 /**
- * Genera los 7 flujogramas mínimos de la guía (más la vista del grafo) en Mermaid.
+ * Genera los 7 flujogramas minimos de la guia (mas la vista del grafo) en Mermaid.
  *
- * Los diagramas de ETL, BST, grafo, BFS y DFS son DINÁMICOS: se construyen con los
- * datos y la traza registrada en esta ejecución (conteos reales, nodos reales del
- * árbol, contenido real de la cola o la pila en cada paso). Los de cola, pila y
- * lista describen el algoritmo de cada operación.
+ * Los diagramas de ETL, BST, grafo, BFS y DFS son DINAMICOS: se construyen con los
+ * datos y la traza registrada en esta ejecucion (conteos reales, nodos reales del
+ * arbol, contenido real de la cola o la pila en cada paso). Los de cola, pila y
+ * lista describen el algoritmo de cada operacion.
  */
 public class GeneradorFlujograma {
 
-    /** Máximo de pasos de una traza que se dibujan, para que el diagrama sea legible. */
+    /** Maximo de pasos de una traza que se dibujan, para que el diagrama sea legible. */
     private static final int MAX_PASOS = 30;
 
     // ------------------------------------------------------------------
-    // 1. ETL completo (dinámico)
+    // 1. ETL completo (dinamico)
     // ------------------------------------------------------------------
 
     public static Diagrama etl(Transform t) {
@@ -127,7 +127,7 @@ public class GeneradorFlujograma {
     }
 
     // ------------------------------------------------------------------
-    // 5. BST (dinámico: estructura real y camino de búsqueda)
+    // 5. BST (dinamico: estructura real y camino de busqueda)
     // ------------------------------------------------------------------
 
     public static <K extends Comparable<K>, V> Diagrama bst(ArbolBST<K, V> arbol, K claveBuscada) {
@@ -178,10 +178,10 @@ public class GeneradorFlujograma {
     }
 
     // ------------------------------------------------------------------
-    // Grafo, 6. BFS y 7. DFS (dinámicos)
+    // Grafo, 6. BFS y 7. DFS (dinamicos)
     // ------------------------------------------------------------------
 
-    /** Representación visual del grafo; si se pasa un ciclo, sus aristas se resaltan. */
+    /** Representacion visual del grafo; si se pasa un ciclo, sus aristas se resaltan. */
     public static <T> Diagrama grafo(Grafo<T> grafo, ListaEnlazada<T> ciclo) {
         return grafo(grafo, ciclo, "grafo");
     }

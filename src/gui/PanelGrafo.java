@@ -18,8 +18,8 @@ import java.awt.geom.AffineTransform;
 
 /**
  * Dibuja el grafo de prerrequisitos por niveles: cada asignatura se ubica en la
- * columna igual a la longitud del camino más largo desde una asignatura sin
- * prerrequisitos. Colorea los vértices visitados por BFS/DFS, el vértice actual,
+ * columna igual a la longitud del camino mas largo desde una asignatura sin
+ * prerrequisitos. Colorea los vertices visitados por BFS/DFS, el vertice actual,
  * una ruta y un ciclo.
  */
 @SuppressWarnings({"serial", "this-escape"})
@@ -60,14 +60,14 @@ public class PanelGrafo extends JPanel {
         repaint();
     }
 
-    /** Estado de la animación: vértices ya visitados y el que se procesa ahora. */
+    /** Estado de la animacion: vertices ya visitados y el que se procesa ahora. */
     public void marcarRecorrido(ListaEnlazada<String> visitados, String actual) {
         this.visitados = visitados;
         this.actual = actual;
         repaint();
     }
 
-    /** Resalta una secuencia de vértices consecutivos (ruta o ciclo). */
+    /** Resalta una secuencia de vertices consecutivos (ruta o ciclo). */
     public void resaltarCamino(ListaEnlazada<String> camino, Color color) {
         this.resaltados = camino;
         this.colorResaltado = color;
@@ -75,11 +75,11 @@ public class PanelGrafo extends JPanel {
     }
 
     /**
-     * Nivel (columna) de cada vértice.
-     * 1) Orden topológico de Kahn con la cola propia: nivel = camino más largo desde una
-     *    asignatura sin prerrequisitos, así toda flecha apunta hacia la derecha.
-     * 2) Los vértices que quedan sin procesar forman parte de un ciclo; se ubican con un
-     *    BFS desde los ya ubicados (distancia mínima) para poder dibujar también ese caso.
+     * Nivel (columna) de cada vertice.
+     * 1) Orden topologico de Kahn con la cola propia: nivel = camino mas largo desde una
+     *    asignatura sin prerrequisitos, asi toda flecha apunta hacia la derecha.
+     * 2) Los vertices que quedan sin procesar forman parte de un ciclo; se ubican con un
+     *    BFS desde los ya ubicados (distancia minima) para poder dibujar tambien ese caso.
      */
     private void calcularPosiciones() {
         codigos = new ListaSecuencial<>();
@@ -116,7 +116,7 @@ public class PanelGrafo extends JPanel {
             }
         }
 
-        // Vértices de un ciclo: se ubican por distancia desde los ya ubicados
+        // Vertices de un ciclo: se ubican por distancia desde los ya ubicados
         for (int i = 0; i < n; i++) {
             if (ubicado[i]) {
                 cola.encolar(i);
@@ -189,7 +189,7 @@ public class PanelGrafo extends JPanel {
             }
         }
 
-        // Vértices
+        // Vertices
         for (int i = 0; i < codigos.tamanio(); i++) {
             String codigo = codigos.obtener(i);
             Color relleno = codigo.equals(actual) ? Tema.ACTUAL
@@ -214,7 +214,7 @@ public class PanelGrafo extends JPanel {
         return false;
     }
 
-    /** Línea con punta de flecha. Si el destino está a la izquierda (arista de un ciclo), se curva por arriba. */
+    /** Linea con punta de flecha. Si el destino esta a la izquierda (arista de un ciclo), se curva por arriba. */
     private void flecha(Graphics2D g2, int x1, int y1, int x2, int y2) {
         if (x2 < x1) {
             int arriba = Math.min(y1, y2) - 45;

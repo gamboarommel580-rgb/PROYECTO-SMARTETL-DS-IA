@@ -5,7 +5,7 @@ import algoritmos.Ordenamiento;
 import estructuras.ListaSecuencial;
 import model.Estudiante;
 
-/** Comprueba que los tres ordenamientos y las búsquedas den resultados correctos. */
+/** Comprueba que los tres ordenamientos y las busquedas den resultados correctos. */
 public class OrdenamientoBusquedaTest {
     public static void main(String[] args) {
         ListaSecuencial<Estudiante> base = ComparacionAlgoritmos.generarEstudiantes(300, 7).aListaSecuencial();

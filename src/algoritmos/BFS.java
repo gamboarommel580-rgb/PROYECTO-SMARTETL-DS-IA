@@ -8,10 +8,10 @@ import estructuras.Pila;
 import estructuras.Vertice;
 
 /**
- * Búsqueda en anchura (BFS) con la cola propia del proyecto.
+ * Busqueda en anchura (BFS) con la cola propia del proyecto.
  *
  * Visita el origen, luego todos sus vecinos directos, luego los vecinos de esos
- * vecinos, y así por niveles. Cada vértice se marca como visitado al encolarlo
+ * vecinos, y asi por niveles. Cada vertice se marca como visitado al encolarlo
  * para no encolarlo dos veces. Complejidad O(V + A).
  */
 public class BFS {
@@ -52,11 +52,11 @@ public class BFS {
     }
 
     /**
-     * Ruta más corta (en número de aristas) entre dos vértices.
-     * BFS guarda en cada vértice quién lo descubrió (padre); al llegar al destino
-     * se recorren los padres hacia atrás y se apilan para invertir el orden.
+     * Ruta mas corta (en numero de aristas) entre dos vertices.
+     * BFS guarda en cada vertice quien lo descubrio (padre); al llegar al destino
+     * se recorren los padres hacia atras y se apilan para invertir el orden.
      *
-     * @return la ruta desde origen hasta destino, o una lista vacía si no hay ruta
+     * @return la ruta desde origen hasta destino, o una lista vacia si no hay ruta
      */
     public static <T> ListaEnlazada<T> ruta(Grafo<T> grafo, T origen, T destino) {
         ListaEnlazada<T> camino = new ListaEnlazada<>();
@@ -80,7 +80,7 @@ public class BFS {
         return camino;
     }
 
-    /** Vértices alcanzables desde el indicado (dependientes directos e indirectos), sin incluirlo. */
+    /** Vertices alcanzables desde el indicado (dependientes directos e indirectos), sin incluirlo. */
     public static <T> ListaEnlazada<T> alcanzables(Grafo<T> grafo, T origen) {
         ListaEnlazada<T> orden = recorrer(grafo, origen).getOrden();
         orden.eliminarInicio();

@@ -1,6 +1,6 @@
 package algoritmos;
 
-/** Resultado de una búsqueda: lo encontrado, su posición y cuántas comparaciones costó. */
+/** Resultado de una busqueda: lo encontrado, su posicion y cuantas comparaciones costo. */
 public class ResultadoBusqueda<T> {
 
     private final T encontrado;
@@ -21,7 +21,7 @@ public class ResultadoBusqueda<T> {
         return encontrado;
     }
 
-    /** Posición en la estructura; -1 si no se encontró o si la estructura no usa posiciones. */
+    /** Posicion en la estructura; -1 si no se encontro o si la estructura no usa posiciones. */
     public int getPosicion() {
         return posicion;
     }

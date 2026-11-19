@@ -1,7 +1,7 @@
 package estructuras;
 
 /**
- * Estructura de datos dinámica de tipo Cola (FIFO - First In, First Out).
+ * Estructura de datos dinamica de tipo Cola (FIFO - First In, First Out).
  */
 public class Cola<T> {
     private Nodo<T> frente;

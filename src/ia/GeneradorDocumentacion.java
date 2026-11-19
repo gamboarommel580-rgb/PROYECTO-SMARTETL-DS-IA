@@ -17,8 +17,8 @@ import java.nio.file.Path;
 import java.time.LocalDate;
 
 /**
- * Genera de una sola vez los flujogramas y las explicaciones, y los reúne en
- * output/documentacion_tecnica.md (opción 31 del menú).
+ * Genera de una sola vez los flujogramas y las explicaciones, y los reune en
+ * output/documentacion_tecnica.md (opcion 31 del menu).
  */
 public class GeneradorDocumentacion {
 

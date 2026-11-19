@@ -1,6 +1,6 @@
 package ia;
 
-/** Utilidades mínimas de JSON para hablar con la API sin librerías externas. */
+/** Utilidades minimas de JSON para hablar con la API sin librerias externas. */
 public class Json {
 
     /** Escapa un texto para ponerlo entre comillas dentro de un JSON. */
@@ -45,7 +45,7 @@ public class Json {
         return resultado.toString();
     }
 
-    /** Lee una cadena JSON desde la posición indicada hasta la comilla de cierre. */
+    /** Lee una cadena JSON desde la posicion indicada hasta la comilla de cierre. */
     private static String leerCadena(String json, int desde, int[] fin) {
         StringBuilder texto = new StringBuilder();
         int i = desde;

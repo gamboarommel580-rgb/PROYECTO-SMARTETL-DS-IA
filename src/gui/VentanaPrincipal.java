@@ -46,10 +46,10 @@ import java.io.IOException;
 import java.nio.file.Path;
 
 /**
- * Interfaz gráfica de SmartETL-DS + IA.
+ * Interfaz grafica de SmartETL-DS + IA.
  *
- * Usa la misma fachada (SistemaSmartETL) que el menú de consola, así que solo se
- * encarga de mostrar: tablas para el ETL, el BST y el grafo dibujados, la animación
+ * Usa la misma fachada (SistemaSmartETL) que el menu de consola, asi que solo se
+ * encarga de mostrar: tablas para el ETL, el BST y el grafo dibujados, la animacion
  * de BFS/DFS paso a paso y los resultados de la capa de IA.
  */
 @SuppressWarnings({"serial", "this-escape"})
@@ -57,7 +57,7 @@ public class VentanaPrincipal extends JFrame {
 
     private final SistemaSmartETL sistema = new SistemaSmartETL();
 
-    // Pestaña ETL
+    // Pestana ETL
     private final JLabel lblProcesados = new JLabel("-");
     private final JLabel lblValidos = new JLabel("-");
     private final JLabel lblErrores = new JLabel("-");
@@ -65,21 +65,21 @@ public class VentanaPrincipal extends JFrame {
     private final DefaultTableModel modeloErrores = modelo("Cima", "Motivo", "Archivo", "Registro", "Detalle");
     private final JTextArea txtResumen = Tema.areaTexto();
 
-    // Pestaña búsqueda y ordenamiento
+    // Pestana busqueda y ordenamiento
     private final JTextArea txtAlgoritmos = Tema.areaTexto();
 
-    // Pestaña árbol
+    // Pestana arbol
     private final PanelArbol panelArbol = new PanelArbol();
     private final JTextArea txtArbol = Tema.areaTexto();
 
-    // Pestaña grafo
+    // Pestana grafo
     private final PanelGrafo panelGrafo = new PanelGrafo();
     private final JTextArea txtGrafo = Tema.areaTexto();
     private final JComboBox<String> cmbOrigen = new JComboBox<>();
     private final JComboBox<String> cmbDestino = new JComboBox<>();
     private Timer animacion;
 
-    // Pestaña IA
+    // Pestana IA
     private final JTextArea txtIA = Tema.areaTexto();
 
     public VentanaPrincipal() {
@@ -185,7 +185,7 @@ public class VentanaPrincipal extends JFrame {
     }
 
     // ------------------------------------------------------------------
-    // 2. Búsqueda y ordenamiento
+    // 2. Busqueda y ordenamiento
     // ------------------------------------------------------------------
 
     private JPanel crearPestanaAlgoritmos() {
@@ -221,7 +221,7 @@ public class VentanaPrincipal extends JFrame {
     }
 
     // ------------------------------------------------------------------
-    // 3. Árbol BST
+    // 3. Arbol BST
     // ------------------------------------------------------------------
 
     private JPanel crearPestanaArbol() {
@@ -370,7 +370,7 @@ public class VentanaPrincipal extends JFrame {
         cmbDestino.setSelectedIndex(cmbDestino.getItemCount() - 1);
     }
 
-    /** Reproduce la traza del recorrido: cada 0,8 s avanza un paso y colorea los vértices. */
+    /** Reproduce la traza del recorrido: cada 0,8 s avanza un paso y colorea los vertices. */
     private void animar(boolean esBfs) {
         if (!verificarEtl()) {
             return;
@@ -515,7 +515,7 @@ public class VentanaPrincipal extends JFrame {
     }
 
     // ------------------------------------------------------------------
-    // Utilidades de construcción
+    // Utilidades de construccion
     // ------------------------------------------------------------------
 
     private boolean verificarEtl() {
@@ -587,7 +587,7 @@ public class VentanaPrincipal extends JFrame {
                     }
                 }
             } catch (Exception ignorada) {
-                // Si Nimbus no está disponible se usa el aspecto por defecto
+                // Si Nimbus no esta disponible se usa el aspecto por defecto
             }
             new VentanaPrincipal().setVisible(true);
         });

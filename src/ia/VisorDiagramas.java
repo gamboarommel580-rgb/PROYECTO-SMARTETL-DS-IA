@@ -6,8 +6,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 /**
- * Crea una página HTML que dibuja los flujogramas Mermaid en el navegador.
- * Necesita internet la primera vez para cargar la librería Mermaid; los .md de
+ * Crea una pagina HTML que dibuja los flujogramas Mermaid en el navegador.
+ * Necesita internet la primera vez para cargar la libreria Mermaid; los .md de
  * output/diagramas siguen sirviendo para verlos en VS Code o GitHub.
  */
 public class VisorDiagramas {

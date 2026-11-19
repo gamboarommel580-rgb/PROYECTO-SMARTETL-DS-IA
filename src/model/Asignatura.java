@@ -1,6 +1,6 @@
 package model;
 
-/** Registro de una asignatura leído desde asignaturas.csv. */
+/** Registro de una asignatura leido desde asignaturas.csv. */
 public class Asignatura {
 
     private String codigo;

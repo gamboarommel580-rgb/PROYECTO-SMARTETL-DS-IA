@@ -14,7 +14,7 @@ import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
-/** Reporte técnico con los resultados de todas las estructuras (opción 32). */
+/** Reporte tecnico con los resultados de todas las estructuras (opcion 32). */
 public class ReporteTecnico {
 
     public static Path generar(SistemaSmartETL sistema) throws IOException {

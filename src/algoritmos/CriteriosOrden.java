@@ -20,7 +20,7 @@ public class CriteriosOrden {
     public static final Comparator<Estudiante> POR_PROMEDIO_DESC =
             (a, b) -> Double.compare(b.getPromedio(), a.getPromedio());
 
-    /** Devuelve el criterio según la opción del menú (1 = ID, 2 = apellido, 3 = promedio). */
+    /** Devuelve el criterio segun la opcion del menu (1 = ID, 2 = apellido, 3 = promedio). */
     public static Comparator<Estudiante> segunOpcion(int opcion) {
         return switch (opcion) {
             case 2 -> POR_APELLIDO;

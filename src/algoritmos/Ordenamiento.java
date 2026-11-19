@@ -7,15 +7,15 @@ import java.util.Comparator;
 /**
  * Algoritmos de ordenamiento implementados por el grupo sobre la lista secuencial.
  *
- * Se trabaja sobre la lista secuencial porque obtener e intercambiar por índice
+ * Se trabaja sobre la lista secuencial porque obtener e intercambiar por indice
  * son O(1). En una lista enlazada, obtener(i) es O(n) y el mismo algoritmo
- * pasaría de O(n^2) a O(n^3).
+ * pasaria de O(n^2) a O(n^3).
  *
- * Cada método devuelve las comparaciones e intercambios realizados.
+ * Cada metodo devuelve las comparaciones e intercambios realizados.
  */
 public class Ordenamiento {
 
-    /** Contadores de la última ejecución. */
+    /** Contadores de la ultima ejecucion. */
     public static class Estadisticas {
         public final String algoritmo;
         public final int elementos;
@@ -40,7 +40,7 @@ public class Ordenamiento {
 
     /**
      * Bubble Sort: compara pares vecinos y lleva el mayor al final en cada pasada.
-     * Si una pasada no hace intercambios, la lista ya está ordenada y se detiene.
+     * Si una pasada no hace intercambios, la lista ya esta ordenada y se detiene.
      * Peor caso O(n^2), mejor caso O(n).
      */
     public static <T> Estadisticas burbuja(ListaSecuencial<T> lista, Comparator<T> comparador) {
@@ -96,7 +96,7 @@ public class Ordenamiento {
 
     /**
      * Selection Sort: en cada pasada busca el menor del resto y lo coloca al inicio.
-     * Siempre hace O(n^2) comparaciones, pero como máximo n-1 intercambios.
+     * Siempre hace O(n^2) comparaciones, pero como maximo n-1 intercambios.
      */
     public static <T> Estadisticas seleccion(ListaSecuencial<T> lista, Comparator<T> comparador) {
         long inicio = System.nanoTime();

@@ -24,16 +24,16 @@ import java.time.format.DateTimeFormatter;
 /**
  * Conecta el programa con un modelo de IA generativa (API de Anthropic).
  *
- * Si hay una clave configurada, envía el prompt con el estado real de la estructura
+ * Si hay una clave configurada, envia el prompt con el estado real de la estructura
  * y devuelve la respuesta del modelo. Si no hay clave o no hay internet, genera una
- * explicación en MODO LOCAL calculada por el programa a partir de la misma estructura,
- * para que la demostración nunca dependa de la conexión.
+ * explicacion en MODO LOCAL calculada por el programa a partir de la misma estructura,
+ * para que la demostracion nunca dependa de la conexion.
  *
  * Cada consulta se guarda en output/ia/ (prompt, respuesta y origen) como evidencia,
- * tal como exige la guía del proyecto.
+ * tal como exige la guia del proyecto.
  *
- * Configuración: variable de entorno ANTHROPIC_API_KEY o un archivo .env en la raíz
- * con la línea ANTHROPIC_API_KEY=... (el .env está en .gitignore y nunca se sube).
+ * Configuracion: variable de entorno ANTHROPIC_API_KEY o un archivo .env en la raiz
+ * con la linea ANTHROPIC_API_KEY=... (el .env esta en .gitignore y nunca se sube).
  * El modelo se puede cambiar con SMARTETL_IA_MODELO.
  */
 public class AnalizadorIA {
@@ -45,7 +45,7 @@ public class AnalizadorIA {
     /** Permite a las pruebas trabajar siempre sin red. */
     private static boolean soloLocal = false;
 
-    /** Resultado de una consulta: el texto y de dónde salió. */
+    /** Resultado de una consulta: el texto y de donde salio. */
     public static class Respuesta {
         public final String texto;
         public final String origen;
@@ -93,7 +93,7 @@ public class AnalizadorIA {
 
     /**
      * Pide a la IA un flujograma a partir de la traza. Si la API responde con un bloque
-     * Mermaid se usa ese; si no, se usa el flujograma que el programa ya generó.
+     * Mermaid se usa ese; si no, se usa el flujograma que el programa ya genero.
      */
     public static Diagrama flujogramaConIA(String nombre, String proceso, ListaEnlazada<String> traza,
                                            Diagrama generadoPorPrograma) {
@@ -109,7 +109,7 @@ public class AnalizadorIA {
     }
 
     // ------------------------------------------------------------------
-    // Núcleo: API o modo local, y evidencia
+    // Nucleo: API o modo local, y evidencia
     // ------------------------------------------------------------------
 
     public static Respuesta consultar(String nombreEvidencia, String prompt, String respaldoLocal) {
@@ -169,7 +169,7 @@ public class AnalizadorIA {
         }
     }
 
-    /** Lee primero la variable de entorno y luego el archivo .env de la raíz del proyecto. */
+    /** Lee primero la variable de entorno y luego el archivo .env de la raiz del proyecto. */
     private static String leerConfiguracion(String clave) {
         String valor = System.getenv(clave);
         if (valor != null && !valor.isBlank()) {

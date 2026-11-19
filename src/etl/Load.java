@@ -21,14 +21,14 @@ import java.util.function.Function;
 /**
  * Fase LOAD del ETL.
  *
- * Persiste en output/ los registros válidos, la pila de errores y un reporte
- * con las estadísticas del proceso. Los archivos se escriben en UTF-8.
+ * Persiste en output/ los registros validos, la pila de errores y un reporte
+ * con las estadisticas del proceso. Los archivos se escriben en UTF-8.
  */
 public class Load {
 
     public static final String CARPETA_SALIDA = "output";
 
-    /** Guarda una lista con su encabezado en un archivo CSV, recorriéndola nodo por nodo. */
+    /** Guarda una lista con su encabezado en un archivo CSV, recorriendola nodo por nodo. */
     static <T> void guardarCSV(String ruta, String encabezado, ListaEnlazada<T> lista,
                                Function<T, String> convertir) throws IOException {
         Path archivo = Path.of(ruta);
@@ -75,7 +75,7 @@ public class Load {
     /**
      * Escribe los errores desde la cima. Como una pila solo da acceso a la cima,
      * cada error se pasa a una pila temporal y al final se regresan todos,
-     * así la pila original queda igual que antes.
+     * asi la pila original queda igual que antes.
      */
     private static void guardarErrores(Pila<ErrorETL> errores) throws IOException {
         Path archivo = Path.of(CARPETA_SALIDA, "errores_etl.txt");

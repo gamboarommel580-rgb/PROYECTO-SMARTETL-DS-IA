@@ -10,7 +10,7 @@ public class ETLCasosBordeTest {
         String[] campos = Extract.separarCampos("0000000012,Ana,\"Vera, Soto\",20");
         comprobar(campos.length == 4 && campos[2].equals("Vera, Soto"), "CSV con comillas");
 
-        // 2. Si la primera aparición de un ID es inválida, la segunda válida se acepta
+        // 2. Si la primera aparicion de un ID es invalida, la segunda valida se acepta
         Cola<String[]> cola = new Cola<>();
         cola.encolar(new String[]{"0000000010", "Luis", "Paz", "15", "Software", "1", "8.0"});
         cola.encolar(new String[]{"0000000010", "Luis", "Paz", "18", "Software", "1", "8.0"});
@@ -24,7 +24,7 @@ public class ETLCasosBordeTest {
         // 3. Nombres normalizados
         comprobar(transformacion.estudiantes.obtener(0).getNombres().equals("Luis"), "normalizacion");
 
-        // 4. Lista enlazada: insertar al final, eliminar el último y volver a insertar
+        // 4. Lista enlazada: insertar al final, eliminar el ultimo y volver a insertar
         ListaEnlazada<Integer> lista = new ListaEnlazada<>();
         lista.insertarFinal(1);
         lista.insertarFinal(2);
