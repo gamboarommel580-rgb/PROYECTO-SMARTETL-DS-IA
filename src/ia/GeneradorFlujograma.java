@@ -32,9 +32,9 @@ public class GeneradorFlujograma {
         StringBuilder m = new StringBuilder("flowchart TD\n");
         m.append("    A([Inicio]) --> B[").append(Mermaid.etiqueta("EXTRACT: leer 4 archivos CSV")).append("]\n");
         m.append("    B --> C[").append(Mermaid.etiqueta("Encolar " + t.getProcesados() + " registros en la Cola")).append("]\n");
-        m.append("    C --> D{").append(Mermaid.etiqueta("¿Cola vacia?")).append("}\n");
+        m.append("    C --> D{").append(Mermaid.etiqueta("Cola vacia?")).append("}\n");
         m.append("    D -->|No| E[").append(Mermaid.etiqueta("TRANSFORM: desencolar y validar")).append("]\n");
-        m.append("    E --> F{").append(Mermaid.etiqueta("¿Registro valido?")).append("}\n");
+        m.append("    E --> F{").append(Mermaid.etiqueta("Registro valido?")).append("}\n");
         m.append("    F -->|Si| G[").append(Mermaid.etiqueta("Insertar en ListaEnlazada: " + t.getValidos() + " validos")).append("]\n");
         m.append("    F -->|No| H[").append(Mermaid.etiqueta("Apilar ErrorETL: " + t.errores.tamanio() + " errores")).append("]\n");
         int i = 0;
@@ -58,16 +58,16 @@ public class GeneradorFlujograma {
         String m = "flowchart TD\n"
                 + "    subgraph ENCOLAR\n"
                 + "    A1([encolar dato]) --> A2[Crear nodo nuevo]\n"
-                + "    A2 --> A3{" + Mermaid.etiqueta("¿fin == null?") + "}\n"
+                + "    A2 --> A3{" + Mermaid.etiqueta("fin == null?") + "}\n"
                 + "    A3 -->|Si: cola vacia| A4[frente = fin = nuevo]\n"
                 + "    A3 -->|No| A5[" + Mermaid.etiqueta("fin.siguiente = nuevo; fin = nuevo") + "]\n"
                 + "    A4 --> A6[tamanio++]\n    A5 --> A6\n"
                 + "    end\n"
                 + "    subgraph DESENCOLAR\n"
-                + "    B1([desencolar]) --> B2{" + Mermaid.etiqueta("¿frente == null?") + "}\n"
+                + "    B1([desencolar]) --> B2{" + Mermaid.etiqueta("frente == null?") + "}\n"
                 + "    B2 -->|Si| B3[retornar null]\n"
                 + "    B2 -->|No| B4[" + Mermaid.etiqueta("dato = frente.dato; frente = frente.siguiente") + "]\n"
-                + "    B4 --> B5{" + Mermaid.etiqueta("¿frente == null?") + "}\n"
+                + "    B4 --> B5{" + Mermaid.etiqueta("frente == null?") + "}\n"
                 + "    B5 -->|Si| B6[fin = null]\n"
                 + "    B5 -->|No| B7[tamanio--]\n    B6 --> B7\n"
                 + "    B7 --> B8[retornar dato]\n"
@@ -87,7 +87,7 @@ public class GeneradorFlujograma {
                 + "    A4 --> A5[cantidad++]\n"
                 + "    end\n"
                 + "    subgraph DESAPILAR\n"
-                + "    B1([desapilar]) --> B2{" + Mermaid.etiqueta("¿cima == null?") + "}\n"
+                + "    B1([desapilar]) --> B2{" + Mermaid.etiqueta("cima == null?") + "}\n"
                 + "    B2 -->|Si| B3[retornar null]\n"
                 + "    B2 -->|No| B4[" + Mermaid.etiqueta("dato = cima.dato") + "]\n"
                 + "    B4 --> B5[" + Mermaid.etiqueta("cima = cima.siguiente") + "]\n"
@@ -103,19 +103,19 @@ public class GeneradorFlujograma {
         String m = "flowchart TD\n"
                 + "    subgraph INSERTAR_AL_FINAL\n"
                 + "    A1([insertarFinal dato]) --> A2[Crear nodo nuevo]\n"
-                + "    A2 --> A3{" + Mermaid.etiqueta("¿cabeza == null?") + "}\n"
+                + "    A2 --> A3{" + Mermaid.etiqueta("cabeza == null?") + "}\n"
                 + "    A3 -->|Si| A4[cabeza = nuevo]\n"
                 + "    A3 -->|No| A5[" + Mermaid.etiqueta("ultimo.siguiente = nuevo") + "]\n"
                 + "    A4 --> A6[ultimo = nuevo; tamanio++]\n    A5 --> A6\n"
                 + "    end\n"
                 + "    subgraph ELIMINAR\n"
                 + "    B1([eliminar dato]) --> B2[anterior = null; actual = cabeza]\n"
-                + "    B2 --> B3{" + Mermaid.etiqueta("¿actual != null y actual.dato != dato?") + "}\n"
+                + "    B2 --> B3{" + Mermaid.etiqueta("actual != null y actual.dato != dato?") + "}\n"
                 + "    B3 -->|Si| B4[anterior = actual; actual = actual.siguiente]\n"
                 + "    B4 --> B3\n"
-                + "    B3 -->|No| B5{" + Mermaid.etiqueta("¿actual == null?") + "}\n"
+                + "    B3 -->|No| B5{" + Mermaid.etiqueta("actual == null?") + "}\n"
                 + "    B5 -->|Si| B6[retornar false]\n"
-                + "    B5 -->|No| B7{" + Mermaid.etiqueta("¿anterior == null?") + "}\n"
+                + "    B5 -->|No| B7{" + Mermaid.etiqueta("anterior == null?") + "}\n"
                 + "    B7 -->|Si: era la cabeza| B8[cabeza = actual.siguiente]\n"
                 + "    B7 -->|No| B9[" + Mermaid.etiqueta("anterior.siguiente = actual.siguiente") + "]\n"
                 + "    B8 --> B10[si actual era el ultimo: ultimo = anterior]\n    B9 --> B10\n"
@@ -134,11 +134,11 @@ public class GeneradorFlujograma {
         StringBuilder m = new StringBuilder("flowchart TD\n");
         m.append("    subgraph ALGORITMO_DE_BUSQUEDA\n");
         m.append("    A1([buscar clave]) --> A2[actual = raiz]\n");
-        m.append("    A2 --> A3{").append(Mermaid.etiqueta("¿actual == null?")).append("}\n");
+        m.append("    A2 --> A3{").append(Mermaid.etiqueta("actual == null?")).append("}\n");
         m.append("    A3 -->|Si| A4[No encontrado]\n");
-        m.append("    A3 -->|No| A5{").append(Mermaid.etiqueta("¿clave == actual.clave?")).append("}\n");
+        m.append("    A3 -->|No| A5{").append(Mermaid.etiqueta("clave == actual.clave?")).append("}\n");
         m.append("    A5 -->|Si| A6[Encontrado]\n");
-        m.append("    A5 -->|No| A7{").append(Mermaid.etiqueta("¿clave < actual.clave?")).append("}\n");
+        m.append("    A5 -->|No| A7{").append(Mermaid.etiqueta("clave < actual.clave?")).append("}\n");
         m.append("    A7 -->|Si| A8[actual = izquierdo]\n");
         m.append("    A7 -->|No| A9[actual = derecho]\n");
         m.append("    A8 --> A3\n    A9 --> A3\n");
@@ -183,6 +183,11 @@ public class GeneradorFlujograma {
 
     /** Representación visual del grafo; si se pasa un ciclo, sus aristas se resaltan. */
     public static <T> Diagrama grafo(Grafo<T> grafo, ListaEnlazada<T> ciclo) {
+        return grafo(grafo, ciclo, "grafo");
+    }
+
+    /** Igual que el anterior, pero guardando con otro nombre de archivo (ej. el grafo de prueba con ciclo). */
+    public static <T> Diagrama grafo(Grafo<T> grafo, ListaEnlazada<T> ciclo, String nombreArchivo) {
         StringBuilder m = new StringBuilder("flowchart LR\n");
         int numeroArista = 0;
         StringBuilder estiloCiclo = new StringBuilder();
@@ -201,7 +206,7 @@ public class GeneradorFlujograma {
         String detalle = grafo.cantidadVertices() + " asignaturas y " + grafo.cantidadAristas()
                 + " prerrequisitos. Cada flecha A --> B significa que A es prerrequisito de B."
                 + (ciclo != null && !ciclo.estaVacia() ? " En rojo, la dependencia circular encontrada." : "");
-        return new Diagrama("grafo", "Grafo de prerrequisitos", detalle, m.toString(), true);
+        return new Diagrama(nombreArchivo, "Grafo de prerrequisitos", detalle, m.toString(), true);
     }
 
     private static <T> boolean esAristaDeCiclo(ListaEnlazada<T> ciclo, T origen, T destino) {
@@ -220,7 +225,7 @@ public class GeneradorFlujograma {
         String algoritmo = "flowchart TD\n"
                 + "    subgraph ALGORITMO_BFS\n"
                 + "    A1([Inicio]) --> A2[Marcar y encolar el vertice inicial]\n"
-                + "    A2 --> A3{" + Mermaid.etiqueta("¿Cola vacia?") + "}\n"
+                + "    A2 --> A3{" + Mermaid.etiqueta("Cola vacia?") + "}\n"
                 + "    A3 -->|Si| A4([Fin])\n"
                 + "    A3 -->|No| A5[Desencolar y visitar]\n"
                 + "    A5 --> A6[" + Mermaid.etiqueta("Recorrer su lista de adyacencia") + "]\n"
@@ -237,10 +242,10 @@ public class GeneradorFlujograma {
         String algoritmo = "flowchart TD\n"
                 + "    subgraph ALGORITMO_DFS\n"
                 + "    A1([Inicio]) --> A2[Apilar el vertice inicial]\n"
-                + "    A2 --> A3{" + Mermaid.etiqueta("¿Pila vacia?") + "}\n"
+                + "    A2 --> A3{" + Mermaid.etiqueta("Pila vacia?") + "}\n"
                 + "    A3 -->|Si| A4([Fin])\n"
                 + "    A3 -->|No| A5[Desapilar]\n"
-                + "    A5 --> A6{" + Mermaid.etiqueta("¿Ya visitado?") + "}\n"
+                + "    A5 --> A6{" + Mermaid.etiqueta("Ya visitado?") + "}\n"
                 + "    A6 -->|Si| A3\n"
                 + "    A6 -->|No| A7[Marcar y visitar]\n"
                 + "    A7 --> A8[" + Mermaid.etiqueta("Apilar los vecinos no visitados") + "]\n"
