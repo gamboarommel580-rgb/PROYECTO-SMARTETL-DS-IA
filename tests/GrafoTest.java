@@ -42,6 +42,33 @@ public class GrafoTest {
         cadena.agregarArista(3000, 0);
         comprobar(DFS.detectarCiclo(cadena).tamanio() == 3002, "ciclo de 3001 vertices");
 
+        // Casos borde: origen o destino inexistentes, origen igual a destino y vertices sin aristas
+        comprobar(BFS.recorrer(grafo, "XX999").getOrden().estaVacia()
+                && BFS.recorrer(grafo, "XX999").getTraza().getCabeza().dato.contains("no existe"), "BFS con origen inexistente");
+        comprobar(DFS.recorrer(grafo, "XX999").getOrden().estaVacia(), "DFS con origen inexistente");
+        comprobar(BFS.ruta(grafo, "XX999", "IS401").estaVacia() && BFS.ruta(grafo, "IS101", "XX999").estaVacia(),
+                "ruta con un extremo inexistente");
+        comprobar(texto(BFS.ruta(grafo, "ED201", "ED201")).equals("ED201"), "ruta de un vertice a si mismo");
+        comprobar(BFS.alcanzables(grafo, "IS401").estaVacia() && grafo.sucesores("IS401").estaVacia(),
+                "vertice final sin dependientes");
+        comprobar(grafo.predecesores("XX999").estaVacia() && grafo.sucesores("XX999").estaVacia(),
+                "vecinos de un vertice inexistente");
+        comprobar(!grafo.agregarArista("IS101", "IS102") && grafo.cantidadAristas() == 8, "arista repetida no se suma");
+        comprobar(texto(BFS.ruta(grafo, "IS101", "IS401")).equals(texto(BFS.ruta(grafo, "IS101", "IS401"))),
+                "las marcas se reinician entre recorridos");
+
+        Grafo<String> vacio = new Grafo<>();
+        comprobar(vacio.estaVacio() && vacio.conexiones().isEmpty() && DFS.detectarCiclo(vacio).estaVacia()
+                && BFS.recorrer(vacio, "A").getOrden().estaVacia(), "grafo vacio");
+
+        Grafo<String> aislado = new Grafo<>();
+        aislado.agregarVertice("A");
+        comprobar(texto(BFS.recorrer(aislado, "A").getOrden()).equals("A")
+                && texto(DFS.recorrer(aislado, "A").getOrden()).equals("A")
+                && BFS.alcanzables(aislado, "A").estaVacia(), "vertice aislado");
+        aislado.agregarArista("A", "A");
+        comprobar(texto(DFS.detectarCiclo(aislado)).equals("A A"), "ciclo de un vertice a si mismo");
+
         System.out.println("OK: grafo, BFS, DFS, rutas y deteccion de ciclos");
     }
 
