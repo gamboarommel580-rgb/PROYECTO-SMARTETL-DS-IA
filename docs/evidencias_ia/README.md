@@ -4,7 +4,7 @@ La guía pide conservar los prompts, las respuestas y los ajustes que hicimos. C
 
 ## Cómo generar la evidencia con la API
 
-1. Copiar `.env.example` como `.env` y poner la clave en `ANTHROPIC_API_KEY=`.
+1. Copiar `.env.example` como `.env` y poner la clave en `ANTHROPIC_API_KEY=`, o configurar un proveedor compatible con OpenAI (`IA_PROVEEDOR=openai`, `IA_URL`, `IA_MODELO` e `IA_CLAVE`).
 2. Ejecutar el programa, correr el ETL y usar las opciones 26, 27, 28, 29 y 30.
 3. Ejecutar la opción 33 para copiar las evidencias aquí y hacer commit.
 

@@ -79,13 +79,26 @@ La versión de `web/estatica/` es otra, solo JavaScript (sin servidor Java), pen
 
 ### IA con API
 
-Sin configurar nada, la IA funciona en modo local: las explicaciones se calculan con la estructura real (altura del árbol, asignatura más crítica, porcentaje de errores, etc.). Para usar el modelo generativo, se crea un archivo `.env` en la raíz con:
+Sin configurar nada, la IA funciona en modo local: las explicaciones se calculan con la estructura real (altura del árbol, asignatura más crítica, porcentaje de errores, etc.). Para usar un modelo generativo se copia `.env.example` como `.env` en la raíz y se elige uno de los dos proveedores.
+
+**Anthropic** (el de siempre, se usa si no hay `IA_PROVEEDOR`):
 
 ```
 ANTHROPIC_API_KEY=su_clave
 ```
 
-El archivo `.env` está en `.gitignore` y nunca se sube. Hay una plantilla en `.env.example`. Si no hay internet, el programa vuelve solo al modo local, así la demostración no depende de la conexión. Cada consulta queda guardada en `output/ia/` con el prompt y la respuesta.
+**Cualquier API compatible con `chat/completions` de OpenAI**, como Groq, OpenRouter o Mistral:
+
+```
+IA_PROVEEDOR=openai
+IA_URL=https://api.groq.com/openai/v1
+IA_MODELO=llama-3.3-70b-versatile
+IA_CLAVE=su_clave
+```
+
+`IA_URL` puede ser la base (`.../v1`) o la ruta completa (`.../v1/chat/completions`). Para OpenRouter es `https://openrouter.ai/api/v1` y para Mistral `https://api.mistral.ai/v1`; el modelo se copia tal como lo muestra cada proveedor. Si falta alguna de las tres variables, el programa no cae en Anthropic: queda en modo local y dice cuál falta.
+
+La consola, la ventana, la web y el PDF muestran qué proveedor y qué modelo se están usando (por ejemplo `OpenAI compatible (api.groq.com) · llama-3.3-70b-versatile`). El archivo `.env` está en `.gitignore` y nunca se sube. Si no hay internet o la clave es rechazada, el programa vuelve solo al modo local, así la demostración no depende de la conexión. Cada consulta queda guardada en `output/ia/` con el prompt, la respuesta y el proveedor, nunca con la clave.
 
 ## Estructura del proyecto
 
@@ -111,7 +124,7 @@ tests/          pruebas sin librerias externas
 
 ## Pruebas
 
-`java -cp bin PruebasTodas` ejecuta las nueve pruebas: ETL completo, casos borde del ETL y de la lista, BST (los tres casos de eliminación y el árbol degenerado), ordenamientos y búsqueda binaria, grafo (BFS, DFS, ruta, ciclo y casos borde), la capa de IA (que los 8 diagramas existan, que cada prompt tenga rol, contexto, restricciones, formato y ejemplo, y que no lleve IDs ni nombres) y una prueba con 50 000 estudiantes ficticios que debe terminar en menos de 15 segundos. La octava genera el PDF y hace una prueba rápida del servidor web. La novena (`WebApiTest`) levanta el servidor en un puerto libre y corre 168 casos con `HttpClient` del JDK: cada endpoint, parámetros vacíos o inválidos, IDs inexistentes, inserción y eliminación, el dataset masivo, POST sin la cabecera `X-SmartETL`, rutas que intentan salir de `web/` y el PDF. Todo tarda unos 30 segundos. También corren solas en GitHub Actions con cada push y Pull Request.
+`java -cp bin PruebasTodas` ejecuta las diez pruebas: ETL completo, casos borde del ETL y de la lista, BST (los tres casos de eliminación y el árbol degenerado), ordenamientos y búsqueda binaria, grafo (BFS, DFS, ruta, ciclo y casos borde), la capa de IA (que los 8 diagramas existan, que cada prompt tenga rol, contexto, restricciones, formato y ejemplo, y que no lleve IDs ni nombres), los proveedores de IA (`ProveedorIATest`, que lee la configuración como el texto de un `.env` y usa un servidor falso compatible con OpenAI en `127.0.0.1`, así que no necesita internet ni claves reales) y una prueba con 50 000 estudiantes ficticios que debe terminar en menos de 15 segundos. Después, `WebPdfTest` genera el PDF y hace una prueba rápida del servidor web, y `WebApiTest` levanta el servidor en un puerto libre y corre 168 casos con `HttpClient` del JDK: cada endpoint, parámetros vacíos o inválidos, IDs inexistentes, inserción y eliminación, el dataset masivo, POST sin la cabecera `X-SmartETL`, rutas que intentan salir de `web/` y el PDF. Todo tarda unos 30 segundos. También corren solas en GitHub Actions con cada push y Pull Request.
 
 ## Reglas que seguimos
 

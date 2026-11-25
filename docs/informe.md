@@ -112,7 +112,7 @@ La IA va después de los algoritmos y no los reemplaza. El programa registra lo 
 
 - `GeneradorFlujograma` arma los 7 flujogramas mínimos en Mermaid más el dibujo del grafo. Los de ETL, BST, BFS, DFS y el grafo son dinámicos: cambian con los datos de cada ejecución.
 - `GeneradorPrompt` arma los prompts con el estado real de cada estructura. En el árbol, los IDs se reemplazan por alias (E01, E02...) que respetan su orden, así la IA ve la forma del árbol sin recibir ningún identificador. Del grafo se envían códigos de asignatura y de los errores solo los conteos.
-- `AnalizadorIA` envía el prompt a la API de Anthropic si hay una clave en `.env`. Si no hay clave o no hay internet, genera la explicación en modo local con los mismos datos. Cada consulta se guarda en `output/ia/` como evidencia.
+- `AnalizadorIA` envía el prompt a la API de Anthropic si hay una clave en `.env`, o a una API compatible con `chat/completions` de OpenAI (Groq, OpenRouter, Mistral) si se configura `IA_PROVEEDOR=openai` con `IA_URL`, `IA_MODELO` e `IA_CLAVE`. Si no hay clave o no hay internet, genera la explicación en modo local con los mismos datos. Cada consulta se guarda en `output/ia/` como evidencia.
 
 Los diagramas se validaron con el parser de Mermaid y se pueden ver en GitHub, en VS Code (Ctrl+Shift+V) o en el navegador desde la interfaz.
 
