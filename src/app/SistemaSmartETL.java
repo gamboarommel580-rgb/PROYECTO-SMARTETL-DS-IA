@@ -202,10 +202,19 @@ public class SistemaSmartETL {
         return texto.append("null\nTotal de nodos: ").append(transformacion.getEstudiantes().tamanio()).append('\n').toString();
     }
 
-    /** Compara busqueda secuencial, binaria y por BST para el mismo ID. */
-    public String buscar(String id) {
+    /** Cuantas comparaciones hizo cada metodo de busqueda para el mismo ID. */
+    public static class ComparacionBusqueda {
+        public Estudiante encontrado;
+        public int secuencial;
+        public int binaria;
+        public int arbol;
+        public ListaEnlazada<String> camino = new ListaEnlazada<>();
+    }
+
+    /** Busca el ID con los tres metodos (lista enlazada, lista ordenada y BST); null si no hay ETL. */
+    public ComparacionBusqueda compararBusqueda(String id) {
         if (!etlListo()) {
-            return mensajeSinEtl();
+            return null;
         }
         ListaEnlazada<Estudiante> lista = transformacion.getEstudiantes();
         ResultadoBusqueda<Estudiante> secuencial = Busqueda.secuencial(lista, id, Estudiante::getId);
@@ -217,43 +226,75 @@ public class SistemaSmartETL {
         ResultadoBusqueda<Estudiante> binaria = Busqueda.binaria(ordenadaPorId, id, Estudiante::getId);
 
         ArbolBST<String, Estudiante> indice = getArbol();
-        Estudiante enArbol = indice.buscar(id);
+        ComparacionBusqueda r = new ComparacionBusqueda();
+        r.encontrado = indice.buscar(id);
+        r.arbol = indice.getUltimasComparaciones();
+        r.camino = indice.caminoDeBusqueda(id);
+        r.secuencial = secuencial.getComparaciones();
+        r.binaria = binaria.getComparaciones();
+        return r;
+    }
 
+    /** Compara busqueda secuencial, binaria y por BST para el mismo ID. */
+    public String buscar(String id) {
+        ComparacionBusqueda r = compararBusqueda(id);
+        if (r == null) {
+            return mensajeSinEtl();
+        }
         StringBuilder texto = new StringBuilder();
-        texto.append(secuencial.fueEncontrado()
-                ? "Encontrado: " + secuencial.getEncontrado() + "\n"
+        texto.append(r.encontrado != null
+                ? "Encontrado: " + r.encontrado + "\n"
                 : "No existe un estudiante valido con ID " + id + "\n");
         texto.append("Comparaciones necesarias:\n");
-        texto.append("  Secuencial en la lista enlazada: ").append(secuencial.getComparaciones()).append('\n');
-        texto.append("  Binaria en la lista ordenada:    ").append(binaria.getComparaciones()).append('\n');
-        texto.append("  En el arbol BST:                 ").append(indice.getUltimasComparaciones())
-                .append(enArbol != null ? "  (camino: " + unir(indice.caminoDeBusqueda(id), " -> ") + ")"
-                        : "  (no encontrado)")
+        texto.append("  Secuencial en la lista enlazada: ").append(r.secuencial).append('\n');
+        texto.append("  Binaria en la lista ordenada:    ").append(r.binaria).append('\n');
+        texto.append("  En el arbol BST:                 ").append(r.arbol)
+                .append(r.encontrado != null ? "  (camino: " + unir(r.camino, " -> ") + ")" : "  (no encontrado)")
                 .append('\n');
         return texto.toString();
     }
 
-    /** Ordena una copia de los estudiantes con el algoritmo y criterio elegidos. */
-    public String ordenar(int algoritmo, int criterio) {
+    /** Copia ordenada de los estudiantes con sus estadisticas; si no se puede, deja el motivo en error. */
+    public static class ResultadoOrden {
+        public String error;
+        public ListaSecuencial<Estudiante> datos;
+        public Ordenamiento.Estadisticas estadisticas;
+    }
+
+    public ResultadoOrden ordenarDatos(int algoritmo, int criterio) {
+        ResultadoOrden r = new ResultadoOrden();
         if (!etlListo()) {
-            return mensajeSinEtl();
+            r.error = mensajeSinEtl();
+            return r;
         }
         if (algoritmo < 1 || algoritmo > 4 || criterio < 1 || criterio > 3) {
-            return "Opcion no valida: el algoritmo va de 1 a 4 y el criterio de 1 a 3.\n";
+            r.error = "Opcion no valida: el algoritmo va de 1 a 4 y el criterio de 1 a 3.\n";
+            return r;
         }
         int cantidad = transformacion.getEstudiantes().tamanio();
         if (algoritmo <= 3 && cantidad > LIMITE_CUADRATICO) {
-            return "Hay " + cantidad + " estudiantes. Bubble, Insertion y Selection son O(n^2) y tardarian\n"
+            r.error = "Hay " + cantidad + " estudiantes. Bubble, Insertion y Selection son O(n^2) y tardarian\n"
                     + "varios minutos; use Merge Sort (opcion 4), que es O(n log n).\n";
+            return r;
         }
-        ListaSecuencial<Estudiante> copia = transformacion.getEstudiantes().aListaSecuencial();
+        r.datos = transformacion.getEstudiantes().aListaSecuencial();
         Comparator<Estudiante> comparador = CriteriosOrden.segunOpcion(criterio);
-        Ordenamiento.Estadisticas estadisticas = switch (algoritmo) {
-            case 2 -> Ordenamiento.insercion(copia, comparador);
-            case 3 -> Ordenamiento.seleccion(copia, comparador);
-            case 4 -> Ordenamiento.mezcla(copia, comparador);
-            default -> Ordenamiento.burbuja(copia, comparador);
+        r.estadisticas = switch (algoritmo) {
+            case 2 -> Ordenamiento.insercion(r.datos, comparador);
+            case 3 -> Ordenamiento.seleccion(r.datos, comparador);
+            case 4 -> Ordenamiento.mezcla(r.datos, comparador);
+            default -> Ordenamiento.burbuja(r.datos, comparador);
         };
+        return r;
+    }
+
+    /** Ordena una copia de los estudiantes con el algoritmo y criterio elegidos. */
+    public String ordenar(int algoritmo, int criterio) {
+        ResultadoOrden r = ordenarDatos(algoritmo, criterio);
+        if (r.error != null) {
+            return r.error;
+        }
+        ListaSecuencial<Estudiante> copia = r.datos;
         StringBuilder texto = new StringBuilder("Ordenado por " + CriteriosOrden.nombre(criterio) + ":\n");
         for (int i = 0; i < copia.tamanio() && i < MAX_FILAS; i++) {
             texto.append(String.format("%3d. %s%n", i + 1, copia.obtener(i)));
@@ -261,7 +302,7 @@ public class SistemaSmartETL {
         if (copia.tamanio() > MAX_FILAS) {
             texto.append("     ... (").append(copia.tamanio() - MAX_FILAS).append(" mas)\n");
         }
-        return texto.append(estadisticas).append('\n').toString();
+        return texto.append(r.estadisticas).append('\n').toString();
     }
 
     /** Tabla comparativa con 100, 1000 y 5000 registros. */
