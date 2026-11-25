@@ -156,9 +156,13 @@ async function ordenar() {
   if (necesitaEtl(r)) return;
   if (!r.ok) { sal.innerHTML = `<div class="caja mal">${esc(r.error)}</div>`; return; }
   const s = r.estadisticas;
-  const filas = r.filas.map(f => `<tr><td>${esc(f.id)}</td><td>${esc(f.apellidos)} ${esc(f.nombres)}</td><td class="num">${esc(f.promedio)}</td></tr>`).join("");
+  const asig = r.tipo === "asignaturas";
+  const filas = r.filas.map(f => asig
+    ? `<tr><td>${esc(f.codigo)}</td><td>${esc(f.nombre)}</td><td class="num">${esc(f.nivel)}</td></tr>`
+    : `<tr><td>${esc(f.id)}</td><td>${esc(f.apellidos)} ${esc(f.nombres)}</td><td class="num">${esc(f.promedio)}</td></tr>`).join("");
+  const cabecera = asig ? "<th>Código</th><th>Asignatura</th><th>Nivel</th>" : "<th>ID</th><th>Estudiante</th><th>Prom.</th>";
   sal.innerHTML = `<div class="rejilla kpis" style="margin:10px 0">${kpi("Comparaciones", fmt(s.comparaciones)) + kpi("Movimientos", fmt(s.movimientos)) + kpi("Tiempo", fmtMs(s.ms), s.algoritmo)}</div>
-    <p class="suave">Primeros 10 de ${fmt(s.elementos)}:</p><div class="tabla-marco"><table><thead><tr><th>ID</th><th>Estudiante</th><th>Prom.</th></tr></thead><tbody>${filas}</tbody></table></div>`;
+    <p class="suave">Primeros 10 de ${fmt(s.elementos)}:</p><div class="tabla-marco"><table><thead><tr>${cabecera}</tr></thead><tbody>${filas}</tbody></table></div>`;
 }
 
 async function comparar() {

@@ -5,7 +5,7 @@ import algoritmos.Ordenamiento;
 import estructuras.ListaSecuencial;
 import model.Estudiante;
 
-/** Comprueba que los tres ordenamientos y las busquedas den resultados correctos. */
+/** Comprueba que los cuatro ordenamientos y las busquedas den resultados correctos. */
 public class OrdenamientoBusquedaTest {
     public static void main(String[] args) {
         ListaSecuencial<Estudiante> base = ComparacionAlgoritmos.generarEstudiantes(300, 7).aListaSecuencial();
@@ -35,6 +35,19 @@ public class OrdenamientoBusquedaTest {
         comprobar(Busqueda.binaria(a, idBuscado, Estudiante::getId).fueEncontrado(), "binaria encuentra");
         comprobar(Busqueda.binaria(a, idBuscado, Estudiante::getId).getComparaciones() <= 9, "binaria O(log n)");
         comprobar(!Busqueda.binaria(a, "9999999999X", Estudiante::getId).fueEncontrado(), "binaria no encuentra");
+
+        // Asignaturas por codigo con los cuatro algoritmos (criterio 4 del menu)
+        app.SistemaSmartETL sistema = new app.SistemaSmartETL();
+        comprobar(sistema.ordenarAsignaturas(1).error != null, "sin ETL no se ordena");
+        sistema.ejecutarEtlCompleto();
+        for (int alg = 1; alg <= 4; alg++) {
+            app.SistemaSmartETL.ResultadoOrden<model.Asignatura> r = sistema.ordenarAsignaturas(alg);
+            comprobar(r.error == null && r.datos.tamanio() == 8
+                    && Busqueda.estaOrdenada(r.datos, CriteriosOrden.POR_CODIGO_ASIGNATURA)
+                    && r.datos.obtener(0).getCodigo().equals("AL301"), "asignaturas por codigo, algoritmo " + alg);
+        }
+        comprobar(sistema.ordenar(4, 4).startsWith("Ordenado por codigo de asignatura"), "menu con criterio 4");
+        comprobar(sistema.ordenar(4, 5).startsWith("Opcion no valida"), "criterio fuera de rango");
 
         System.out.println("OK: Bubble, Insertion, Selection y Merge ordenan; busqueda binaria correcta");
     }

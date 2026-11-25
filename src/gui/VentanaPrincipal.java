@@ -274,7 +274,7 @@ public class VentanaPrincipal extends JFrame {
         });
 
         JComboBox<String> cmbAlgoritmo = new JComboBox<>(new String[]{"Bubble Sort", "Insertion Sort", "Selection Sort", "Merge Sort"});
-        JComboBox<String> cmbCriterio = new JComboBox<>(new String[]{"ID", "Apellido", "Promedio"});
+        JComboBox<String> cmbCriterio = new JComboBox<>(new String[]{"ID", "Apellido", "Promedio", "Codigo de asignatura"});
         JButton btnOrdenar = Tema.boton("Ordenar");
         btnOrdenar.addActionListener(e -> {
             if (verificarEtl()) {

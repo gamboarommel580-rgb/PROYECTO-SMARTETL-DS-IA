@@ -240,7 +240,7 @@ public class Main {
             System.out.print(sistema.compararAlgoritmos());
             return;
         }
-        int criterio = leerEntero("Criterio: 1) ID  2) Apellido  3) Promedio: ");
+        int criterio = leerEntero("Criterio: 1) ID  2) Apellido  3) Promedio  4) Codigo de asignatura: ");
         System.out.print(sistema.ordenar(algoritmo, criterio));
     }
 

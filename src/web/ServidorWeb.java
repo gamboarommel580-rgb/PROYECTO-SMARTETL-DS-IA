@@ -2,6 +2,7 @@ package web;
 
 import algoritmos.BFS;
 import algoritmos.ComparacionAlgoritmos;
+import algoritmos.CriteriosOrden;
 import algoritmos.DFS;
 import algoritmos.ResultadoRecorrido;
 import app.DiagramasProyecto;
@@ -402,17 +403,25 @@ public class ServidorWeb {
     }
 
     private String ordenar(int algoritmo, int criterio, int cantidad) {
-        SistemaSmartETL.ResultadoOrden r = sistema.ordenarDatos(algoritmo, criterio);
+        boolean asignaturas = criterio == CriteriosOrden.OPCION_CODIGO_ASIGNATURA;
+        SistemaSmartETL.ResultadoOrden<?> r = asignaturas ? sistema.ordenarAsignaturas(algoritmo)
+                : sistema.ordenarDatos(algoritmo, criterio);
         if (r.error != null) {
             return new JsonSalida().objeto().campo("ok", false).campo("error", r.error.trim()).finObjeto().toString();
         }
-        JsonSalida j = new JsonSalida().objeto().campo("ok", true);
+        JsonSalida j = new JsonSalida().objeto().campo("ok", true).campo("tipo", asignaturas ? "asignaturas" : "estudiantes");
         j.objeto("estadisticas").campo("algoritmo", r.estadisticas.algoritmo).campo("elementos", r.estadisticas.elementos)
                 .campo("comparaciones", r.estadisticas.comparaciones).campo("movimientos", r.estadisticas.movimientos)
                 .campo("ms", r.estadisticas.milisegundos).finObjeto();
         j.lista("filas");
         for (int i = 0; i < r.datos.tamanio() && i < Math.min(cantidad, 50); i++) {
-            filaEstudiante(j, r.datos.obtener(i));
+            Object fila = r.datos.obtener(i);
+            if (fila instanceof Asignatura a) {
+                j.objeto().campo("codigo", a.getCodigo()).campo("nombre", a.getNombre())
+                        .campo("nivel", a.getNivel()).campo("creditos", a.getCreditos()).finObjeto();
+            } else {
+                filaEstudiante(j, (Estudiante) fila);
+            }
         }
         return j.finLista().finObjeto().toString();
     }
