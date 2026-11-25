@@ -96,6 +96,27 @@ public class ETLCasosBordeTest {
         comprobar(t7.getEstudiantes().tamanio() == 2 && t7.getErrores().cima().getMotivo().equals("RANGO_PROMEDIO"),
                 "9 y 9.75 validos; -1 fuera de rango");
 
+        // 9. Matricula o prerrequisito con un campo vacio: CAMPO_OBLIGATORIO, no referencia inconsistente
+        Cola<String[]> matriculas = new Cola<>();
+        matriculas.encolar(new String[]{"0000000001", "", "2026A", "ACTIVA"});
+        matriculas.encolar(new String[]{"", "IS101", "2026A", "ACTIVA"});
+        matriculas.encolar(new String[]{"0000000001", "IS101", "2026A", " "});
+        matriculas.encolar(new String[]{"0000000099", "IS101", "2026A", "ACTIVA"});
+        Cola<String[]> relaciones = new Cola<>();
+        relaciones.encolar(new String[]{"IS101", ""});
+        etl.Transform t8 = new etl.Transform();
+        t8.estudiantes(etl.Extract.leerCSV("data/estudiantes.csv"));
+        t8.asignaturas(etl.Extract.leerCSV("data/asignaturas.csv"));
+        int erroresBase = t8.getErrores().tamanio();
+        t8.matriculas(matriculas);
+        t8.prerequisitos(relaciones);
+        String[] esperados = {"CAMPO_OBLIGATORIO", "REFERENCIA_INCONSISTENTE", "CAMPO_OBLIGATORIO",
+            "CAMPO_OBLIGATORIO", "CAMPO_OBLIGATORIO"};
+        comprobar(t8.getErrores().tamanio() == erroresBase + 5, "cinco errores nuevos");
+        for (String motivo : esperados) {
+            comprobar(t8.getErrores().desapilar().getMotivo().equals(motivo), "motivo " + motivo);
+        }
+
         System.out.println("OK: casos borde del ETL y de la lista enlazada");
     }
 

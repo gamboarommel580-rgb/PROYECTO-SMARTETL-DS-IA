@@ -259,6 +259,11 @@ public class Transform {
             String periodo = normalizar(campos[2]).toUpperCase();
             String estado = normalizar(campos[3]).toUpperCase();
 
+            if (idEstudiante.isEmpty() || codigoAsignatura.isEmpty() || periodo.isEmpty() || estado.isEmpty()) {
+                registrarError(ARCHIVO_MATRICULAS, idEstudiante.isEmpty() ? "?" : idEstudiante,
+                        "CAMPO_OBLIGATORIO", "Campo vacio");
+                continue;
+            }
             if (!existeEstudiante(idEstudiante) || !existeAsignatura(codigoAsignatura)) {
                 registrarError(ARCHIVO_MATRICULAS, idEstudiante, "REFERENCIA_INCONSISTENTE",
                         "Estudiante o asignatura inexistente");
@@ -300,6 +305,10 @@ public class Transform {
             String origen = normalizar(campos[0]).toUpperCase();
             String dependiente = normalizar(campos[1]).toUpperCase();
 
+            if (origen.isEmpty() || dependiente.isEmpty()) {
+                registrarError(ARCHIVO_PRERREQUISITOS, origen.isEmpty() ? "?" : origen, "CAMPO_OBLIGATORIO", "Campo vacio");
+                continue;
+            }
             if (!existeAsignatura(origen) || !existeAsignatura(dependiente)) {
                 registrarError(ARCHIVO_PRERREQUISITOS, origen, "REFERENCIA_INCONSISTENTE",
                         "Asignatura inexistente");
