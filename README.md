@@ -111,7 +111,7 @@ tests/          pruebas sin librerias externas
 
 ## Pruebas
 
-`java -cp bin PruebasTodas` ejecuta las ocho pruebas: ETL completo, casos borde del ETL y de la lista, BST (los tres casos de eliminación y el árbol degenerado), ordenamientos y búsqueda binaria, grafo (BFS, DFS, ruta y ciclo), la capa de IA (que los 8 diagramas existan y que los prompts no lleven IDs ni nombres) y una prueba con 50 000 estudiantes ficticios que debe terminar en menos de 15 segundos. La octava genera el PDF y levanta el servidor web local para comprobar la API. También corren solas en GitHub Actions con cada push y Pull Request.
+`java -cp bin PruebasTodas` ejecuta las nueve pruebas: ETL completo, casos borde del ETL y de la lista, BST (los tres casos de eliminación y el árbol degenerado), ordenamientos y búsqueda binaria, grafo (BFS, DFS, ruta, ciclo y casos borde), la capa de IA (que los 8 diagramas existan, que cada prompt tenga rol, contexto, restricciones, formato y ejemplo, y que no lleve IDs ni nombres) y una prueba con 50 000 estudiantes ficticios que debe terminar en menos de 15 segundos. La octava genera el PDF y hace una prueba rápida del servidor web. La novena (`WebApiTest`) levanta el servidor en un puerto libre y corre 168 casos con `HttpClient` del JDK: cada endpoint, parámetros vacíos o inválidos, IDs inexistentes, inserción y eliminación, el dataset masivo, POST sin la cabecera `X-SmartETL`, rutas que intentan salir de `web/` y el PDF. Todo tarda unos 30 segundos. También corren solas en GitHub Actions con cada push y Pull Request.
 
 ## Reglas que seguimos
 
