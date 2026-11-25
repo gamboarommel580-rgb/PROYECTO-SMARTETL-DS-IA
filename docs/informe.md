@@ -140,12 +140,14 @@ Las pruebas están en `tests/` y no usan librerías externas. `PruebasTodas` las
 | Prueba | Qué comprueba |
 |---|---|
 | ETLIntegrationTest | 12 estudiantes válidos, 8 errores, Load conserva la pila y genera los archivos |
-| ETLCasosBordeTest | CSV con comas entre comillas al leer y al escribir, el bug de duplicados, promedio NaN, normalización de nombres y eliminación en la lista |
+| ETLCasosBordeTest | CSV con comas entre comillas al leer y al escribir, el bug de duplicados, columnas de más o de menos, promedios con formato raro (8.5f, 1e0, NaN), campos vacíos en matrículas y prerrequisitos, normalización de nombres y eliminación en la lista |
 | ArbolBSTTest | Recorridos, los tres casos de eliminación, camino de búsqueda y árboles degenerados de 3 000 y 50 000 nodos |
 | OrdenamientoBusquedaTest | Los cuatro ordenamientos con los cuatro criterios (incluido el código de asignatura), mejor caso de Bubble Sort, Merge Sort con 50 000 elementos y búsqueda binaria |
-| GrafoTest | Prerrequisitos directos, orden de BFS y DFS, ruta, sin ruta en sentido contrario, ciclo y una cadena de 3 000 vértices |
-| IATest | Que los 8 diagramas existan y usen datos reales, que los prompts no tengan IDs ni nombres y la lectura del JSON de la API |
+| GrafoTest | Prerrequisitos directos, orden de BFS y DFS, ruta, sin ruta en sentido contrario, ciclo, una cadena de 3 000 vértices, origen o destino inexistentes, grafo vacío y vértice aislado |
+| IATest | Que los 8 diagramas existan y usen datos reales, que cada prompt tenga rol, contexto, datos, tarea, restricciones, formato y ejemplo, que no lleve IDs, nombres ni promedios y que use la estructura concreta, y la lectura del JSON de la API |
 | DatosMasivosTest | Dígito verificador de la cédula y un ETL de 50 000 estudiantes ficticios en menos de 15 segundos |
+| WebPdfTest | Dibujo de flujogramas, el PDF único en output/ y una prueba rápida del servidor web |
+| WebApiTest | 168 casos contra el servidor web real: cada endpoint, parámetros vacíos o inválidos, IDs inexistentes, inserción y eliminación, modo masivo, POST sin la cabecera X-SmartETL, rutas fuera de web/, HEAD, peticiones simultáneas y el PDF |
 
 ## 10. Conclusiones
 
