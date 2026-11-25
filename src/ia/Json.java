@@ -45,6 +45,39 @@ public class Json {
         return resultado.toString();
     }
 
+    /**
+     * Respuesta del formato chat/completions de OpenAI (Groq, OpenRouter, Mistral):
+     * {"choices":[{"message":{"role":"assistant","content":"..."}}]}. Une los "content"
+     * de texto que hay dentro de "choices"; si alguno viene como lista de partes
+     * ([{"type":"text","text":"..."}]) toma sus "text".
+     */
+    public static String extraerContenidoChat(String json) {
+        int choices = json.indexOf("\"choices\"");
+        if (choices < 0) {
+            return "";
+        }
+        StringBuilder resultado = new StringBuilder();
+        String marca = "\"content\":";
+        int posicion = json.indexOf(marca, choices);
+        while (posicion >= 0) {
+            int i = posicion + marca.length();
+            while (i < json.length() && Character.isWhitespace(json.charAt(i))) {
+                i++;
+            }
+            if (i < json.length() && json.charAt(i) == '"') {
+                int[] fin = new int[1];
+                resultado.append(leerCadena(json, i + 1, fin));
+                i = fin[0];
+            } else if (i < json.length() && json.charAt(i) == '[') {
+                // lista de partes: no se corta en el primer ] porque el texto puede tenerlo (A[Inicio])
+                resultado.append(extraerTextos(json.substring(i)));
+                break;
+            }
+            posicion = json.indexOf(marca, i);
+        }
+        return resultado.toString();
+    }
+
     /** Lee una cadena JSON desde la posicion indicada hasta la comilla de cierre. */
     private static String leerCadena(String json, int desde, int[] fin) {
         StringBuilder texto = new StringBuilder();

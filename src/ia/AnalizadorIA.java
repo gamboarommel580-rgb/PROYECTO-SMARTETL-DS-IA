@@ -22,7 +22,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
 /**
- * Conecta el programa con un modelo de IA generativa (API de Anthropic).
+ * Conecta el programa con un modelo de IA generativa.
  *
  * Si hay una clave configurada, envia el prompt con el estado real de la estructura
  * y devuelve la respuesta del modelo. Si no hay clave o no hay internet, genera una
@@ -32,9 +32,10 @@ import java.time.format.DateTimeFormatter;
  * Cada consulta se guarda en output/ia/ (prompt, respuesta y origen) como evidencia,
  * tal como exige la guia del proyecto.
  *
- * Configuracion: variable de entorno ANTHROPIC_API_KEY o un archivo .env en la raiz
- * con la linea ANTHROPIC_API_KEY=... (el .env esta en .gitignore y nunca se sube).
- * El modelo se puede cambiar con SMARTETL_IA_MODELO.
+ * Configuracion (variables de entorno o archivo .env en la raiz, que nunca se sube):
+ *  - Por defecto, API de Anthropic con ANTHROPIC_API_KEY (modelo opcional en SMARTETL_IA_MODELO).
+ *  - Con IA_PROVEEDOR=openai, cualquier API compatible con chat/completions de OpenAI
+ *    (Groq, OpenRouter, Mistral...) con IA_URL, IA_MODELO e IA_CLAVE.
  */
 public class AnalizadorIA {
 
@@ -42,8 +43,15 @@ public class AnalizadorIA {
     private static final String URL_API = "https://api.anthropic.com/v1/messages";
     private static final String MODELO_POR_DEFECTO = "claude-haiku-5-5";
 
+    public static final String PROVEEDOR_ANTHROPIC = "anthropic";
+    public static final String PROVEEDOR_OPENAI = "openai";
+    private static final String RUTA_CHAT = "/chat/completions";
+
     /** Permite a las pruebas trabajar siempre sin red. */
     private static boolean soloLocal = false;
+
+    /** Contenido de un .env de prueba; si no es null reemplaza al entorno y al archivo .env. */
+    private static String configuracionDePrueba = null;
 
     /** Resultado de una consulta: el texto y de donde salio. */
     public static class Respuesta {
@@ -64,14 +72,94 @@ public class AnalizadorIA {
         soloLocal = valor;
     }
 
-    /** Indica si hay una clave disponible para usar la API. */
+    /** Las pruebas pasan el texto de un .env para no depender de la maquina; null vuelve a lo normal. */
+    public static void usarConfiguracionDePrueba(String contenidoEnv) {
+        configuracionDePrueba = contenidoEnv;
+    }
+
+    /** Proveedor elegido en IA_PROVEEDOR; si no esta, Anthropic como siempre. */
+    public static String proveedor() {
+        String valor = leerConfiguracion("IA_PROVEEDOR");
+        return valor == null ? PROVEEDOR_ANTHROPIC : valor.toLowerCase();
+    }
+
+    /** Indica si el proveedor elegido tiene todo lo necesario para llamar a la API. */
     public static boolean apiConfigurada() {
-        return !soloLocal && leerConfiguracion("ANTHROPIC_API_KEY") != null;
+        return !soloLocal && faltante() == null;
     }
 
     public static String modelo() {
+        if (proveedor().equals(PROVEEDOR_OPENAI)) {
+            String modelo = leerConfiguracion("IA_MODELO");
+            return modelo != null ? modelo : "";
+        }
         String modelo = leerConfiguracion("SMARTETL_IA_MODELO");
         return modelo != null ? modelo : MODELO_POR_DEFECTO;
+    }
+
+    /** Nombre del proveedor para mostrar: "Anthropic" o "OpenAI compatible (api.groq.com)". */
+    public static String nombreProveedor() {
+        return switch (proveedor()) {
+            case PROVEEDOR_ANTHROPIC -> "Anthropic";
+            case PROVEEDOR_OPENAI -> "OpenAI compatible (" + servidor(urlChat()) + ")";
+            default -> "desconocido (" + proveedor() + ")";
+        };
+    }
+
+    /**
+     * Texto que ve el usuario sobre la IA activa: "API Anthropic, modelo ..." o, en modo local,
+     * por que no se usa la API. Tambien es el origen que se guarda en cada evidencia.
+     */
+    public static String descripcion() {
+        if (soloLocal) {
+            return "Modo local (consultas a la API desactivadas)";
+        }
+        String falta = faltante();
+        if (falta != null) {
+            return "Modo local (" + falta + ")";
+        }
+        return "API " + nombreProveedor() + ", modelo " + modelo();
+    }
+
+    /** Que le falta a la configuracion del proveedor elegido, o null si esta completa. */
+    private static String faltante() {
+        switch (proveedor()) {
+            case PROVEEDOR_ANTHROPIC:
+                return leerConfiguracion("ANTHROPIC_API_KEY") == null ? "sin clave de API configurada" : null;
+            case PROVEEDOR_OPENAI:
+                StringBuilder falta = new StringBuilder();
+                String[] claves = {"IA_URL", "IA_MODELO", "IA_CLAVE"};
+                for (String clave : claves) {
+                    if (leerConfiguracion(clave) == null) {
+                        falta.append(falta.length() == 0 ? "" : ", ").append(clave);
+                    }
+                }
+                return falta.length() == 0 ? null : "IA_PROVEEDOR=openai, pero falta " + falta;
+            default:
+                return "proveedor desconocido en IA_PROVEEDOR: " + proveedor();
+        }
+    }
+
+    /** IA_URL completa: si se dio solo la base (https://.../v1) se agrega /chat/completions. */
+    private static String urlChat() {
+        String url = leerConfiguracion("IA_URL");
+        if (url == null) {
+            return "";
+        }
+        while (url.endsWith("/")) {
+            url = url.substring(0, url.length() - 1);
+        }
+        return url.endsWith(RUTA_CHAT) ? url : url + RUTA_CHAT;
+    }
+
+    /** Solo el nombre del servidor de una URL, para no mostrarla entera. */
+    private static String servidor(String url) {
+        try {
+            String host = URI.create(url).getHost();
+            return host != null ? host : url;
+        } catch (IllegalArgumentException e) {
+            return url;
+        }
     }
 
     // ------------------------------------------------------------------
@@ -116,38 +204,47 @@ public class AnalizadorIA {
         Respuesta respuesta;
         if (apiConfigurada()) {
             try {
-                respuesta = new Respuesta(llamarApi(prompt), "API Anthropic, modelo " + modelo());
+                respuesta = new Respuesta(llamarApi(prompt), descripcion());
             } catch (IOException | InterruptedException | RuntimeException e) {
                 respuesta = new Respuesta(respaldoLocal,
                         "Modo local (la API no respondio: " + e.getMessage() + ")");
             }
         } else {
-            respuesta = new Respuesta(respaldoLocal, "Modo local (sin clave de API configurada)");
+            respuesta = new Respuesta(respaldoLocal, descripcion());
         }
         guardarEvidencia(nombreEvidencia, prompt, respuesta);
         return respuesta;
     }
 
+    /**
+     * Envia el prompt al proveedor elegido. Los dos formatos piden lo mismo (modelo, limite de
+     * tokens y un mensaje del usuario); cambian la URL, la cabecera de la clave y donde viene
+     * el texto en la respuesta.
+     */
     private static String llamarApi(String prompt) throws IOException, InterruptedException {
+        boolean openai = proveedor().equals(PROVEEDOR_OPENAI);
         String cuerpo = "{\"model\":\"" + Json.escapar(modelo()) + "\",\"max_tokens\":900,"
                 + "\"messages\":[{\"role\":\"user\",\"content\":\"" + Json.escapar(prompt) + "\"}]}";
 
-        HttpRequest solicitud = HttpRequest.newBuilder(URI.create(URL_API))
+        HttpRequest.Builder solicitud = HttpRequest.newBuilder(URI.create(openai ? urlChat() : URL_API))
                 .timeout(Duration.ofSeconds(40))
                 .header("content-type", "application/json")
-                .header("x-api-key", leerConfiguracion("ANTHROPIC_API_KEY"))
-                .header("anthropic-version", "2023-06-01")
-                .POST(HttpRequest.BodyPublishers.ofString(cuerpo, StandardCharsets.UTF_8))
-                .build();
+                .POST(HttpRequest.BodyPublishers.ofString(cuerpo, StandardCharsets.UTF_8));
+        if (openai) {
+            solicitud.header("Authorization", "Bearer " + leerConfiguracion("IA_CLAVE"));
+        } else {
+            solicitud.header("x-api-key", leerConfiguracion("ANTHROPIC_API_KEY"))
+                    .header("anthropic-version", "2023-06-01");
+        }
 
         HttpClient cliente = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
-        HttpResponse<String> respuesta = cliente.send(solicitud,
+        HttpResponse<String> respuesta = cliente.send(solicitud.build(),
                 HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
 
         if (respuesta.statusCode() != 200) {
             throw new IOException("codigo HTTP " + respuesta.statusCode());
         }
-        String texto = Json.extraerTextos(respuesta.body());
+        String texto = openai ? Json.extraerContenidoChat(respuesta.body()) : Json.extraerTextos(respuesta.body());
         if (texto.isBlank()) {
             throw new IOException("respuesta vacia");
         }
@@ -194,6 +291,9 @@ public class AnalizadorIA {
 
     /** Lee primero la variable de entorno y luego el archivo .env de la raiz del proyecto. */
     private static String leerConfiguracion(String clave) {
+        if (configuracionDePrueba != null) {
+            return buscarEnEnv(configuracionDePrueba, clave);
+        }
         String valor = System.getenv(clave);
         if (valor != null && !valor.isBlank()) {
             return valor.trim();
@@ -201,15 +301,21 @@ public class AnalizadorIA {
         Path archivoEnv = Path.of(".env");
         if (Files.exists(archivoEnv)) {
             try {
-                for (String linea : Files.readAllLines(archivoEnv, StandardCharsets.UTF_8)) {
-                    String limpia = linea.trim();
-                    if (limpia.startsWith(clave + "=")) {
-                        String encontrado = limpia.substring(clave.length() + 1).trim().replace("\"", "");
-                        return encontrado.isEmpty() ? null : encontrado;
-                    }
-                }
+                return buscarEnEnv(Files.readString(archivoEnv, StandardCharsets.UTF_8), clave);
             } catch (IOException e) {
                 return null;
+            }
+        }
+        return null;
+    }
+
+    /** Busca CLAVE=valor en el texto de un .env; las lineas con # son comentarios. Vacio cuenta como null. */
+    private static String buscarEnEnv(String contenido, String clave) {
+        for (String linea : contenido.split("\\R")) {
+            String limpia = linea.trim();
+            if (limpia.startsWith(clave + "=")) {
+                String encontrado = limpia.substring(clave.length() + 1).trim().replace("\"", "");
+                return encontrado.isEmpty() ? null : encontrado;
             }
         }
         return null;
