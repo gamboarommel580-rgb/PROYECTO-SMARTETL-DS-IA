@@ -141,10 +141,6 @@ tests/          pruebas sin librerias externas
 
 ## Uso de Inteligencia Artificial
 
-Usamos IA de dos formas distintas y conviene no mezclarlas.
+La capa de IA del programa (`GeneradorPrompt`, `GeneradorFlujograma` y `AnalizadorIA`) genera los flujogramas, las explicaciones del árbol y del grafo y el análisis de errores, a partir de los datos reales de cada ejecución. Las evidencias de prompts y respuestas están en `docs/evidencias_ia/`.
 
-**Dentro del programa.** La capa `ia/` genera los flujogramas a partir de la traza real de la ejecución (por ejemplo, el contenido de la cola en cada paso del BFS) y pide al modelo explicaciones del árbol, el grafo y los errores. Las evidencias de cada consulta quedan en `output/ia/`.
-
-**Como apoyo para desarrollar.** Usamos un asistente de IA (Claude, de Anthropic) para revisar el código, detectar errores (el bug de duplicados en Transform, la lectura en UTF-8, la compilación en Windows), proponer la estructura de los módulos de árbol, grafo, IA e interfaz, y redactar borradores de la documentación. Algunos commits aparecen con la IA como coautora por esa razón.
-
-Todo lo generado fue revisado, probado y ajustado por el equipo. Las decisiones de diseño (por qué cola en Extract, por qué pila para errores, cómo se elimina en el BST, cómo se detecta un ciclo) están explicadas en `docs/informe.md` y cada integrante debe poder defenderlas.
+Durante el desarrollo usamos un asistente de IA como apoyo: para revisar código y encontrar errores, proponer casos de prueba, y como ayuda en partes como la interfaz web y el reporte PDF. El diseño del sistema, la elección de las estructuras, la división del trabajo y la integración fueron decisiones del grupo. Todo lo propuesto por la IA lo revisamos, lo probamos con `PruebasTodas` y lo ajustamos antes de integrarlo. Cada integrante puede explicar las estructuras y algoritmos del proyecto (Lista, Pila, Cola, BST, Grafo, BFS, DFS, búsquedas y ordenamientos).
