@@ -36,6 +36,16 @@ public class ETLIntegrationTest {
                 && Files.exists(Path.of("output/prerrequisitos_limpios.csv"))
                 && Files.exists(Path.of("output/reporte_etl.txt")), "salidas completas");
 
+        // El ETL completo (web y ventana) tambien deja los diagramas que pide la fase Load
+        String[] diagramas = {"etl", "bst", "bfs", "dfs"};
+        for (String nombre : diagramas) {
+            Files.deleteIfExists(Path.of("output/diagramas", nombre + ".md"));
+        }
+        new app.SistemaSmartETL().ejecutarEtlCompleto();
+        for (String nombre : diagramas) {
+            comprobar(Files.exists(Path.of("output/diagramas", nombre + ".md")), "Load genera diagramas/" + nombre + ".md");
+        }
+
         System.out.println("OK: Pila, 12 estudiantes, 8 errores y 6 archivos de salida");
     }
 
