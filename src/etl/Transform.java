@@ -96,6 +96,25 @@ public class Transform {
         return resultado.toString();
     }
 
+    /**
+     * Revisa que la fila tenga exactamente las columnas esperadas. Si sobran (por ejemplo,
+     * un nombre con coma y sin comillas corre las columnas) o faltan, apila el error con el
+     * primer campo de la fila para poder ubicarla.
+     */
+    private boolean columnasCorrectas(String archivo, String[] campos, int esperadas) {
+        if (campos.length == esperadas) {
+            return true;
+        }
+        String identificador = normalizar(campos[0]).isEmpty() ? "?" : normalizar(campos[0]);
+        if (campos.length < esperadas) {
+            registrarError(archivo, identificador, "DATOS_INCOMPLETOS", "Se requieren " + esperadas + " campos");
+        } else {
+            registrarError(archivo, identificador, "COLUMNAS_DE_MAS",
+                    "Se esperaban " + esperadas + " campos y llegaron " + campos.length);
+        }
+        return false;
+    }
+
     /** Busca un estudiante valido por ID en el indice BST. */
     private boolean existeEstudiante(String id) {
         return idsRegistrados.contiene(id);
@@ -120,8 +139,7 @@ public class Transform {
             String[] campos = colaRegistros.desencolar();
             procesados++;
 
-            if (campos.length < 7) {
-                registrarError(ARCHIVO_ESTUDIANTES, "?", "DATOS_INCOMPLETOS", "Se requieren 7 campos");
+            if (!columnasCorrectas(ARCHIVO_ESTUDIANTES, campos, 7)) {
                 continue;
             }
 
@@ -180,8 +198,7 @@ public class Transform {
             String[] campos = colaRegistros.desencolar();
             procesados++;
 
-            if (campos.length < 4) {
-                registrarError(ARCHIVO_ASIGNATURAS, "?", "DATOS_INCOMPLETOS", "Se requieren 4 campos");
+            if (!columnasCorrectas(ARCHIVO_ASIGNATURAS, campos, 4)) {
                 continue;
             }
 
@@ -225,8 +242,7 @@ public class Transform {
             String[] campos = colaRegistros.desencolar();
             procesados++;
 
-            if (campos.length < 4) {
-                registrarError(ARCHIVO_MATRICULAS, "?", "DATOS_INCOMPLETOS", "Se requieren 4 campos");
+            if (!columnasCorrectas(ARCHIVO_MATRICULAS, campos, 4)) {
                 continue;
             }
 
@@ -269,8 +285,7 @@ public class Transform {
             String[] campos = colaRegistros.desencolar();
             procesados++;
 
-            if (campos.length < 2) {
-                registrarError(ARCHIVO_PRERREQUISITOS, "?", "DATOS_INCOMPLETOS", "Se requieren 2 campos");
+            if (!columnasCorrectas(ARCHIVO_PRERREQUISITOS, campos, 2)) {
                 continue;
             }
 
