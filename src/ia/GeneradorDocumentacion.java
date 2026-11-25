@@ -48,8 +48,7 @@ public class GeneradorDocumentacion {
         StringBuilder doc = new StringBuilder();
         doc.append("# Documentacion tecnica generada - SmartETL-DS + IA\n\n");
         doc.append("Fecha: ").append(LocalDate.now()).append("  \n");
-        doc.append("Modo de IA: ").append(AnalizadorIA.apiConfigurada()
-                ? "API Anthropic (" + AnalizadorIA.modelo() + ")" : "local (sin clave de API)").append("\n\n");
+        doc.append("Modo de IA: ").append(AnalizadorIA.descripcion()).append("\n\n");
 
         doc.append("## Resumen del ETL\n\n```text\n").append(t.resumen()).append("```\n\n");
 

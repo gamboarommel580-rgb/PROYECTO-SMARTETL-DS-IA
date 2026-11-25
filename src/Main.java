@@ -96,7 +96,7 @@ public class Main {
         System.out.println("36. Abrir interfaz web (navegador)");
         System.out.println("37. Generar PDF completo (output/reporte_completo.pdf)");
         System.out.println(" 0. Salir");
-        System.out.println("Modo IA: " + (AnalizadorIA.apiConfigurada() ? "API (" + AnalizadorIA.modelo() + ")" : "local"));
+        System.out.println("Modo IA: " + AnalizadorIA.descripcion());
     }
 
     private static void ejecutar(int opcion) throws IOException {

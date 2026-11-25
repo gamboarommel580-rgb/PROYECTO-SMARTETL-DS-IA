@@ -103,7 +103,8 @@ public class VentanaPrincipal extends JFrame {
         titulo.setFont(Tema.TITULO);
         titulo.setForeground(java.awt.Color.WHITE);
         JLabel subtitulo = new JLabel("Sistema academico: ETL, listas, pila, cola, BST, grafos e IA   |   Modo IA: "
-                + (AnalizadorIA.apiConfigurada() ? "API (" + AnalizadorIA.modelo() + ")" : "local"));
+                + (AnalizadorIA.apiConfigurada()
+                ? AnalizadorIA.nombreProveedor() + " (" + AnalizadorIA.modelo() + ")" : "local"));
         subtitulo.setForeground(new java.awt.Color(0xD6EAF8));
         encabezado.add(titulo, BorderLayout.WEST);
         encabezado.add(subtitulo, BorderLayout.EAST);
@@ -554,9 +555,10 @@ public class VentanaPrincipal extends JFrame {
         controles.add(fila(btnFlujogramas, btnDocumentacion));
         txtIA.setFont(Tema.NORMAL);
         txtIA.setText(AnalizadorIA.apiConfigurada()
-                ? "IA conectada a la API (" + AnalizadorIA.modelo() + ")."
-                : "IA en modo local: las explicaciones se calculan con la estructura real.\n"
-                + "Para usar la API, cree un archivo .env en la raiz con ANTHROPIC_API_KEY=su_clave y reinicie.");
+                ? "IA conectada: " + AnalizadorIA.descripcion() + "."
+                : AnalizadorIA.descripcion() + ": las explicaciones se calculan con la estructura real.\n"
+                + "Para usar una API, copie .env.example como .env, ponga la clave (ANTHROPIC_API_KEY, o\n"
+                + "IA_PROVEEDOR=openai con IA_URL, IA_MODELO e IA_CLAVE para Groq, OpenRouter o Mistral) y reinicie.");
         return pestana(controles, conTitulo("Respuesta", new JScrollPane(txtIA)));
     }
 

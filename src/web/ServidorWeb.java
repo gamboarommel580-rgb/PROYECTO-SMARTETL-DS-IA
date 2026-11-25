@@ -337,7 +337,9 @@ public class ServidorWeb {
         j.campo("etlListo", sistema.etlListo());
         j.campo("estudiantes", sistema.etlListo() ? sistema.getTransformacion().getEstudiantes().tamanio() : 0);
         j.campo("iaApi", AnalizadorIA.apiConfigurada());
+        j.campo("proveedor", AnalizadorIA.nombreProveedor());
         j.campo("modelo", AnalizadorIA.modelo());
+        j.campo("iaDescripcion", AnalizadorIA.descripcion());
         j.campo("limiteCuadratico", SistemaSmartETL.LIMITE_CUADRATICO);
         Path pdf = ReportePdf.RUTA;
         j.campo("hayPdf", Files.exists(pdf));

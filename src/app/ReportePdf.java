@@ -75,7 +75,7 @@ public class ReportePdf {
                 + "Estructuras de Datos, tercer semestre.", 10.5, "F1");
         pdf.parrafo("Generado el " + LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm"))
                 + " con el conjunto de datos: " + s.getCarpetaDatos() + "/  |  IA: "
-                + (AnalizadorIA.apiConfigurada() ? "API (" + AnalizadorIA.modelo() + ")" : "modo local"), 9.5, "F1");
+                + AnalizadorIA.descripcion(), 9.5, "F1");
         pdf.seccion("1. Resumen de la ejecucion");
         pdf.mono(String.format(
                 "Registros procesados ........ %d%n"
