@@ -82,7 +82,7 @@ Desde IS101, BFS visita IS101, IS102, ED201, BD201, AL301, SO301, IS401 (por niv
 
 ## 6. Búsqueda y ordenamiento
 
-Se implementaron cuatro ordenamientos sobre la lista secuencial (Bubble Sort con corte temprano, Insertion Sort, Selection Sort y Merge Sort), con tres criterios: ID, apellido y promedio. Bubble, Insertion y Merge Sort son estables (dos estudiantes con el mismo valor conservan su orden); Selection Sort no lo es. Para la búsqueda: secuencial en la lista enlazada, binaria en la lista ordenada y por clave en el BST.
+Se implementaron cuatro ordenamientos sobre la lista secuencial (Bubble Sort con corte temprano, Insertion Sort, Selection Sort y Merge Sort), con cuatro criterios: ID, apellido y promedio para los estudiantes, y código para las asignaturas. Bubble, Insertion y Merge Sort son estables (dos estudiantes con el mismo valor conservan su orden); Selection Sort no lo es. Para la búsqueda: secuencial en la lista enlazada, binaria en la lista ordenada y por clave en el BST.
 
 Resultados con datos aleatorios (semilla 42). Los tiempos son de nuestra máquina y pueden variar; las comparaciones no cambian.
 
@@ -142,7 +142,7 @@ Las pruebas están en `tests/` y no usan librerías externas. `PruebasTodas` las
 | ETLIntegrationTest | 12 estudiantes válidos, 8 errores, Load conserva la pila y genera los archivos |
 | ETLCasosBordeTest | CSV con comas entre comillas al leer y al escribir, el bug de duplicados, promedio NaN, normalización de nombres y eliminación en la lista |
 | ArbolBSTTest | Recorridos, los tres casos de eliminación, camino de búsqueda y árboles degenerados de 3 000 y 50 000 nodos |
-| OrdenamientoBusquedaTest | Los cuatro ordenamientos con los tres criterios, mejor caso de Bubble Sort, Merge Sort con 50 000 elementos y búsqueda binaria |
+| OrdenamientoBusquedaTest | Los cuatro ordenamientos con los cuatro criterios (incluido el código de asignatura), mejor caso de Bubble Sort, Merge Sort con 50 000 elementos y búsqueda binaria |
 | GrafoTest | Prerrequisitos directos, orden de BFS y DFS, ruta, sin ruta en sentido contrario, ciclo y una cadena de 3 000 vértices |
 | IATest | Que los 8 diagramas existan y usen datos reales, que los prompts no tengan IDs ni nombres y la lectura del JSON de la API |
 | DatosMasivosTest | Dígito verificador de la cédula y un ETL de 50 000 estudiantes ficticios en menos de 15 segundos |
