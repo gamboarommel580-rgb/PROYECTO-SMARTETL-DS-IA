@@ -1,11 +1,18 @@
 package algoritmos;
 
+import model.Asignatura;
 import model.Estudiante;
 
 import java.util.Comparator;
 
-/** Criterios de ordenamiento disponibles para los estudiantes. */
+/** Criterios de ordenamiento: 1 a 3 para estudiantes y 4 para asignaturas. */
 public class CriteriosOrden {
+
+    /** Opcion del menu que ordena asignaturas en lugar de estudiantes. */
+    public static final int OPCION_CODIGO_ASIGNATURA = 4;
+
+    public static final Comparator<Asignatura> POR_CODIGO_ASIGNATURA =
+            (a, b) -> a.getCodigo().compareTo(b.getCodigo());
 
     public static final Comparator<Estudiante> POR_ID =
             (a, b) -> a.getId().compareTo(b.getId());
@@ -33,6 +40,7 @@ public class CriteriosOrden {
         return switch (opcion) {
             case 2 -> "apellido";
             case 3 -> "promedio (mayor a menor)";
+            case OPCION_CODIGO_ASIGNATURA -> "codigo de asignatura";
             default -> "ID";
         };
     }

@@ -19,6 +19,7 @@ import etl.Extract;
 import etl.Load;
 import etl.Transform;
 import ia.GeneradorFlujograma;
+import model.Asignatura;
 import model.Estudiante;
 
 import java.io.IOException;
@@ -253,47 +254,73 @@ public class SistemaSmartETL {
         return texto.toString();
     }
 
-    /** Copia ordenada de los estudiantes con sus estadisticas; si no se puede, deja el motivo en error. */
-    public static class ResultadoOrden {
+    /** Copia ordenada con sus estadisticas; si no se puede, deja el motivo en error. */
+    public static class ResultadoOrden<T> {
         public String error;
-        public ListaSecuencial<Estudiante> datos;
+        public ListaSecuencial<T> datos;
         public Ordenamiento.Estadisticas estadisticas;
     }
 
-    public ResultadoOrden ordenarDatos(int algoritmo, int criterio) {
-        ResultadoOrden r = new ResultadoOrden();
+    /** Ordena una copia de los estudiantes (criterio 1 a 3). */
+    public ResultadoOrden<Estudiante> ordenarDatos(int algoritmo, int criterio) {
+        ResultadoOrden<Estudiante> r = new ResultadoOrden<>();
         if (!etlListo()) {
             r.error = mensajeSinEtl();
-            return r;
+        } else {
+            r.error = validarOrden(algoritmo, criterio >= 1 && criterio <= 3, transformacion.getEstudiantes().tamanio());
         }
-        if (algoritmo < 1 || algoritmo > 4 || criterio < 1 || criterio > 3) {
-            r.error = "Opcion no valida: el algoritmo va de 1 a 4 y el criterio de 1 a 3.\n";
-            return r;
+        if (r.error == null) {
+            ordenarCopia(r, transformacion.getEstudiantes(), algoritmo, CriteriosOrden.segunOpcion(criterio));
         }
-        int cantidad = transformacion.getEstudiantes().tamanio();
+        return r;
+    }
+
+    /** Ordena una copia de las asignaturas por codigo (criterio 4). */
+    public ResultadoOrden<Asignatura> ordenarAsignaturas(int algoritmo) {
+        ResultadoOrden<Asignatura> r = new ResultadoOrden<>();
+        if (!etlListo()) {
+            r.error = mensajeSinEtl();
+        } else {
+            r.error = validarOrden(algoritmo, true, transformacion.getAsignaturas().tamanio());
+        }
+        if (r.error == null) {
+            ordenarCopia(r, transformacion.getAsignaturas(), algoritmo, CriteriosOrden.POR_CODIGO_ASIGNATURA);
+        }
+        return r;
+    }
+
+    /** Devuelve el motivo por el que no se puede ordenar, o null si se puede. */
+    private static String validarOrden(int algoritmo, boolean criterioValido, int cantidad) {
+        if (algoritmo < 1 || algoritmo > 4 || !criterioValido) {
+            return "Opcion no valida: el algoritmo va de 1 a 4 y el criterio de 1 a 4.\n";
+        }
         if (algoritmo <= 3 && cantidad > LIMITE_CUADRATICO) {
-            r.error = "Hay " + cantidad + " estudiantes. Bubble, Insertion y Selection son O(n^2) y tardarian\n"
+            return "Hay " + cantidad + " registros. Bubble, Insertion y Selection son O(n^2) y tardarian\n"
                     + "varios minutos; use Merge Sort (opcion 4), que es O(n log n).\n";
-            return r;
         }
-        r.datos = transformacion.getEstudiantes().aListaSecuencial();
-        Comparator<Estudiante> comparador = CriteriosOrden.segunOpcion(criterio);
+        return null;
+    }
+
+    /** Copia la lista enlazada a una secuencial y aplica el algoritmo elegido. */
+    private static <T> void ordenarCopia(ResultadoOrden<T> r, ListaEnlazada<T> origen, int algoritmo,
+                                         Comparator<T> comparador) {
+        r.datos = origen.aListaSecuencial();
         r.estadisticas = switch (algoritmo) {
             case 2 -> Ordenamiento.insercion(r.datos, comparador);
             case 3 -> Ordenamiento.seleccion(r.datos, comparador);
             case 4 -> Ordenamiento.mezcla(r.datos, comparador);
             default -> Ordenamiento.burbuja(r.datos, comparador);
         };
-        return r;
     }
 
-    /** Ordena una copia de los estudiantes con el algoritmo y criterio elegidos. */
+    /** Ordena una copia de los estudiantes (o de las asignaturas con el criterio 4). */
     public String ordenar(int algoritmo, int criterio) {
-        ResultadoOrden r = ordenarDatos(algoritmo, criterio);
+        ResultadoOrden<?> r = criterio == CriteriosOrden.OPCION_CODIGO_ASIGNATURA
+                ? ordenarAsignaturas(algoritmo) : ordenarDatos(algoritmo, criterio);
         if (r.error != null) {
             return r.error;
         }
-        ListaSecuencial<Estudiante> copia = r.datos;
+        ListaSecuencial<?> copia = r.datos;
         StringBuilder texto = new StringBuilder("Ordenado por " + CriteriosOrden.nombre(criterio) + ":\n");
         for (int i = 0; i < copia.tamanio() && i < MAX_FILAS; i++) {
             texto.append(String.format("%3d. %s%n", i + 1, copia.obtener(i)));
