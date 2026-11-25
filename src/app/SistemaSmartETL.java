@@ -145,11 +145,10 @@ public class SistemaSmartETL {
     public String ejecutarEtlCompleto() {
         extraer();
         String resumen = transformar();
-        boolean cargado = Load.cargarTodo(transformacion);
-        return resumen + (cargado ? "\nArchivos generados en output/." : "\nNo se pudieron escribir los archivos.");
+        return resumen + "\n" + cargar();
     }
 
-    /** LOAD: escribe los CSV limpios, errores_etl.txt y reporte_etl.txt. */
+    /** LOAD: escribe los CSV limpios, errores_etl.txt, reporte_etl.txt y los diagramas de la carga. */
     public String cargar() {
         if (!etlListo()) {
             return mensajeSinEtl();
