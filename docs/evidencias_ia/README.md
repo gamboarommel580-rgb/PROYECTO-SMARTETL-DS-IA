@@ -12,7 +12,7 @@ En cada archivo, la línea `Origen` dice si la respuesta vino de la API (y de qu
 
 ## Si no tenemos clave de API
 
-También vale como evidencia copiar el prompt de un archivo de `output/ia/` en un asistente de IA (por ejemplo Claude o ChatGPT), guardar aquí la respuesta y anotar qué corregimos. Lo importante es que quede claro qué se le pidió a la IA, qué respondió y qué ajustamos nosotros.
+También vale como evidencia copiar el prompt de un archivo de `output/ia/` en un asistente de IA, guardar aquí la respuesta y anotar qué corregimos. Lo importante es que quede claro qué se le pidió a la IA, qué respondió y qué ajustamos nosotros.
 
 ## Qué se envía a la IA
 
