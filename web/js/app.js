@@ -34,9 +34,11 @@ async function refrescarEstado(mensaje) {
   const chip = $("#chipEtl");
   chip.textContent = r.etlListo ? "ETL listo · " + fmt(r.estudiantes) + " estudiantes" : "ETL pendiente";
   chip.classList.toggle("ok", r.etlListo);
-  $("#estadoIa").innerHTML = '<i class="' + (r.iaApi ? "api" : "") + '"></i>' + (r.iaApi ? "IA: API · " + esc(r.modelo) : "IA: modo local (sin API)");
+  $("#estadoIa").innerHTML = '<i class="' + (r.iaApi ? "api" : "") + '"></i>' + (r.iaApi ? "IA: " + esc(r.proveedor) + " · " + esc(r.modelo) : "IA: modo local");
+  $("#estadoIa").title = r.iaDescripcion;
   const ci = $("#chipIa");
-  ci.textContent = r.iaApi ? "API · " + r.modelo : "modo local";
+  ci.textContent = r.iaApi ? r.proveedor + " · " + r.modelo : "modo local";
+  ci.title = r.iaDescripcion;
   ci.classList.toggle("api", r.iaApi);
   $("#carpetaDatos").textContent = r.carpeta + "/";
   if (mensaje && r.mensaje) aviso(r.mensaje);
