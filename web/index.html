@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SmartETL-DS + IA</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f4e79'/%3E%3Cpath d='M9 22V10h7a4 4 0 010 8H9' fill='none' stroke='white' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+
+<aside class="lateral" id="lateral">
+  <div class="marca">
+    <div class="marca-logo" aria-hidden="true">S</div>
+    <div><b>SmartETL-DS</b><small>+ IA · Estructuras de Datos</small></div>
+  </div>
+  <nav class="menu" id="menu" aria-label="Secciones">
+    <a href="#inicio" data-vista="inicio"><i data-icono="casa"></i>Inicio</a>
+    <a href="#etl" data-vista="etl"><i data-icono="flujo"></i>Proceso ETL</a>
+    <a href="#busqueda" data-vista="busqueda"><i data-icono="lupa"></i>Búsqueda y orden</a>
+    <a href="#arbol" data-vista="arbol"><i data-icono="arbol"></i>Árbol BST</a>
+    <a href="#grafo" data-vista="grafo"><i data-icono="grafo"></i>Grafo BFS / DFS</a>
+    <a href="#ia" data-vista="ia"><i data-icono="chispa"></i>IA y flujogramas</a>
+    <a href="#reporte" data-vista="reporte"><i data-icono="pdf"></i>Reporte PDF</a>
+  </nav>
+  <div class="lateral-pie">
+    <div class="estado-ia" id="estadoIa"></div>
+    <small>UTA · FISEI · 2026</small>
+  </div>
+</aside>
+<div class="velo" id="velo"></div>
+
+<div class="contenido">
+  <header class="barra">
+    <button class="icono-btn solo-movil" id="btnMenu" aria-label="Abrir menú"><i data-icono="menu"></i></button>
+    <h1 id="tituloVista">Inicio</h1>
+    <div class="barra-der">
+      <div class="segmento" id="selDataset" role="group" aria-label="Conjunto de datos">
+        <button data-modo="base" class="activo">Base · 17</button>
+        <button data-modo="masivo">Masivo · 80 000</button>
+      </div>
+      <span class="chip" id="chipEtl">ETL pendiente</span>
+      <button class="icono-btn" id="btnTema" aria-label="Cambiar tema" title="Tema claro / oscuro"><i data-icono="tema"></i></button>
+    </div>
+  </header>
+
+  <main id="vistas">
+
+    <!-- INICIO -->
+    <section class="vista" id="v-inicio">
+      <div class="heroe">
+        <div>
+          <p class="etiqueta">Proyecto final · Estructuras de Datos</p>
+          <h2>Del CSV sucio al árbol y al grafo,<br>con estructuras hechas a mano.</h2>
+          <p class="heroe-texto">SmartETL-DS lee datos de estudiantes, los valida con una <b>Cola</b>, separa los válidos en una <b>Lista enlazada</b> y los errores en una <b>Pila</b>. Después los organiza en un <b>BST</b> y un <b>Grafo</b> de prerrequisitos, y una <b>IA</b> explica y dibuja todo.</p>
+          <div class="fila">
+            <button class="btn primario grande" id="btnInicioEtl"><i data-icono="play"></i>Ejecutar ETL</button>
+            <a class="btn" href="#reporte"><i data-icono="pdf"></i>Generar PDF</a>
+          </div>
+        </div>
+        <div class="heroe-arte" aria-hidden="true" id="arteHeroe"></div>
+      </div>
+
+      <div class="rejilla kpis" id="kpisInicio"></div>
+
+      <h3 class="subtitulo">Recorrido de los datos</h3>
+      <div class="pipeline" id="pipelineInicio"></div>
+
+      <h3 class="subtitulo">Módulos</h3>
+      <div class="rejilla modulos">
+        <a class="modulo" href="#etl"><i data-icono="flujo"></i><b>Proceso ETL</b><span>Extract, Transform y Load con errores en una pila.</span></a>
+        <a class="modulo" href="#busqueda"><i data-icono="lupa"></i><b>Búsqueda y orden</b><span>Secuencial, binaria y BST; cuatro ordenamientos.</span></a>
+        <a class="modulo" href="#arbol"><i data-icono="arbol"></i><b>Árbol BST</b><span>Insertar, buscar, eliminar y recorridos.</span></a>
+        <a class="modulo" href="#grafo"><i data-icono="grafo"></i><b>Grafo</b><span>BFS con cola, DFS con pila, rutas y ciclos.</span></a>
+        <a class="modulo" href="#ia"><i data-icono="chispa"></i><b>IA y flujogramas</b><span>Explicaciones y diagramas con datos reales.</span></a>
+        <a class="modulo" href="#reporte"><i data-icono="pdf"></i><b>Reporte PDF</b><span>Un solo PDF con todo, guardado en el proyecto.</span></a>
+      </div>
+    </section>
+
+    <!-- ETL -->
+    <section class="vista" id="v-etl">
+      <div class="tarjeta">
+        <div class="tarjeta-cab">
+          <div><h3>Pipeline ETL</h3><p class="suave">Lee los 4 CSV de <code id="carpetaDatos">data/</code>, valida cada registro y escribe los resultados en <code>output/</code>.</p></div>
+          <button class="btn primario" id="btnEtl"><i data-icono="play"></i>Ejecutar ETL completo</button>
+        </div>
+        <div class="pipeline" id="pipelineEtl"></div>
+      </div>
+      <div id="etlResultado"></div>
+    </section>
+
+    <!-- BUSQUEDA Y ORDEN -->
+    <section class="vista" id="v-busqueda">
+      <div class="dos">
+        <div class="tarjeta">
+          <h3>Buscar un estudiante</h3>
+          <p class="suave">Compara cuántas comparaciones necesita cada método para encontrar el mismo ID.</p>
+          <form class="fila" id="formBuscar">
+            <input id="inBuscar" inputmode="numeric" maxlength="10" placeholder="ID de 10 dígitos" value="0000000013" aria-label="ID a buscar">
+            <button class="btn primario" type="submit"><i data-icono="lupa"></i>Buscar</button>
+            <button class="btn" type="button" id="btnAzar">Uno al azar</button>
+          </form>
+          <div id="resBuscar" class="resultado"></div>
+        </div>
+        <div class="tarjeta">
+          <h3>Ordenar la lista</h3>
+          <p class="suave">Ordena una copia de los estudiantes y mide comparaciones, movimientos y tiempo.</p>
+          <form class="fila" id="formOrdenar">
+            <select id="selAlg" aria-label="Algoritmo">
+              <option value="1">Bubble Sort</option>
+              <option value="2">Insertion Sort</option>
+              <option value="3">Selection Sort</option>
+              <option value="4" selected>Merge Sort</option>
+            </select>
+            <select id="selCrit" aria-label="Criterio">
+              <option value="1">por ID</option>
+              <option value="2">por apellido</option>
+              <option value="3">por promedio</option>
+            </select>
+            <button class="btn primario" type="submit">Ordenar</button>
+          </form>
+          <div id="resOrdenar" class="resultado"></div>
+        </div>
+      </div>
+      <div class="tarjeta">
+        <div class="tarjeta-cab">
+          <div><h3>Comparación de algoritmos</h3><p class="suave">100, 1 000 y 5 000 datos al azar: por qué Merge Sort escala y Bubble Sort no.</p></div>
+          <button class="btn" id="btnComparar"><i data-icono="barras"></i>Ejecutar comparación</button>
+        </div>
+        <pre class="consola" id="resComparar" hidden></pre>
+      </div>
+    </section>
+
+    <!-- ARBOL -->
+    <section class="vista" id="v-arbol">
+      <div class="rejilla kpis" id="kpisArbol"></div>
+      <div class="tarjeta">
+        <div class="tarjeta-cab">
+          <div><h3>Árbol binario de búsqueda</h3><p class="suave">Clave: ID del estudiante. Izquierda = menor, derecha = mayor. Pasa el cursor sobre un nodo para ver su nombre.</p></div>
+          <label class="campo-inline">Niveles
+            <select id="selNiveles"><option>3</option><option selected>4</option><option>5</option><option>6</option></select>
+          </label>
+        </div>
+        <div class="lienzo" id="lienzoArbol"><p class="vacio">Ejecuta el ETL para construir el árbol.</p></div>
+        <div class="leyenda"><span><i class="punto nodo"></i>nodo</span><span><i class="punto camino"></i>camino de búsqueda</span><span><i class="punto mas"></i>tiene más niveles debajo</span></div>
+      </div>
+      <div class="dos">
+        <div class="tarjeta">
+          <h3>Operaciones</h3>
+          <form class="fila" id="formArbolBuscar">
+            <input id="inArbolId" inputmode="numeric" maxlength="10" placeholder="ID" value="0000000013" aria-label="ID">
+            <button class="btn primario" type="submit">Buscar</button>
+            <button class="btn peligro" type="button" id="btnArbolEliminar">Eliminar</button>
+          </form>
+          <details class="plegable">
+            <summary>Insertar un estudiante nuevo</summary>
+            <form class="rejilla-form" id="formInsertar">
+              <input name="id" placeholder="ID (10 dígitos)" required inputmode="numeric" maxlength="10">
+              <input name="nombres" placeholder="Nombres" required>
+              <input name="apellidos" placeholder="Apellidos" required>
+              <input name="edad" placeholder="Edad" required inputmode="numeric" value="20">
+              <input name="carrera" placeholder="Carrera" required value="Ingenieria de Software">
+              <input name="semestre" placeholder="Semestre" required inputmode="numeric" value="3">
+              <input name="promedio" placeholder="Promedio" required value="8.5">
+              <button class="btn primario" type="submit">Insertar</button>
+            </form>
+          </details>
+          <div id="resArbol" class="resultado"></div>
+        </div>
+        <div class="tarjeta">
+          <h3>Recorridos</h3>
+          <div class="fila">
+            <button class="btn" data-recorrido="2">PreOrden</button>
+            <button class="btn" data-recorrido="1">InOrden</button>
+            <button class="btn" data-recorrido="3">PostOrden</button>
+          </div>
+          <div id="resRecorrido" class="resultado"><p class="suave">Elige un recorrido para ver los primeros IDs.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GRAFO -->
+    <section class="vista" id="v-grafo">
+      <div class="rejilla kpis" id="kpisGrafo"></div>
+      <div class="tarjeta">
+        <div class="tarjeta-cab">
+          <div><h3>Grafo de prerrequisitos</h3><p class="suave">Una flecha A → B significa que A es prerrequisito de B. Se guarda con listas de adyacencia.</p></div>
+          <label class="interruptor"><input type="checkbox" id="chkCiclo"><span></span>Probar con un ciclo</label>
+        </div>
+        <div class="lienzo" id="lienzoGrafo"><p class="vacio">Ejecuta el ETL para construir el grafo.</p></div>
+        <div class="leyenda"><span><i class="punto nodo"></i>sin visitar</span><span><i class="punto cola"></i>en la cola / pila</span><span><i class="punto actual"></i>visitando</span><span><i class="punto visto"></i>visitado</span><span><i class="punto ruta"></i>ruta / ciclo</span></div>
+      </div>
+      <div class="dos">
+        <div class="tarjeta">
+          <h3>Recorrido paso a paso</h3>
+          <div class="fila">
+            <select id="selOrigen" aria-label="Origen"></select>
+            <button class="btn primario" data-alg="bfs"><i data-icono="play"></i>BFS · Cola</button>
+            <button class="btn primario" data-alg="dfs"><i data-icono="play"></i>DFS · Pila</button>
+          </div>
+          <div class="fila control-anim" id="controlAnim" hidden>
+            <button class="icono-btn" id="btnAtras" aria-label="Paso anterior"><i data-icono="atras"></i></button>
+            <button class="icono-btn grande" id="btnPlay" aria-label="Reproducir"><i data-icono="play"></i></button>
+            <button class="icono-btn" id="btnAdelante" aria-label="Paso siguiente"><i data-icono="adelante"></i></button>
+            <input type="range" id="rangoPaso" min="0" max="0" value="0" aria-label="Paso">
+            <span class="suave" id="textoPaso"></span>
+          </div>
+          <ol class="traza" id="traza"></ol>
+        </div>
+        <div class="tarjeta">
+          <h3>Ruta más corta</h3>
+          <p class="suave">BFS encuentra la ruta con menos aristas.</p>
+          <div class="fila">
+            <select id="selRutaA" aria-label="Desde"></select>
+            <span class="flecha">→</span>
+            <select id="selRutaB" aria-label="Hasta"></select>
+            <button class="btn primario" id="btnRuta">Buscar</button>
+          </div>
+          <div id="resRuta" class="resultado"></div>
+          <h3 class="sep">Ciclos</h3>
+          <div id="resCiclo" class="resultado"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- IA -->
+    <section class="vista" id="v-ia">
+      <div class="tarjeta">
+        <div class="tarjeta-cab">
+          <div><h3>Explicación técnica</h3><p class="suave">La IA recibe solo conteos y la forma de la estructura (los IDs se anonimizan) y explica lo que ve.</p></div>
+          <span class="chip" id="chipIa">modo local</span>
+        </div>
+        <div class="fila">
+          <button class="btn primario" data-ia="arbol"><i data-icono="arbol"></i>Explicar árbol</button>
+          <button class="btn primario" data-ia="grafo"><i data-icono="grafo"></i>Explicar grafo</button>
+          <button class="btn primario" data-ia="errores"><i data-icono="alerta"></i>Analizar errores</button>
+        </div>
+        <div class="texto-ia" id="textoIa"><p class="suave">Elige una opción. La respuesta y su origen (API o modo local) se guardan en <code>output/ia/</code>.</p></div>
+      </div>
+      <div class="tarjeta">
+        <div class="tarjeta-cab">
+          <div><h3>Flujogramas</h3><p class="suave">Generados con los datos reales de esta ejecución y dibujados por el propio programa, sin internet.</p></div>
+        </div>
+        <div class="pestanas" id="pestanasDiagramas" role="tablist"></div>
+        <p class="suave" id="descDiagrama"></p>
+        <div class="galeria" id="galeria"><p class="vacio">Ejecuta el ETL para generar los flujogramas.</p></div>
+      </div>
+    </section>
+
+    <!-- REPORTE -->
+    <section class="vista" id="v-reporte">
+      <div class="tarjeta">
+        <div class="tarjeta-cab">
+          <div><h3>Reporte PDF completo</h3><p class="suave">Un solo archivo con el resumen del ETL, los errores, el árbol, el grafo, BFS y DFS, la comparación de algoritmos, todos los flujogramas y las explicaciones de la IA.</p></div>
+          <button class="btn primario grande" id="btnPdf"><i data-icono="pdf"></i>Generar PDF</button>
+        </div>
+        <div class="aviso-ubicacion">
+          <i data-icono="carpeta"></i>
+          <div><b>Se guarda dentro del proyecto</b><br><code>output/reporte_completo.pdf</code> · siempre el mismo archivo, se reemplaza cada vez. No va a Descargas.</div>
+        </div>
+        <div id="resPdf"></div>
+      </div>
+      <div class="tarjeta">
+        <div class="tarjeta-cab"><div><h3>Archivos generados</h3><p class="suave">Todo lo que el programa escribió en <code>output/</code>.</p></div>
+          <button class="btn" id="btnCarpeta"><i data-icono="carpeta"></i>Abrir carpeta</button></div>
+        <div id="listaSalida"><p class="suave">Todavía no hay archivos.</p></div>
+      </div>
+    </section>
+
+  </main>
+  <footer class="pie">SmartETL-DS + IA · Java puro, sin colecciones del JDK en el núcleo · Universidad Técnica de Ambato</footer>
+</div>
+
+<div class="cargando oculto" id="cargando" role="status" aria-live="polite"><div class="giro"></div><p id="cargandoTexto">Trabajando…</p></div>
+<div class="avisos" id="avisos" aria-live="polite"></div>
+<div class="visor oculto" id="visor"><button class="icono-btn" id="cerrarVisor" aria-label="Cerrar"><i data-icono="cerrar"></i></button><img id="visorImg" alt=""></div>
+
+<script src="js/util.js"></script>
+<script src="js/dibujo.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
