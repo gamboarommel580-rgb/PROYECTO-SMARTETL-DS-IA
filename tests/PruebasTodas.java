@@ -8,7 +8,8 @@ public class PruebasTodas {
 
     public static void main(String[] args) {
         String[] nombres = {"ETL completo", "Casos borde ETL y lista", "Arbol BST",
-                "Ordenamiento y busqueda", "Grafo, BFS y DFS", "Capa de IA", "Datos masivos", "PDF y servidor web"};
+                "Ordenamiento y busqueda", "Grafo, BFS y DFS", "Capa de IA", "Datos masivos", "PDF y servidor web",
+                "Interfaz web y su API"};
         Prueba[] pruebas = {
                 () -> ETLIntegrationTest.main(args),
                 () -> ETLCasosBordeTest.main(args),
@@ -17,7 +18,8 @@ public class PruebasTodas {
                 () -> GrafoTest.main(args),
                 () -> IATest.main(args),
                 () -> DatosMasivosTest.main(args),
-                () -> WebPdfTest.main(args)
+                () -> WebPdfTest.main(args),
+                () -> WebApiTest.main(args)
         };
 
         int fallidas = 0;
