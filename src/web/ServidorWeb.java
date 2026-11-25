@@ -68,7 +68,10 @@ public class ServidorWeb {
         this.sistema = sistema;
     }
 
-    /** Arranca el servidor en el primer puerto libre desde el indicado y devuelve la URL. */
+    /**
+     * Arranca el servidor en el primer puerto libre desde el indicado y devuelve la URL.
+     * Con 0 el sistema operativo elige un puerto libre (lo usan las pruebas).
+     */
     public String iniciar(int puertoInicial) throws IOException {
         if (!Files.isDirectory(CARPETA_WEB)) {
             throw new IOException("No se encontro la carpeta web/. Ejecute el programa desde la raiz del proyecto.");
@@ -77,7 +80,7 @@ public class ServidorWeb {
         for (int p = puertoInicial; p < puertoInicial + 20; p++) {
             try {
                 servidor = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), p), 0);
-                puerto = p;
+                puerto = servidor.getAddress().getPort();
                 break;
             } catch (IOException e) {
                 ultimo = e;
