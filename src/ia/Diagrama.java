@@ -49,6 +49,10 @@ public class Diagrama {
         return titulo;
     }
 
+    public String getDescripcion() {
+        return descripcion;
+    }
+
     public String getMermaid() {
         return mermaid;
     }

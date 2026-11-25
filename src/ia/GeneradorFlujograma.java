@@ -37,10 +37,12 @@ public class GeneradorFlujograma {
         m.append("    E --> F{").append(Mermaid.etiqueta("Registro valido?")).append("}\n");
         m.append("    F -->|Si| G[").append(Mermaid.etiqueta("Insertar en ListaEnlazada: " + t.getValidos() + " validos")).append("]\n");
         m.append("    F -->|No| H[").append(Mermaid.etiqueta("Apilar ErrorETL: " + t.getErrores().tamanio() + " errores")).append("]\n");
-        int i = 0;
+        StringBuilder motivos = new StringBuilder();
         for (Nodo<ConteoError> n = t.getEstadisticas().getCabeza(); n != null; n = n.siguiente) {
-            m.append("    H -.-> E").append(i).append("[").append(Mermaid.etiqueta(n.dato.toString())).append("]\n");
-            i++;
+            motivos.append(motivos.length() == 0 ? "" : " | ").append(n.dato);
+        }
+        if (motivos.length() > 0) {
+            m.append("    H -.-> E0[").append(Mermaid.etiqueta("Errores por motivo: " + motivos)).append("]\n");
         }
         m.append("    G --> D\n    H --> D\n");
         m.append("    D -->|Si| L[").append(Mermaid.etiqueta("LOAD: CSV limpios, errores_etl.txt y reporte")).append("]\n");
@@ -218,7 +220,7 @@ public class GeneradorFlujograma {
         String detalle = grafo.cantidadVertices() + " asignaturas y " + grafo.cantidadAristas()
                 + " prerrequisitos. Cada flecha A --> B significa que A es prerrequisito de B."
                 + (ciclo != null && !ciclo.estaVacia() ? " En rojo, la dependencia circular encontrada." : "");
-        return new Diagrama(nombreArchivo, "Grafo de prerrequisitos", detalle, m.toString(), true);
+        return new Diagrama(nombreArchivo, nombreArchivo.equals("grafo") ? "Grafo de prerrequisitos" : "Grafo de prueba con ciclo", detalle, m.toString(), true);
     }
 
     private static <T> boolean esAristaDeCiclo(ListaEnlazada<T> ciclo, T origen, T destino) {
