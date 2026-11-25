@@ -1,4 +1,5 @@
 import algoritmos.ResultadoRecorrido;
+import app.ReportePdf;
 import app.ReporteTecnico;
 import app.SistemaSmartETL;
 import estructuras.ArbolBST;
@@ -31,6 +32,10 @@ public class Main {
             gui.VentanaPrincipal.abrir();
             return;
         }
+        if (args.length > 0 && args[0].equalsIgnoreCase("--web")) {
+            abrirWeb(args.length > 1 && args[1].equalsIgnoreCase("--no-abrir"));
+            return;
+        }
         int opcion;
         do {
             mostrarMenu();
@@ -42,6 +47,21 @@ public class Main {
             }
         } while (opcion != 0);
         System.out.println("Saliendo del sistema...");
+    }
+
+    /** Arranca la interfaz web local y abre el navegador (si el equipo lo permite). */
+    private static void abrirWeb(boolean sinNavegador) {
+        try {
+            String url = new web.ServidorWeb(sistema).iniciar(8080);
+            System.out.println("Interfaz web lista en " + url);
+            System.out.println("Para cerrarla pulse Ctrl+C en esta terminal.");
+            if (!sinNavegador && java.awt.Desktop.isDesktopSupported()
+                    && java.awt.Desktop.getDesktop().isSupported(java.awt.Desktop.Action.BROWSE)) {
+                java.awt.Desktop.getDesktop().browse(java.net.URI.create(url));
+            }
+        } catch (IOException | RuntimeException e) {
+            System.out.println("No se pudo abrir la interfaz web: " + e.getMessage());
+        }
     }
 
     private static void mostrarMenu() {
@@ -73,6 +93,8 @@ public class Main {
         System.out.println("33. Exportar resultados");
         System.out.println("34. Abrir interfaz grafica");
         System.out.println("35. Cambiar dataset (base / masivo)   [activo: " + sistema.getCarpetaDatos() + "]");
+        System.out.println("36. Abrir interfaz web (navegador)");
+        System.out.println("37. Generar PDF completo (output/reporte_completo.pdf)");
         System.out.println(" 0. Salir");
         System.out.println("Modo IA: " + (AnalizadorIA.apiConfigurada() ? "API (" + AnalizadorIA.modelo() + ")" : "local"));
     }
@@ -80,6 +102,15 @@ public class Main {
     private static void ejecutar(int opcion) throws IOException {
         if (opcion == 35) {
             cambiarDataset();
+            return;
+        }
+        if (opcion == 36) {
+            abrirWeb(false);
+            return;
+        }
+        if (opcion == 37) {
+            System.out.println("Generando el PDF (puede tardar unos segundos)...");
+            System.out.println("Listo: " + ReportePdf.generar(sistema).toAbsolutePath());
             return;
         }
         if (opcion == 34) {
