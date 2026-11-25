@@ -69,6 +69,14 @@ java -cp bin Main
 
 La ventana tiene cinco pestañas: ETL (tablas de válidos y de la pila de errores), búsqueda y ordenamiento, el árbol BST dibujado (resalta el camino de cada búsqueda), la malla curricular con el recorrido BFS o DFS animado paso a paso, y la IA. Está hecha con Swing, que viene incluido en Java, así que no necesita librerías externas.
 
+### Interfaz web
+
+`java -cp bin Main --web` abre el navegador en `http://localhost:8080`. Es un servidor del propio JDK (`com.sun.net.httpserver`, solo escucha en tu equipo) que responde con los datos que calcula el código Java de siempre: el mismo ETL, BST, grafo, BFS/DFS e IA. Trae las mismas pestañas que la ventana (ETL, búsqueda y orden, árbol, grafo con animación paso a paso, IA y flujogramas) y una más, Reporte PDF. También se abre desde el menú de consola (opción 36).
+
+El PDF se genera siempre en `output/reporte_completo.pdf`, dentro del proyecto, y se reemplaza cada vez. Lleva el resumen del ETL, los errores, el árbol, el grafo, BFS y DFS, la comparación de algoritmos, los flujogramas y las explicaciones de la IA. Desde la consola es la opción 37.
+
+La versión de `web/estatica/` es otra, solo JavaScript (sin servidor Java), pensada para publicarse en GitHub Pages con el workflow `pages.yml`. Ver `web/estatica/README.md`.
+
 ### IA con API
 
 Sin configurar nada, la IA funciona en modo local: las explicaciones se calculan con la estructura real (altura del árbol, asignatura más crítica, porcentaje de errores, etc.). Para usar el modelo generativo, se crea un archivo `.env` en la raíz con:
@@ -89,11 +97,13 @@ src/
   algoritmos/   Busqueda, ResultadoBusqueda, Ordenamiento, CriteriosOrden, BFS, DFS, ResultadoRecorrido,
                 ConstructorEstructuras, ComparacionAlgoritmos
   ia/           GeneradorFlujograma, Diagrama, Mermaid, GeneradorPrompt, AnalizadorIA, Json,
-                GeneradorDocumentacion, VisorDiagramas
+                GeneradorDocumentacion, VisorDiagramas, RenderMermaid (dibuja los flujogramas sin internet)
   herramientas/ GeneradorDataset (dataset masivo ficticio)
-  app/          SistemaSmartETL (operaciones del menu y de la interfaz), ReporteTecnico
+  app/          SistemaSmartETL (operaciones del menu y de la interfaz), ReporteTecnico, ReportePdf, PdfBasico, DiagramasProyecto
   gui/          VentanaPrincipal, PanelArbol, PanelGrafo, Tema
+  web/          ServidorWeb, JsonSalida (interfaz web local sobre el codigo Java)
   Main.java     menu de consola
+web/            interfaz web (HTML, CSS y JS) y web/estatica/ con la version solo JavaScript
 data/           CSV de entrada y data/pruebas/ con un grafo que tiene un ciclo
 docs/           arquitectura, informe y guia para la defensa
 tests/          pruebas sin librerias externas
@@ -101,7 +111,7 @@ tests/          pruebas sin librerias externas
 
 ## Pruebas
 
-`java -cp bin PruebasTodas` ejecuta las siete pruebas: ETL completo, casos borde del ETL y de la lista, BST (los tres casos de eliminación y el árbol degenerado), ordenamientos y búsqueda binaria, grafo (BFS, DFS, ruta y ciclo), la capa de IA (que los 8 diagramas existan y que los prompts no lleven IDs ni nombres) y una prueba con 50 000 estudiantes ficticios que debe terminar en menos de 15 segundos. También corren solas en GitHub Actions con cada push y Pull Request.
+`java -cp bin PruebasTodas` ejecuta las ocho pruebas: ETL completo, casos borde del ETL y de la lista, BST (los tres casos de eliminación y el árbol degenerado), ordenamientos y búsqueda binaria, grafo (BFS, DFS, ruta y ciclo), la capa de IA (que los 8 diagramas existan y que los prompts no lleven IDs ni nombres) y una prueba con 50 000 estudiantes ficticios que debe terminar en menos de 15 segundos. La octava genera el PDF y levanta el servidor web local para comprobar la API. También corren solas en GitHub Actions con cada push y Pull Request.
 
 ## Reglas que seguimos
 
