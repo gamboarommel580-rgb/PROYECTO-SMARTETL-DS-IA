@@ -26,6 +26,9 @@ public class Transform {
     private static final String ARCHIVO_MATRICULAS = "matriculas.csv";
     private static final String ARCHIVO_PRERREQUISITOS = "prerrequisitos.csv";
 
+    /** Numero decimal simple (8, 8.5, -1.25). Rechaza 8.5f, 1e0, 0x1p3 o NaN, que Java si acepta. */
+    private static final String NUMERO_DECIMAL = "-?\\d+(\\.\\d+)?";
+
     /** Registros validos de cada archivo. */
     private final ListaEnlazada<Estudiante> estudiantes = new ListaEnlazada<>();
     private final ListaEnlazada<Asignatura> asignaturas = new ListaEnlazada<>();
@@ -157,6 +160,11 @@ public class Transform {
                 continue;
             }
 
+            if (!campos[6].trim().matches(NUMERO_DECIMAL)) {
+                registrarError(ARCHIVO_ESTUDIANTES, id, "FORMATO_NUMERICO", "Promedio con formato invalido (ej. 8.50)");
+                continue;
+            }
+
             int edad;
             int semestre;
             double promedio;
@@ -177,7 +185,7 @@ public class Transform {
                 registrarError(ARCHIVO_ESTUDIANTES, id, "RANGO_SEMESTRE", "Semestre permitido: 1..12");
                 continue;
             }
-            if (!(promedio >= 0 && promedio <= 10)) {   // tambien rechaza NaN
+            if (promedio < 0 || promedio > 10) {
                 registrarError(ARCHIVO_ESTUDIANTES, id, "RANGO_PROMEDIO", "Promedio permitido: 0..10");
                 continue;
             }

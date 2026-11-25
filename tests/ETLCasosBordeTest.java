@@ -77,6 +77,25 @@ public class ETLCasosBordeTest {
         comprobar(t5.getAsignaturas().estaVacia() && t5.getErrores().cima().getMotivo().equals("COLUMNAS_DE_MAS"),
                 "asignatura con columna de mas");
 
+        // 8. Promedios que Double.parseDouble acepta pero no son un numero decimal simple
+        String[] raros = {"8.5f", "1e0", "0x1p3", "NaN", "Infinity", "8,5", " "};
+        for (String promedio : raros) {
+            Cola<String[]> c = new Cola<>();
+            c.encolar(new String[]{"0000000040", "Ana", "Vera", "20", "Software", "2", promedio});
+            Transform t6 = new Transform();
+            t6.estudiantes(c);
+            comprobar(t6.getEstudiantes().estaVacia() && t6.getErrores().cima().getMotivo().equals("FORMATO_NUMERICO"),
+                    "promedio con formato invalido: " + promedio);
+        }
+        Cola<String[]> validos = new Cola<>();
+        validos.encolar(new String[]{"0000000041", "Ana", "Vera", "20", "Software", "2", " 9 "});
+        validos.encolar(new String[]{"0000000042", "Ana", "Vera", "20", "Software", "2", "9.75"});
+        validos.encolar(new String[]{"0000000043", "Ana", "Vera", "20", "Software", "2", "-1"});
+        Transform t7 = new Transform();
+        t7.estudiantes(validos);
+        comprobar(t7.getEstudiantes().tamanio() == 2 && t7.getErrores().cima().getMotivo().equals("RANGO_PROMEDIO"),
+                "9 y 9.75 validos; -1 fuera de rango");
+
         System.out.println("OK: casos borde del ETL y de la lista enlazada");
     }
 
