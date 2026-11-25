@@ -561,7 +561,11 @@ public class ServidorWeb {
         return j.finLista().finObjeto().toString();
     }
 
+    /** Datos de la asignatura para mostrar en el grafo; null si todavia no hay ETL (grafo de prueba). */
     private Asignatura buscarAsignatura(String codigo) {
+        if (!sistema.etlListo()) {
+            return null;
+        }
         for (Nodo<Asignatura> n = sistema.getTransformacion().getAsignaturas().getCabeza(); n != null; n = n.siguiente) {
             if (n.dato.getCodigo().equals(codigo)) {
                 return n.dato;
