@@ -128,11 +128,29 @@ public class ServidorWeb {
             } else {
                 archivoEstatico(ex, ruta);
             }
-        } catch (RuntimeException e) {
-            json(ex, 500, new JsonSalida().objeto().campo("ok", false)
-                    .campo("error", "Error interno: " + e).finObjeto().toString());
+        } catch (PeticionInvalida e) {
+            json(ex, 400, resultado(false, e.getMessage()));
+        } catch (RuntimeException | IOException e) {
+            errorInterno(ex, e);
         } finally {
             ex.close();
+        }
+    }
+
+    /** Parametro de la URL que no se puede leer (por ejemplo %zz): es culpa de la peticion, no del servidor. */
+    private static class PeticionInvalida extends RuntimeException {
+        PeticionInvalida(String mensaje) {
+            super(mensaje);
+        }
+    }
+
+    /** Responde 500 si todavia se puede; si el cliente ya se fue, no hay nada que enviar. */
+    private static void errorInterno(HttpExchange ex, Exception e) {
+        try {
+            json(ex, 500, new JsonSalida().objeto().campo("ok", false)
+                    .campo("error", "Error interno: " + e).finObjeto().toString());
+        } catch (IOException | RuntimeException ignorada) {
+            // la respuesta ya habia empezado o la conexion se cerro
         }
     }
 
@@ -140,8 +158,13 @@ public class ServidorWeb {
         if (ruta.equals("/")) {
             ruta = "/index.html";
         }
-        Path archivo = CARPETA_WEB.resolve(ruta.substring(1)).normalize();
-        if (!archivo.startsWith(CARPETA_WEB) || !Files.isRegularFile(archivo)) {
+        Path archivo;
+        try {
+            archivo = CARPETA_WEB.resolve(ruta.substring(1)).normalize();
+        } catch (java.nio.file.InvalidPathException e) {
+            archivo = null;   // caracteres que Windows no admite en rutas (<, >, :, byte nulo...)
+        }
+        if (archivo == null || !archivo.startsWith(CARPETA_WEB) || !Files.isRegularFile(archivo)) {
             enviar(ex, 404, "text/plain; charset=utf-8", "No encontrado".getBytes(StandardCharsets.UTF_8));
             return;
         }
@@ -190,7 +213,11 @@ public class ServidorWeb {
             int igual = par.indexOf('=');
             String clave = igual < 0 ? par : par.substring(0, igual);
             if (clave.equals(nombre)) {
-                return igual < 0 ? "" : URLDecoder.decode(par.substring(igual + 1), StandardCharsets.UTF_8);
+                try {
+                    return igual < 0 ? "" : URLDecoder.decode(par.substring(igual + 1), StandardCharsets.UTF_8);
+                } catch (IllegalArgumentException e) {
+                    throw new PeticionInvalida("El parametro " + nombre + " esta mal codificado");
+                }
             }
         }
         return defecto;
