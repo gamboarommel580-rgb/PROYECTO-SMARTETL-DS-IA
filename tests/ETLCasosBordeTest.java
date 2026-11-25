@@ -58,6 +58,25 @@ public class ETLCasosBordeTest {
             comprobar(!n.dato.getEstudiante().equals(e1.getId()), "no quedan matriculas huerfanas");
         }
 
+        // 7. Columnas de mas (nombre con coma sin comillas) o de menos, con el ID en el error
+        Cola<String[]> columnas = new Cola<>();
+        columnas.encolar(Extract.separarCampos("0000000030,Juan, Jose,Paz,20,Software,2,8"));
+        columnas.encolar(Extract.separarCampos("0000000031,Ana,Vera"));
+        Transform t4 = new Transform();
+        t4.estudiantes(columnas);
+        model.ErrorETL faltan = t4.getErrores().desapilar();
+        model.ErrorETL sobran = t4.getErrores().desapilar();
+        comprobar(sobran.getMotivo().equals("COLUMNAS_DE_MAS") && sobran.getIdentificador().equals("0000000030"),
+                "columnas de mas con su ID");
+        comprobar(faltan.getMotivo().equals("DATOS_INCOMPLETOS") && faltan.getIdentificador().equals("0000000031"),
+                "columnas de menos con su ID");
+        Cola<String[]> sobraEnAsignatura = new Cola<>();
+        sobraEnAsignatura.encolar(new String[]{"IS999", "Prueba", "1", "4", "extra"});
+        Transform t5 = new Transform();
+        t5.asignaturas(sobraEnAsignatura);
+        comprobar(t5.getAsignaturas().estaVacia() && t5.getErrores().cima().getMotivo().equals("COLUMNAS_DE_MAS"),
+                "asignatura con columna de mas");
+
         System.out.println("OK: casos borde del ETL y de la lista enlazada");
     }
 
