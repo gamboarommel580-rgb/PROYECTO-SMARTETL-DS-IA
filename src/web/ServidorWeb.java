@@ -583,7 +583,7 @@ public class ServidorWeb {
         if (g.buscarVertice(codigo) == null) {
             return resultado(false, "No existe la asignatura " + codigo + ".");
         }
-        boolean dfs = algoritmo.equals("dfs");
+        boolean dfs = algoritmo.trim().equalsIgnoreCase("dfs");
         ResultadoRecorrido<String> r = dfs ? sistema.dfs(codigo) : sistema.bfs(codigo);
         JsonSalida j = new JsonSalida().objeto().campo("ok", true).campo("algoritmo", dfs ? "DFS (Pila)" : "BFS (Cola)")
                 .campo("origen", codigo).campo("texto", r.ordenComoTexto());
