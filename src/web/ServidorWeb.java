@@ -193,8 +193,10 @@ public class ServidorWeb {
         ex.getResponseHeaders().set("Content-Type", tipo);
         ex.getResponseHeaders().set("Cache-Control", "no-store");
         ex.getResponseHeaders().set("X-Content-Type-Options", "nosniff");
-        ex.sendResponseHeaders(codigo, datos.length == 0 ? -1 : datos.length);
-        if (datos.length > 0) {
+        // HEAD pide solo las cabeceras: se responde sin cuerpo
+        boolean sinCuerpo = datos.length == 0 || ex.getRequestMethod().equals("HEAD");
+        ex.sendResponseHeaders(codigo, sinCuerpo ? -1 : datos.length);
+        if (!sinCuerpo) {
             try (OutputStream salida = ex.getResponseBody()) {
                 salida.write(datos);
             }
