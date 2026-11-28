@@ -50,7 +50,7 @@ En PowerShell (Windows):
 Get-ChildItem -Recurse src, tests -Filter *.java | Resolve-Path -Relative | ForEach-Object { $_ -replace '\\','/' } | Set-Content -Encoding ascii sources.txt
 javac -encoding UTF-8 -d bin "@sources.txt"
 
-java -cp bin Main          # menu de consola (opciones 0 a 35)
+java -cp bin Main          # menu de consola (opciones 0 a 37)
 java -cp bin Main --gui    # interfaz grafica
 java -cp bin PruebasTodas  # todas las pruebas
 ```
