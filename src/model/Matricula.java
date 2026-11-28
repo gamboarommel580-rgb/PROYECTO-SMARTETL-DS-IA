@@ -1,6 +1,6 @@
 package model;
 
-/** Registro de una matrícula: qué estudiante cursa qué asignatura y en qué período. */
+/** Registro de una matricula: que estudiante cursa que asignatura y en que periodo. */
 public class Matricula {
 
     private String estudiante;
@@ -8,7 +8,7 @@ public class Matricula {
     private String periodo;
     private String estado;
 
-    /** Crea una matrícula con sus datos ya validados. */
+    /** Crea una matricula con sus datos ya validados. */
     public Matricula(String estudiante, String asignatura, String periodo, String estado) {
         this.estudiante = estudiante;
         this.asignatura = asignatura;
@@ -34,7 +34,7 @@ public class Matricula {
 
     /** Devuelve el registro en formato CSV, usado en la fase Load. */
     public String toCsv() {
-        return estudiante + "," + asignatura + "," + periodo + "," + estado;
+        return Csv.campo(estudiante) + "," + Csv.campo(asignatura) + "," + Csv.campo(periodo) + "," + Csv.campo(estado);
     }
 
     @Override

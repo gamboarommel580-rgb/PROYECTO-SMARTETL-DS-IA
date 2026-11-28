@@ -1,7 +1,7 @@
 package estructuras;
 
 /**
- * Estructura de datos dinámica de tipo Cola (FIFO - First In, First Out).
+ * Estructura de datos dinamica de tipo Cola (FIFO - First In, First Out).
  */
 public class Cola<T> {
     private Nodo<T> frente;
@@ -55,6 +55,18 @@ public class Cola<T> {
     // Verifica si la cola no contiene elementos
     public boolean estaVacia() {
         return frente == null;
+    }
+
+    // Devuelve el contenido desde el frente hasta el final, por ejemplo [A, B, C]
+    public String contenido() {
+        StringBuilder texto = new StringBuilder("[");
+        for (Nodo<T> aux = frente; aux != null; aux = aux.siguiente) {
+            texto.append(aux.dato);
+            if (aux.siguiente != null) {
+                texto.append(", ");
+            }
+        }
+        return texto.append("]").toString();
     }
 
     // Muestra los elementos de la cola en consola

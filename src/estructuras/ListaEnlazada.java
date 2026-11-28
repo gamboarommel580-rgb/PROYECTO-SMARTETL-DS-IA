@@ -3,55 +3,92 @@ package estructuras;
 import java.util.Objects;
 
 /**
- * Lista simplemente enlazada genérica.
- * Se usa para guardar los registros válidos del ETL
- * y, más adelante, las listas de adyacencia del grafo.
+ * Lista simplemente enlazada generica.
+ *
+ * Guarda los registros validos del ETL y las listas de adyacencia del grafo.
+ * Mantiene un puntero al ultimo nodo para que insertar al final sea O(1).
  */
 public class ListaEnlazada<T> {
 
-    /** Primer nodo de la lista; es null cuando la lista está vacía. */
+    /** Primer nodo; es null cuando la lista esta vacia. */
     private Nodo<T> cabeza;
+
+    /** Ultimo nodo; permite insertar al final sin recorrer la lista. */
+    private Nodo<T> ultimo;
 
     /** Cantidad de elementos almacenados. */
     private int tamanio;
 
-    /** Inserta un elemento al inicio de la lista. Complejidad O(1). */
+    /** Inserta un elemento al inicio. O(1). */
     public void insertarInicio(T dato) {
         Nodo<T> nuevoNodo = new Nodo<>(dato);
         nuevoNodo.siguiente = cabeza;
         cabeza = nuevoNodo;
+        if (ultimo == null) {
+            ultimo = nuevoNodo;
+        }
         tamanio++;
     }
 
-    /** Inserta un elemento al final de la lista. Recorre hasta el último nodo: O(n). */
+    /** Inserta un elemento al final usando el puntero al ultimo nodo. O(1). */
     public void insertarFinal(T dato) {
         Nodo<T> nuevoNodo = new Nodo<>(dato);
         if (cabeza == null) {
             cabeza = nuevoNodo;
         } else {
-            Nodo<T> actual = cabeza;
-            while (actual.siguiente != null) {
-                actual = actual.siguiente;
-            }
-            actual.siguiente = nuevoNodo;
+            ultimo.siguiente = nuevoNodo;
         }
+        ultimo = nuevoNodo;
         tamanio++;
     }
 
-    /** Elimina y retorna el primer elemento; retorna null si la lista está vacía. */
+    /** Elimina y retorna el primer elemento; null si la lista esta vacia. O(1). */
     public T eliminarInicio() {
         if (cabeza == null) {
             return null;
         }
         T datoEliminado = cabeza.dato;
         cabeza = cabeza.siguiente;
+        if (cabeza == null) {
+            ultimo = null;
+        }
         tamanio--;
         return datoEliminado;
     }
 
     /**
-     * Retorna el elemento de la posición indicada (empezando en 0).
-     * Debe recorrer los nodos desde la cabeza: O(n).
+     * Elimina la primera aparicion del dato indicado.
+     * Recorre con dos referencias (anterior y actual) para reenlazar los nodos. O(n).
+     *
+     * @return true si el dato existia y fue eliminado
+     */
+    public boolean eliminar(T datoBuscado) {
+        Nodo<T> anterior = null;
+        Nodo<T> actual = cabeza;
+
+        while (actual != null && !Objects.equals(actual.dato, datoBuscado)) {
+            anterior = actual;
+            actual = actual.siguiente;
+        }
+        if (actual == null) {
+            return false;
+        }
+
+        if (anterior == null) {
+            cabeza = actual.siguiente;
+        } else {
+            anterior.siguiente = actual.siguiente;
+        }
+        if (actual == ultimo) {
+            ultimo = anterior;
+        }
+        tamanio--;
+        return true;
+    }
+
+    /**
+     * Retorna el elemento de la posicion indicada (empezando en 0).
+     * Debe recorrer desde la cabeza: O(n).
      */
     public T obtener(int posicion) {
         if (posicion < 0 || posicion >= tamanio) {
@@ -64,14 +101,30 @@ public class ListaEnlazada<T> {
         return actual.dato;
     }
 
-    /** Indica si la lista contiene el dato buscado (búsqueda secuencial). */
+    /** Indica si la lista contiene el dato (busqueda secuencial). O(n). */
     public boolean contiene(T datoBuscado) {
+        return posicionDe(datoBuscado) >= 0;
+    }
+
+    /** Retorna la posicion de la primera aparicion del dato, o -1 si no existe. O(n). */
+    public int posicionDe(T datoBuscado) {
+        int posicion = 0;
         for (Nodo<T> actual = cabeza; actual != null; actual = actual.siguiente) {
             if (Objects.equals(actual.dato, datoBuscado)) {
-                return true;
+                return posicion;
             }
+            posicion++;
         }
-        return false;
+        return -1;
+    }
+
+    /** Copia los elementos en una lista secuencial (arreglo), util para ordenar. */
+    public ListaSecuencial<T> aListaSecuencial() {
+        ListaSecuencial<T> copia = new ListaSecuencial<>();
+        for (Nodo<T> actual = cabeza; actual != null; actual = actual.siguiente) {
+            copia.insertar(actual.dato);
+        }
+        return copia;
     }
 
     /** Retorna la cantidad de elementos. */
@@ -89,7 +142,7 @@ public class ListaEnlazada<T> {
         return cabeza;
     }
 
-    /** Imprime todos los elementos, uno por línea, desde la cabeza. */
+    /** Imprime todos los elementos, uno por linea, desde la cabeza. */
     public void mostrar() {
         for (Nodo<T> actual = cabeza; actual != null; actual = actual.siguiente) {
             System.out.println(actual.dato);

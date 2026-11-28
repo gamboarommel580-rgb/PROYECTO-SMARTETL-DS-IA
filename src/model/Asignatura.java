@@ -1,6 +1,6 @@
 package model;
 
-/** Registro de una asignatura leído desde asignaturas.csv. */
+/** Registro de una asignatura leido desde asignaturas.csv. */
 public class Asignatura {
 
     private String codigo;
@@ -34,7 +34,7 @@ public class Asignatura {
 
     /** Devuelve el registro en formato CSV, usado en la fase Load. */
     public String toCsv() {
-        return codigo + "," + nombre + "," + nivel + "," + creditos;
+        return Csv.campo(codigo) + "," + Csv.campo(nombre) + "," + nivel + "," + creditos;
     }
 
     @Override

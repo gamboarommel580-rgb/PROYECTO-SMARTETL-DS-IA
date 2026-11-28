@@ -2,7 +2,7 @@ package model;
 
 import java.util.Locale;
 
-/** Registro de un estudiante leído desde estudiantes.csv. */
+/** Registro de un estudiante leido desde estudiantes.csv. */
 public class Estudiante {
 
     private String id;
@@ -55,7 +55,7 @@ public class Estudiante {
 
     /** Devuelve el registro en formato CSV, usado en la fase Load. */
     public String toCsv() {
-        return String.join(",", id, nombres, apellidos, String.valueOf(edad), carrera,
+        return String.join(",", Csv.campo(id), Csv.campo(nombres), Csv.campo(apellidos), String.valueOf(edad), Csv.campo(carrera),
                 String.valueOf(semestre), String.format(Locale.US, "%.2f", promedio));
     }
 
