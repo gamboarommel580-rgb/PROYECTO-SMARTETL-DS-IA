@@ -1,6 +1,6 @@
 package estructuras;
 
-/** Pila genérica LIFO implementada con los nodos propios del proyecto. */
+/** Pila generica LIFO implementada con los nodos propios del proyecto. */
 public class Pila<T> {
     private Nodo<T> cima;
     private int cantidad;
@@ -13,7 +13,7 @@ public class Pila<T> {
         cantidad++;
     }
 
-    /** Retira y devuelve la cima; devuelve null si la pila está vacía. */
+    /** Retira y devuelve la cima; devuelve null si la pila esta vacia. */
     public T desapilar() {
         if (estaVacia()) {
             return null;
@@ -35,9 +35,21 @@ public class Pila<T> {
         return cima == null;
     }
 
-    /** Devuelve el número de elementos. */
+    /** Devuelve el numero de elementos. */
     public int tamanio() {
         return cantidad;
+    }
+
+    /** Devuelve el contenido desde la cima hasta la base, por ejemplo [C, B, A]. */
+    public String contenido() {
+        StringBuilder texto = new StringBuilder("[");
+        for (Nodo<T> actual = cima; actual != null; actual = actual.siguiente) {
+            texto.append(actual.dato);
+            if (actual.siguiente != null) {
+                texto.append(", ");
+            }
+        }
+        return texto.append("]").toString();
     }
 
     /** Muestra los datos desde la cima hacia la base sin modificar la pila. */

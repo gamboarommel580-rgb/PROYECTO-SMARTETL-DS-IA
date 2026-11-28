@@ -1,10 +1,12 @@
 # Arquitectura del sistema SmartETL-DS + IA
 
-> Autor: Sebastián · Hito 1
+> Autor: Sebastián · Hito 1, actualizado para la entrega final
+>
+> Las secciones 1 a 6 se escribieron en el Hito 1 y describen esa versión. La sección 7 describe cómo quedó el sistema completo.
 
 ## 1. Descripción general
 
-SmartETL-DS es un sistema en Java que procesa los datos de un caso académico: estudiantes, asignaturas, matrículas y prerrequisitos que llegan en archivos CSV. Mediante un proceso ETL (Extract, Transform, Load) el sistema lee los archivos, valida cada registro y separa los datos correctos de los que tienen errores. Para ello usa estructuras de datos implementadas por el equipo (cola, pila y listas). En los siguientes hitos los datos limpios se indexarán en un árbol BST, las asignaturas se relacionarán en un grafo de prerrequisitos y se usará IA para generar flujogramas y explicaciones.
+SmartETL-DS es un sistema en Java que procesa los datos de un caso académico: estudiantes, asignaturas, matrículas y prerrequisitos que llegan en archivos CSV. Mediante un proceso ETL (Extract, Transform, Load) el sistema lee los archivos, valida cada registro y separa los datos correctos de los que tienen errores. Para ello usa estructuras de datos implementadas por el equipo (cola, pila y listas). En los hitos siguientes se agregaron el árbol BST que indexa los datos limpios, el grafo de prerrequisitos y la capa de IA que genera flujogramas y explicaciones (ver sección 7).
 
 ## 2. Arquitectura completa del proyecto
 
@@ -58,6 +60,7 @@ classDiagram
     }
     class ListaEnlazada~T~ {
         -Nodo~T~ cabeza
+        -Nodo~T~ ultimo
         -int tamanio
         +insertarInicio(T dato)
         +insertarFinal(T dato)
@@ -147,11 +150,87 @@ classDiagram
 
 ## 6. Flujo del Hito 1
 
-Cuando el usuario elige la opción **1. Ejecutar ETL** del menú, `Main` crea un nuevo objeto `Transform` y procesa los cuatro archivos en este orden:
+Esta sección describe el menú de cinco opciones que se presentó en el Hito 1. El menú actual tiene las opciones 0 a 35 de la guía (sección 7).
 
-1. **Extract** abre cada CSV en UTF-8, omite la línea de encabezados y las líneas vacías, divide cada fila por comas y la **encola**.
+Cuando el usuario elegía la opción **1. Ejecutar ETL** del menú, `Main` crea un nuevo objeto `Transform` y procesa los cuatro archivos en este orden:
+
+1. **Extract** abre cada CSV en UTF-8, omite la línea de encabezados y las líneas vacías, divide cada fila por comas y la **encola**. Más adelante se cambió para respetar los campos entre comillas, como `"Vera, Soto"`.
 2. **Transform** **desencola** cada registro y lo valida. En estudiantes revisa que el ID tenga 10 dígitos y no esté repetido, que la edad esté entre 16 y 80, el semestre entre 1 y 12 y el promedio entre 0 y 10, y que no haya campos vacíos. En asignaturas detecta códigos duplicados. En matrículas y prerrequisitos comprueba que el estudiante y las asignaturas referenciadas existan. Por eso se procesan primero estudiantes y asignaturas.
 3. Si el registro es correcto, se inserta al final de su **lista enlazada**. Si no, se **apila** un `ErrorETL` con el motivo (por ejemplo `DUPLICADO` o `REFERENCIA_INCONSISTENTE`) y se suma uno al contador de ese motivo.
 4. Al terminar, el menú muestra el **resumen**: cuántos registros válidos hay de cada tipo, el total de errores y la cantidad por cada motivo.
 
-Después, el usuario puede ver la lista de estudiantes válidos (opción 2), la pila de errores desde la cima (opción 3), buscar un estudiante por ID con búsqueda secuencial en la lista (opción 4) o volver a ver el resumen (opción 5).
+Después, el usuario podía ver la lista de estudiantes válidos (opción 2), la pila de errores desde la cima (opción 3), buscar un estudiante por ID con búsqueda secuencial en la lista (opción 4) o volver a ver el resumen (opción 5).
+
+## 7. Estado final del proyecto
+
+Después del Hito 1 se agregaron los paquetes que estaban planificados. Así quedó el proyecto completo:
+
+| Paquete | Clases |
+|---|---|
+| `model` | `Estudiante`, `Asignatura`, `Matricula`, `Prerequisito`, `ErrorETL`, `ConteoError`, `Csv` |
+| `estructuras` | `Nodo`, `ListaEnlazada` (ahora con puntero al último nodo), `ListaSecuencial`, `Cola`, `Pila`, `NodoArbol`, `ArbolBST`, `Vertice`, `Grafo` |
+| `etl` | `Extract`, `Transform` (usa árboles BST como índices), `Load` |
+| `algoritmos` | `Busqueda`, `ResultadoBusqueda`, `Ordenamiento` (Bubble, Insertion, Selection y Merge Sort), `CriteriosOrden`, `BFS`, `DFS`, `ResultadoRecorrido`, `ConstructorEstructuras`, `ComparacionAlgoritmos` |
+| `ia` | `GeneradorFlujograma`, `Diagrama`, `Mermaid`, `GeneradorPrompt`, `AnalizadorIA`, `Json`, `GeneradorDocumentacion`, `VisorDiagramas` |
+| `app` | `SistemaSmartETL`, que reúne todas las operaciones, y `ReporteTecnico` |
+| `gui` | `VentanaPrincipal`, `PanelArbol`, `PanelGrafo`, `Tema` |
+| `herramientas` | `GeneradorDataset` (dataset masivo ficticio) |
+
+El menú de consola (`Main`) y la interfaz gráfica (`VentanaPrincipal`) usan la misma instancia de `SistemaSmartETL`; ninguna de las dos llama directamente a `Extract` o `Transform`.
+
+```mermaid
+classDiagram
+    direction LR
+    class ArbolBST~K,V~ {
+        -NodoArbol raiz
+        +insertar(K clave, V valor) boolean
+        +buscar(K clave) V
+        +eliminar(K clave) boolean
+        +inOrden() ListaEnlazada
+        +preOrden() ListaEnlazada
+        +postOrden() ListaEnlazada
+        +altura() int
+        +contarNodos() int
+    }
+    class Grafo~T~ {
+        -ListaEnlazada vertices
+        +agregarArista(T origen, T destino) boolean
+        +predecesores(T dato) ListaEnlazada
+        +sucesores(T dato) ListaEnlazada
+    }
+    class Vertice~T~ {
+        -T dato
+        -ListaEnlazada adyacentes
+        visitado
+        padre
+        estado
+    }
+    class BFS {
+        +recorrer(Grafo g, T origen) ResultadoRecorrido
+        +ruta(Grafo g, T origen, T destino) ListaEnlazada
+    }
+    class DFS {
+        +recorrer(Grafo g, T origen) ResultadoRecorrido
+        +detectarCiclo(Grafo g) ListaEnlazada
+    }
+    class SistemaSmartETL
+    class Main
+    class VentanaPrincipal
+    class AnalizadorIA
+    class GeneradorFlujograma
+
+    ArbolBST o-- NodoArbol
+    Grafo o-- Vertice
+    Vertice --> ListaEnlazada
+    BFS --> Cola
+    DFS --> Pila
+    BFS --> Grafo
+    DFS --> Grafo
+    SistemaSmartETL --> Transform
+    SistemaSmartETL --> ArbolBST
+    SistemaSmartETL --> Grafo
+    Main --> SistemaSmartETL
+    VentanaPrincipal --> SistemaSmartETL
+    GeneradorFlujograma --> ResultadoRecorrido
+    AnalizadorIA --> GeneradorPrompt
+```
