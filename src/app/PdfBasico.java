@@ -115,10 +115,13 @@ public class PdfBasico {
         double tamanio = Math.max(5.6, Math.min(7.6, ancho / (masLarga * 0.6)));
         int maximo = (int) (ancho / (tamanio * 0.6));
         for (String bruta : texto.split("\n", -1)) {
-            String linea = bruta.length() > maximo ? bruta.substring(0, maximo - 1) + "…" : bruta;
-            asegurarEspacio(tamanio * 1.6);
-            y -= tamanio * 1.3;
-            escribir(linea, MARGEN, y, "F3", tamanio, "0.11 0.16 0.20");
+            // Dividir en renglones conserva las trazas largas del reporte.
+            for (int inicio = 0; inicio < Math.max(1, bruta.length()); inicio += maximo) {
+                String linea = bruta.substring(inicio, Math.min(inicio + maximo, bruta.length()));
+                asegurarEspacio(tamanio * 1.6);
+                y -= tamanio * 1.3;
+                escribir(linea, MARGEN, y, "F3", tamanio, "0.11 0.16 0.20");
+            }
         }
         y -= 6;
     }
