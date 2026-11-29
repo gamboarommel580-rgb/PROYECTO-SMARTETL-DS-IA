@@ -156,6 +156,11 @@ public class WebApiTest {
             String linea = crudo("HEAD /index.html HTTP/1.1", "localhost:" + puerto);
             return estado(linea) == 200;
         });
+        caso("POST de un archivo estatico da 405", () -> {
+            HttpResponse<String> r = metodo("POST", "index.html", false);
+            return r.statusCode() == 405 && "GET, HEAD".equals(r.headers().firstValue("Allow").orElse(""));
+        });
+        caso("PUT de un archivo estatico da 405", () -> metodo("PUT", "css/estilo.css", false).statusCode() == 405);
     }
 
     private static void sinEtl() {

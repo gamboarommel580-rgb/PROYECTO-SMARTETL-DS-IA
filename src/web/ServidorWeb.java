@@ -155,6 +155,12 @@ public class ServidorWeb {
     }
 
     private void archivoEstatico(HttpExchange ex, String ruta) throws IOException {
+        String metodo = ex.getRequestMethod();
+        if (!metodo.equals("GET") && !metodo.equals("HEAD")) {
+            ex.getResponseHeaders().set("Allow", "GET, HEAD");
+            enviar(ex, 405, "text/plain; charset=utf-8", "Metodo no permitido".getBytes(StandardCharsets.UTF_8));
+            return;
+        }
         if (ruta.equals("/")) {
             ruta = "/index.html";
         }
