@@ -73,11 +73,14 @@ public class ServidorWeb {
      * Con 0 el sistema operativo elige un puerto libre (lo usan las pruebas).
      */
     public String iniciar(int puertoInicial) throws IOException {
+        if (puertoInicial < 0 || puertoInicial > 65535) {
+            throw new IOException("Puerto fuera del rango 0-65535: " + puertoInicial);
+        }
         if (!Files.isDirectory(CARPETA_WEB)) {
             throw new IOException("No se encontro la carpeta web/. Ejecute el programa desde la raiz del proyecto.");
         }
         IOException ultimo = null;
-        for (int p = puertoInicial; p < puertoInicial + 20; p++) {
+        for (int p = puertoInicial; p <= 65535 && p < puertoInicial + 20; p++) {
             try {
                 servidor = HttpServer.create(new InetSocketAddress(InetAddress.getLoopbackAddress(), p), 0);
                 puerto = servidor.getAddress().getPort();
