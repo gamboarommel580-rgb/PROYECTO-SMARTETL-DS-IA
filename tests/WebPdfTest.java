@@ -1,4 +1,5 @@
 import app.ReportePdf;
+import app.PdfBasico;
 import app.SistemaSmartETL;
 import ia.AnalizadorIA;
 import ia.RenderMermaid;
@@ -11,6 +12,7 @@ import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
 
 /** Dibujo de flujogramas, reporte PDF unico y servidor web local (todo con el codigo real). */
 public class WebPdfTest {
@@ -21,6 +23,18 @@ public class WebPdfTest {
         BufferedImage img = RenderMermaid.dibujar(
                 "flowchart TD\nA([Inicio]) --> B[Leer]\nB --> C{Hay datos?}\nC -- Si --> B\nC -- No --> D([Fin])");
         comprobar(img != null && img.getWidth() > 50 && img.getHeight() > 50, "RenderMermaid dibuja un diagrama con ciclo");
+
+        // Una traza extensa debe continuar en la siguiente linea sin perder el final.
+        Path pruebaMono = Path.of("output", "prueba_mono.pdf");
+        try {
+            PdfBasico documento = new PdfBasico("Prueba");
+            documento.mono("A".repeat(400) + "MARCADOR_FINAL");
+            documento.guardar(pruebaMono);
+            String contenido = Files.readString(pruebaMono, StandardCharsets.ISO_8859_1);
+            comprobar(contenido.contains("MARCADOR_FINAL"), "el PDF conserva el final de una linea larga");
+        } finally {
+            Files.deleteIfExists(pruebaMono);
+        }
 
         // Reporte PDF: un solo archivo, siempre en output/
         SistemaSmartETL sistema = new SistemaSmartETL();

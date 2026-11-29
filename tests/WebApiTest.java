@@ -4,6 +4,7 @@ import ia.AnalizadorIA;
 import web.ServidorWeb;
 
 import java.io.BufferedReader;
+import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStream;
 import java.net.InetAddress;
@@ -83,6 +84,8 @@ public class WebApiTest {
 
     private static void arranque() {
         caso("iniciar(0) usa un puerto libre real", () -> puerto > 0 && url.equals("http://localhost:" + puerto + "/"));
+        caso("puerto negativo se rechaza", () -> puertoInvalido(-1));
+        caso("puerto mayor a 65535 se rechaza", () -> puertoInvalido(65536));
         caso("estado inicial sin ETL", () -> {
             String e = getJson("api/estado");
             return bool(e, "ok") && !bool(e, "etlListo") && num(e, "estudiantes") == 0 && !bool(e, "masivo");
@@ -90,6 +93,18 @@ public class WebApiTest {
         caso("estado indica que todavia no hay PDF", () -> !bool(getJson("api/estado"), "hayPdf"));
         caso("estado trae el modelo y el limite cuadratico",
                 () -> getJson("api/estado").contains("\"modelo\":") && num(getJson("api/estado"), "limiteCuadratico") == 20000);
+    }
+
+    private static boolean puertoInvalido(int candidato) {
+        ServidorWeb prueba = new ServidorWeb(new SistemaSmartETL());
+        try {
+            prueba.iniciar(candidato);
+            return false;
+        } catch (IOException esperado) {
+            return esperado.getMessage().contains("Puerto fuera del rango");
+        } finally {
+            prueba.detener();
+        }
     }
 
     private static void archivosEstaticos() {
@@ -156,6 +171,11 @@ public class WebApiTest {
             String linea = crudo("HEAD /index.html HTTP/1.1", "localhost:" + puerto);
             return estado(linea) == 200;
         });
+        caso("POST de un archivo estatico da 405", () -> {
+            HttpResponse<String> r = metodo("POST", "index.html", false);
+            return r.statusCode() == 405 && "GET, HEAD".equals(r.headers().firstValue("Allow").orElse(""));
+        });
+        caso("PUT de un archivo estatico da 405", () -> metodo("PUT", "css/estilo.css", false).statusCode() == 405);
     }
 
     private static void sinEtl() {
