@@ -467,6 +467,10 @@ public class SistemaSmartETL {
         }
         StringBuilder texto = new StringBuilder("Lista de adyacencia (A -> B: A es prerrequisito de B):\n");
         texto.append(grafo.conexiones());
+        ListaEnlazada<String> orden = DFS.ordenTopologico(grafo);
+        texto.append(orden.estaVacia()
+                ? "\nNo hay un orden valido para cursar: existe una dependencia circular.\n"
+                : "\nOrden valido para cursar: " + unir(orden, " -> ") + "\n");
         if (codigo != null && !codigo.isBlank()) {
             String c = codigo.trim().toUpperCase();
             if (grafo.buscarVertice(c) == null) {
@@ -504,9 +508,13 @@ public class SistemaSmartETL {
         String o = origen.trim().toUpperCase();
         String d = destino.trim().toUpperCase();
         ListaEnlazada<String> camino = BFS.ruta(grafo, o, d);
-        return camino.estaVacia()
-                ? "No existe ruta de " + o + " a " + d + "\n"
-                : "Ruta encontrada con BFS (" + (camino.tamanio() - 1) + " aristas): " + unir(camino, " -> ") + "\n";
+        if (camino.estaVacia()) {
+            return "No existe ruta de " + o + " a " + d + "\n";
+        }
+        //AQUI SE COMPARAN LAS DOS RUTAS: BFS da la mas corta, DFS la primera que encuentra
+        ListaEnlazada<String> caminoDfs = DFS.ruta(grafo, o, d);
+        return "Ruta encontrada con BFS (" + (camino.tamanio() - 1) + " aristas): " + unir(camino, " -> ") + "\n"
+                + "Ruta encontrada con DFS (" + (caminoDfs.tamanio() - 1) + " aristas): " + unir(caminoDfs, " -> ") + "\n";
     }
 
     public ListaEnlazada<String> detectarCiclo() {
