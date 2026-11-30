@@ -124,6 +124,100 @@ public class DFS {
         return new ListaEnlazada<>();
     }
 
+    /**
+     * Ruta entre dos vertices encontrada con DFS.
+     *
+     * Usa la misma pila de marcos que la deteccion de ciclos: en todo momento la
+     * pila guarda el camino desde el origen (abajo) hasta el vertice actual (cima).
+     * Cuando la cima es el destino, desapilar todo da la ruta al reves, por eso
+     * cada vertice se inserta al inicio de la lista.
+     * A diferencia de BFS, la ruta no tiene por que ser la mas corta.
+     *
+     * @return la ruta desde origen hasta destino, o una lista vacia si no hay ruta
+     */
+    public static <T> ListaEnlazada<T> ruta(Grafo<T> grafo, T origen, T destino) {
+        ListaEnlazada<T> camino = new ListaEnlazada<>();
+        Vertice<T> inicio = grafo.buscarVertice(origen);
+        Vertice<T> fin = grafo.buscarVertice(destino);
+        if (inicio == null || fin == null) {
+            return camino;
+        }
+
+        grafo.reiniciarMarcas();
+        Pila<Marco<T>> pila = new Pila<>();
+        inicio.setVisitado(true);
+        pila.apilar(new Marco<>(inicio));
+
+        while (!pila.estaVacia() && pila.cima().vertice != fin) {
+            Marco<T> marco = pila.cima();
+            if (marco.siguienteVecino == null) {
+                pila.desapilar();   // sin salida por aqui: retroceder
+                continue;
+            }
+            Vertice<T> vecino = marco.siguienteVecino.dato;
+            marco.siguienteVecino = marco.siguienteVecino.siguiente;
+            if (!vecino.isVisitado()) {
+                vecino.setVisitado(true);
+                pila.apilar(new Marco<>(vecino));
+            }
+        }
+
+        while (!pila.estaVacia()) {
+            camino.insertarInicio(pila.desapilar().vertice.getDato());
+        }
+        return camino;
+    }
+
+    /**
+     * Orden valido para cursar las asignaturas (orden topologico).
+     *
+     * Hace un DFS por cada vertice sin visitar. Cuando un vertice termina (ya
+     * reviso todos sus vecinos) se apila en "terminados". Al desapilar esa pila
+     * sale primero lo que no depende de nada, asi cada prerrequisito queda antes
+     * de las asignaturas que lo necesitan. Si aparece una arista hacia un vertice
+     * GRIS hay un ciclo y no existe un orden valido. Complejidad O(V + A).
+     *
+     * @return el orden topologico, o una lista vacia si el grafo tiene un ciclo
+     */
+    public static <T> ListaEnlazada<T> ordenTopologico(Grafo<T> grafo) {
+        grafo.reiniciarMarcas();
+        Pila<T> terminados = new Pila<>();
+
+        for (Nodo<Vertice<T>> n = grafo.getVertices().getCabeza(); n != null; n = n.siguiente) {
+            if (n.dato.getEstado() != Vertice.BLANCO) {
+                continue;
+            }
+            Pila<Marco<T>> pila = new Pila<>();
+            n.dato.setEstado(Vertice.GRIS);
+            pila.apilar(new Marco<>(n.dato));
+
+            while (!pila.estaVacia()) {
+                Marco<T> marco = pila.cima();
+                if (marco.siguienteVecino == null) {
+                    marco.vertice.setEstado(Vertice.NEGRO);
+                    terminados.apilar(marco.vertice.getDato());
+                    pila.desapilar();
+                    continue;
+                }
+                Vertice<T> vecino = marco.siguienteVecino.dato;
+                marco.siguienteVecino = marco.siguienteVecino.siguiente;
+                if (vecino.getEstado() == Vertice.GRIS) {
+                    return new ListaEnlazada<>();   // hay ciclo: no existe orden valido
+                }
+                if (vecino.getEstado() == Vertice.BLANCO) {
+                    vecino.setEstado(Vertice.GRIS);
+                    pila.apilar(new Marco<>(vecino));
+                }
+            }
+        }
+
+        ListaEnlazada<T> orden = new ListaEnlazada<>();
+        while (!terminados.estaVacia()) {
+            orden.insertarFinal(terminados.desapilar());
+        }
+        return orden;
+    }
+
     /** Arma el ciclo desde el vertice repetido hasta el actual, en el orden de las aristas. */
     private static <T> ListaEnlazada<T> extraerCiclo(ListaEnlazada<Vertice<T>> camino, Vertice<T> repetido) {
         ListaEnlazada<T> ciclo = new ListaEnlazada<>();

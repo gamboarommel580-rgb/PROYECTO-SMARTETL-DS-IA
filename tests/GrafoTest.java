@@ -69,7 +69,30 @@ public class GrafoTest {
         aislado.agregarArista("A", "A");
         comprobar(texto(DFS.detectarCiclo(aislado)).equals("A A"), "ciclo de un vertice a si mismo");
 
-        System.out.println("OK: grafo, BFS, DFS, rutas y deteccion de ciclos");
+        // Ruta con DFS: existe la misma conexion, pero no tiene que ser la mas corta
+        comprobar(texto(DFS.ruta(grafo, "IS101", "IS401")).equals("IS101 IS102 ED201 BD201 IS401"), "ruta con DFS");
+        comprobar(DFS.ruta(grafo, "IS401", "IS101").estaVacia(), "DFS sin ruta en sentido contrario");
+        comprobar(DFS.ruta(grafo, "XX999", "IS401").estaVacia() && DFS.ruta(grafo, "IS101", "XX999").estaVacia(),
+                "ruta DFS con un extremo inexistente");
+        comprobar(texto(DFS.ruta(grafo, "ED201", "ED201")).equals("ED201"), "ruta DFS de un vertice a si mismo");
+
+        // Orden topologico: cada prerrequisito aparece antes de lo que depende de el
+        ListaEnlazada<String> orden = DFS.ordenTopologico(grafo);
+        comprobar(orden.tamanio() == grafo.cantidadVertices(), "el orden incluye todas las asignaturas");
+        boolean respetaPrerrequisitos = true;
+        for (Nodo<estructuras.Vertice<String>> v = grafo.getVertices().getCabeza(); v != null; v = v.siguiente) {
+            for (Nodo<String> s = grafo.sucesores(v.dato.getDato()).getCabeza(); s != null; s = s.siguiente) {
+                if (orden.posicionDe(v.dato.getDato()) > orden.posicionDe(s.dato)) {
+                    respetaPrerrequisitos = false;
+                }
+            }
+        }
+        comprobar(respetaPrerrequisitos, "orden topologico respeta los prerrequisitos");
+        comprobar(DFS.ordenTopologico(conCiclo).estaVacia(), "sin orden valido si hay ciclo");
+        comprobar(DFS.ordenTopologico(vacio).estaVacia(), "orden topologico de un grafo vacio");
+        comprobar(DFS.ordenTopologico(cadena).estaVacia(), "cadena larga con ciclo: sin orden");
+
+        System.out.println("OK: grafo, BFS, DFS, rutas, orden topologico y deteccion de ciclos");
     }
 
     private static Grafo<String> grafoDesde(String rutaPrerrequisitos) {
