@@ -65,3 +65,5 @@ public class Estudiante {
                 + " | sem=" + semestre + " | promedio=" + promedio;
     }
 }
+
+// Revision de entidad Estudiante y validacion de atributos para defensa.
