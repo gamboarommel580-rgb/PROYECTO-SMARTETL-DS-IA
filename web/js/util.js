@@ -108,3 +108,5 @@ function temaInicial() {
   if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "oscuro" : "claro";
   aplicarTema(t);
 }
+
+// Revision de funciones auxiliares de interfaz web.
