@@ -36,6 +36,31 @@ public class OrdenamientoBusquedaTest {
         comprobar(Busqueda.binaria(a, idBuscado, Estudiante::getId).getComparaciones() <= 9, "binaria O(log n)");
         comprobar(!Busqueda.binaria(a, "9999999999X", Estudiante::getId).fueEncontrado(), "binaria no encuentra");
 
+        // Busqueda binaria en casos borde
+        ListaSecuencial<Estudiante> vacia = new ListaSecuencial<>();
+        comprobar(!Busqueda.binaria(vacia, "1800000001", Estudiante::getId).fueEncontrado()
+                && Busqueda.binaria(vacia, "1800000001", Estudiante::getId).getComparaciones() == 0, "binaria lista vacia");
+        ListaSecuencial<Estudiante> uno = new ListaSecuencial<>();
+        uno.insertar(new Estudiante("1800000001", "Ana", "Mora", 20, "Software", 3, 8.5));
+        comprobar(Busqueda.binaria(uno, "1800000001", Estudiante::getId).getPosicion() == 0, "binaria un elemento");
+        comprobar(!Busqueda.binaria(uno, "1800000002", Estudiante::getId).fueEncontrado(), "binaria un elemento sin exito");
+
+        // Estabilidad: con el mismo promedio, Insertion y Merge mantienen el orden original
+        ListaSecuencial<Estudiante> iguales = new ListaSecuencial<>();
+        iguales.insertar(new Estudiante("1800000001", "Ana", "Mora", 20, "Software", 3, 8.0));
+        iguales.insertar(new Estudiante("1800000002", "Luis", "Paz", 21, "Software", 3, 8.0));
+        iguales.insertar(new Estudiante("1800000003", "Eva", "Rios", 19, "Software", 3, 9.0));
+        ListaSecuencial<Estudiante> conInsercion = iguales.copiar();
+        ListaSecuencial<Estudiante> conMezcla = iguales.copiar();
+        ListaSecuencial<Estudiante> conSeleccion = iguales.copiar();
+        Ordenamiento.insercion(conInsercion, CriteriosOrden.POR_PROMEDIO_DESC);
+        Ordenamiento.mezcla(conMezcla, CriteriosOrden.POR_PROMEDIO_DESC);
+        Ordenamiento.seleccion(conSeleccion, CriteriosOrden.POR_PROMEDIO_DESC);
+        comprobar(ids(conInsercion).equals("3 1 2"), "insertion es estable");
+        comprobar(ids(conMezcla).equals("3 1 2"), "merge es estable");
+        // Selection lleva a Eva al inicio intercambiandola con Ana, que queda detras de Luis
+        comprobar(ids(conSeleccion).equals("3 2 1"), "selection no es estable");
+
         // Asignaturas por codigo con los cuatro algoritmos (criterio 4 del menu)
         app.SistemaSmartETL sistema = new app.SistemaSmartETL();
         comprobar(sistema.ordenarAsignaturas(1).error != null, "sin ETL no se ordena");
@@ -50,6 +75,16 @@ public class OrdenamientoBusquedaTest {
         comprobar(sistema.ordenar(4, 5).startsWith("Opcion no valida"), "criterio fuera de rango");
 
         System.out.println("OK: Bubble, Insertion, Selection y Merge ordenan; busqueda binaria correcta");
+    }
+
+    /** Ultimo digito del ID de cada estudiante, para ver el orden facilmente. */
+    private static String ids(ListaSecuencial<Estudiante> lista) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < lista.tamanio(); i++) {
+            String id = lista.obtener(i).getId();
+            sb.append(i == 0 ? "" : " ").append(id.charAt(id.length() - 1));
+        }
+        return sb.toString();
     }
 
     private static void comprobar(boolean condicion, String caso) {
