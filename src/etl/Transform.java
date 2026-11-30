@@ -427,3 +427,5 @@ public class Transform {
         return texto.toString();
     }
 }
+
+// Revision de reglas de transformacion y control de errores ETL.
