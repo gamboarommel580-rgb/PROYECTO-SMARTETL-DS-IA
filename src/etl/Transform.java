@@ -393,6 +393,16 @@ public class Transform {
     public ListaEnlazada<ConteoError> getEstadisticas() {
         return stats;
     }
+    
+    /** Cuantos errores hay de un motivo concreto (0 si no hay ninguno). */
+    public int getCantidadErrores(String motivo) {
+    for (Nodo<ConteoError> actual = stats.getCabeza(); actual != null; actual = actual.siguiente) {
+        if (actual.dato.getMotivo().equals(motivo)) {
+            return actual.dato.getCantidad();
+        }
+    }
+    return 0;
+}
 
     /** Total de registros desencolados (validos + invalidos). */
     public int getProcesados() {
