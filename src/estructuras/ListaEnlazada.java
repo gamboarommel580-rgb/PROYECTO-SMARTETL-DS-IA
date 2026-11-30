@@ -149,3 +149,5 @@ public class ListaEnlazada<T> {
         }
     }
 }
+
+// Revision de operaciones y recorrido de ListaEnlazada para defensa.
