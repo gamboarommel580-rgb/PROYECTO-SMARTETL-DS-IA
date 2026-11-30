@@ -29,6 +29,7 @@ public class ArbolBST<K extends Comparable<K>, V> {
      * @return false si la clave ya existia (el BST no admite claves repetidas)
      */
     public boolean insertar(K clave, V valor) {
+        validarClave(clave);
         NodoArbol<K, V> nuevo = new NodoArbol<>(clave, valor);
         if (raiz == null) {
             raiz = nuevo;
@@ -62,6 +63,7 @@ public class ArbolBST<K extends Comparable<K>, V> {
 
     /** Busca una clave y devuelve su valor, o null si no existe. Cuenta las comparaciones. */
     public V buscar(K clave) {
+        validarClave(clave);
         ultimasComparaciones = 0;
         NodoArbol<K, V> actual = raiz;
         while (actual != null) {
@@ -92,6 +94,7 @@ public class ArbolBST<K extends Comparable<K>, V> {
 
     /** Indica si la clave existe (funciona aunque el valor guardado sea null). */
     public boolean contiene(K clave) {
+        validarClave(clave);
         NodoArbol<K, V> actual = raiz;
         while (actual != null) {
             int comparacion = clave.compareTo(actual.clave);
@@ -101,6 +104,81 @@ public class ArbolBST<K extends Comparable<K>, V> {
             actual = comparacion < 0 ? actual.izquierdo : actual.derecho;
         }
         return false;
+    }
+
+    /** El arbol no acepta claves nulas porque no se pueden comparar con compareTo. */
+    private void validarClave(K clave) {
+        if (clave == null) {
+            throw new IllegalArgumentException("La clave no puede ser null");
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // Minimo, maximo y rango
+    // ------------------------------------------------------------------
+
+    /**
+     * Clave mas pequena del arbol: se baja siempre por la izquierda hasta
+     * llegar a un nodo sin hijo izquierdo. O(h). Devuelve null si esta vacio.
+     */
+    public K minimo() {
+        if (raiz == null) {
+            return null;
+        }
+        NodoArbol<K, V> actual = raiz;
+        while (actual.izquierdo != null) {
+            actual = actual.izquierdo;
+        }
+        return actual.clave;
+    }
+
+    /** Clave mas grande: igual que el minimo pero bajando por la derecha. O(h). */
+    public K maximo() {
+        if (raiz == null) {
+            return null;
+        }
+        NodoArbol<K, V> actual = raiz;
+        while (actual.derecho != null) {
+            actual = actual.derecho;
+        }
+        return actual.clave;
+    }
+
+    /**
+     * Devuelve en orden los valores cuyas claves estan entre desde y hasta (incluidos).
+     * Es el inOrden con la pila propia, pero sin entrar a las ramas que quedan
+     * fuera del rango: si un nodo es menor que desde, todo su subarbol izquierdo
+     * tambien lo es y se salta; cuando aparece una clave mayor que hasta se termina.
+     */
+    public ListaEnlazada<V> buscarRango(K desde, K hasta) {
+        validarClave(desde);
+        validarClave(hasta);
+        ListaEnlazada<V> resultado = new ListaEnlazada<>();
+        if (desde.compareTo(hasta) > 0) {
+            return resultado;
+        }
+        Pila<NodoArbol<K, V>> pila = new Pila<>();
+        NodoArbol<K, V> actual = raiz;
+        while (actual != null || !pila.estaVacia()) {
+            while (actual != null) {
+                if (actual.clave.compareTo(desde) < 0) {
+                    actual = actual.derecho;
+                } else {
+                    pila.apilar(actual);
+                    actual = actual.izquierdo;
+                }
+            }
+            if (pila.estaVacia()) {
+                break;
+            }
+            actual = pila.desapilar();
+            if (actual.clave.compareTo(hasta) > 0) {
+                break;
+            }
+            resultado.insertarFinal(actual.valor);
+            actual = actual.derecho;
+        }
+        return resultado;
     }
 
     // ------------------------------------------------------------------
@@ -118,6 +196,7 @@ public class ArbolBST<K extends Comparable<K>, V> {
      * @return true si la clave existia
      */
     public boolean eliminar(K clave) {
+        validarClave(clave);
         NodoArbol<K, V> padre = null;
         NodoArbol<K, V> actual = raiz;
         while (actual != null && clave.compareTo(actual.clave) != 0) {
