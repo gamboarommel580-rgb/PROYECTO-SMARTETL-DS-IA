@@ -116,6 +116,9 @@ public class ETLCasosBordeTest {
         for (String motivo : esperados) {
             comprobar(t8.getErrores().desapilar().getMotivo().equals(motivo), "motivo " + motivo);
         }
+        // 10. Conteo de errores por motivo
+        comprobar(t2.getCantidadErrores("RANGO_PROMEDIO") == 0 && t7.getCantidadErrores("RANGO_PROMEDIO") == 1,
+        "conteo por motivo");
 
         System.out.println("OK: casos borde del ETL y de la lista enlazada");
     }
