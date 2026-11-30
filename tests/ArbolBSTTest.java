@@ -48,6 +48,40 @@ public class ArbolBSTTest {
         comprobar(enorme.preOrden().tamanio() == 50000 && enorme.postOrden().tamanio() == 50000, "recorridos iterativos");
         comprobar(enorme.contarHojas() == 1 && enorme.eliminar(25000) && enorme.contarNodos() == 49999, "sin recursion");
 
+        // Arbol vacio
+        ArbolBST<Integer, String> vacio = new ArbolBST<>();
+        comprobar(vacio.estaVacio() && vacio.altura() == 0 && vacio.contarHojas() == 0, "arbol vacio");
+        comprobar(vacio.inOrden().estaVacia() && vacio.preOrden().estaVacia() && vacio.postOrden().estaVacia(),
+                "recorridos de arbol vacio");
+        comprobar(!vacio.eliminar(10) && vacio.buscar(10) == null, "eliminar y buscar en arbol vacio");
+        comprobar(vacio.minimo() == null && vacio.maximo() == null, "minimo y maximo de arbol vacio");
+
+        // Minimo, maximo y rango
+        ArbolBST<Integer, String> otro = new ArbolBST<>();
+        for (int clave : claves) {
+            otro.insertar(clave, "v" + clave);
+        }
+        comprobar(otro.minimo() == 20 && otro.maximo() == 80, "minimo y maximo");
+        comprobar(texto(otro.buscarRango(33, 65)).equals("v35 v40 v50 v60"), "rango 33 a 65");
+        comprobar(texto(otro.buscarRango(20, 20)).equals("v20"), "rango de una sola clave");
+        comprobar(otro.buscarRango(81, 99).estaVacia(), "rango sin resultados");
+        comprobar(otro.buscarRango(70, 30).estaVacia(), "rango invertido");
+
+        // Eliminar todos los nodos hasta dejarlo vacio
+        for (int clave : claves) {
+            comprobar(otro.eliminar(clave), "eliminar " + clave);
+        }
+        comprobar(otro.estaVacio() && otro.contarNodos() == 0 && otro.getRaiz() == null, "vaciar el arbol");
+
+        // Clave null: se rechaza con un mensaje claro
+        boolean rechazada = false;
+        try {
+            otro.insertar(null, "x");
+        } catch (IllegalArgumentException e) {
+            rechazada = true;
+        }
+        comprobar(rechazada, "clave null rechazada");
+
         System.out.println("OK: BST insertar, buscar, eliminar (3 casos), recorridos y altura");
     }
 

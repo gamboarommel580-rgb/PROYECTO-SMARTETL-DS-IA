@@ -21,6 +21,7 @@ public class Busqueda {
      */
     public static <T, K> ResultadoBusqueda<T> secuencial(ListaEnlazada<T> lista, K claveBuscada,
                                                         Function<T, K> obtenerClave) {
+        validarParametros(lista, claveBuscada, obtenerClave);
         int comparaciones = 0;
         int posicion = 0;
         for (Nodo<T> actual = lista.getCabeza(); actual != null; actual = actual.siguiente) {
@@ -41,6 +42,7 @@ public class Busqueda {
     public static <T, K extends Comparable<K>> ResultadoBusqueda<T> binaria(ListaSecuencial<T> listaOrdenada,
                                                                           K claveBuscada,
                                                                           Function<T, K> obtenerClave) {
+        validarParametros(listaOrdenada, claveBuscada, obtenerClave);
         int inicio = 0;
         int fin = listaOrdenada.tamanio() - 1;
         int comparaciones = 0;
@@ -60,6 +62,22 @@ public class Busqueda {
             }
         }
         return new ResultadoBusqueda<>(null, -1, comparaciones);
+    }
+
+    /**
+     * Revisa que la lista, la clave y la funcion no sean null antes de buscar.
+     * Asi el error dice que falta, en lugar de un NullPointerException a mitad del ciclo.
+     */
+    private static void validarParametros(Object lista, Object clave, Object obtenerClave) {
+        if (lista == null) {
+            throw new IllegalArgumentException("La lista no puede ser null");
+        }
+        if (clave == null) {
+            throw new IllegalArgumentException("La clave buscada no puede ser null");
+        }
+        if (obtenerClave == null) {
+            throw new IllegalArgumentException("Falta la funcion que obtiene la clave");
+        }
     }
 
     /** Comprueba si una lista secuencial esta ordenada segun el comparador. */
