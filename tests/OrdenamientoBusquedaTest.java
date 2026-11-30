@@ -45,6 +45,14 @@ public class OrdenamientoBusquedaTest {
         comprobar(Busqueda.binaria(uno, "1800000001", Estudiante::getId).getPosicion() == 0, "binaria un elemento");
         comprobar(!Busqueda.binaria(uno, "1800000002", Estudiante::getId).fueEncontrado(), "binaria un elemento sin exito");
 
+        // Busqueda secuencial en una lista vacia y validacion de parametros
+        estructuras.ListaEnlazada<Estudiante> enlazadaVacia = new estructuras.ListaEnlazada<>();
+        comprobar(!Busqueda.secuencial(enlazadaVacia, "1800000001", Estudiante::getId).fueEncontrado()
+                && Busqueda.secuencial(enlazadaVacia, "1800000001", Estudiante::getId).getComparaciones() == 0,
+                "secuencial lista vacia");
+        comprobar(lanzaError(() -> Busqueda.binaria(uno, null, Estudiante::getId)), "binaria con clave null");
+        comprobar(lanzaError(() -> Busqueda.secuencial(null, "1800000001", Estudiante::getId)), "secuencial con lista null");
+
         // Estabilidad: con el mismo promedio, Insertion y Merge mantienen el orden original
         ListaSecuencial<Estudiante> iguales = new ListaSecuencial<>();
         iguales.insertar(new Estudiante("1800000001", "Ana", "Mora", 20, "Software", 3, 8.0));
@@ -85,6 +93,16 @@ public class OrdenamientoBusquedaTest {
             sb.append(i == 0 ? "" : " ").append(id.charAt(id.length() - 1));
         }
         return sb.toString();
+    }
+
+    /** Devuelve true si la accion lanza IllegalArgumentException. */
+    private static boolean lanzaError(Runnable accion) {
+        try {
+            accion.run();
+            return false;
+        } catch (IllegalArgumentException e) {
+            return true;
+        }
     }
 
     private static void comprobar(boolean condicion, String caso) {
